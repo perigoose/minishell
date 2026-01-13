@@ -32,7 +32,7 @@ RESET_COLOR := \033[0m
 SRC_DIR := src
 OBJ_DIR := obj
 
-# TODO: Updadte before submission
+# TODO: Update before submission
 SRC_FILES := $(notdir $(wildcard $(SRC_DIR)/*.c))
 
 SRCS := $(addprefix $(SRC_DIR)/, $(SRC_FILES))
