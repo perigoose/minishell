@@ -1,1 +1,10 @@
-# minishell
+
+*This project has been created as part of the 42 curriculum by perigoose & sthirry.*
+
+# Minishell
+
+## Description
+
+## Instructions
+
+## Resources
