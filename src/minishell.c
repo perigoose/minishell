@@ -6,13 +6,13 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/15 12:02:37 by sthirry          ###   ########.fr       */
+/*   Updated: 2026/01/15 12:21:36 by sthirry          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	functiom(int test)
+int	function(int test)
 {
 	int	i;
 
@@ -27,6 +27,6 @@ int	main(void)
 	int	i;
 
 	i = 14;
-	functiom(i);
+	function(i);
 	return (0);
 }
