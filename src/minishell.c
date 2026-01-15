@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/14 18:07:56 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/15 12:01:36 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,11 +30,8 @@ int	main(void)
 			return (1);
 		if (line && !*line)
 			continue ;
-		if (line && *line)
-		{
-			add_history(line);
-			parse_line(line);
-		}
+		// if (line && *line)
+		// 	add_history(line);
 		free(line);
 	}
 	// Prevent leaks:
