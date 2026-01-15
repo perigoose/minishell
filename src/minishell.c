@@ -6,18 +6,21 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/15 13:44:10 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/15 16:42:58 by sthirry          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	main(void)
+
+int	main(int argc, char **argv, char **envp)
 {
 	char	*user;
 	char	*prompt;
 	char	*line;
+	t_env	*env;
 
+	env = env_init(envp);
 	user = getenv("USER");
 	if (!user)
 		user = "user";
