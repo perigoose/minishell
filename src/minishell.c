@@ -6,12 +6,11 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/15 12:01:36 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/15 13:44:10 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
 
 int	main(void)
 {
