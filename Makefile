@@ -3,9 +3,20 @@ NAME := minishell
 LIBFT_DIR := libft
 LIBFT := $(LIBFT_DIR)/libft.a
 
+LDFLAGS := -L$(LIBFT_DIR)
+LIBS := -lft -lreadline
+
 CC := cc
 CFLAGS := -Wall -Wextra -Werror
 INCLUDES := -Iinclude -I$(LIBFT_DIR)/include
+
+# If compiled on macOS, use brew readline instead of libedit
+# TODO: try compilation on Linux
+ifeq ($(shell uname),Darwin)
+	READLINE_PREFIX := $(shell brew --prefix readline)
+	INCLUDES += -I$(READLINE_PREFIX)/include
+	LDFLAGS += -L$(READLINE_PREFIX)/lib
+endif
 
 ifdef OPTIMIZED
 	CFLAGS += -O3
@@ -46,7 +57,7 @@ all: $(NAME)
 
 $(NAME): $(LIBFT) $(OBJS)
 	@echo "${GREEN}[LINKING] Build $@ binary:${RESET_COLOR}"
-	$(CC) $(CFLAGS) $(INCLUDES) $(OBJS) -L$(LIBFT_DIR) -lft -o $@
+	$(CC) $(CFLAGS) $(INCLUDES) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -MMD -MP -c $< -o $@

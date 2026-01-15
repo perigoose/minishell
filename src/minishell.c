@@ -1,20 +1,29 @@
 #include "minishell.h"
 
-int	function(int test)
-{
-	int	i;
-
-	i = 0;
-	while (test != 15 && i <= 15)
-		i++;
-	return (i);
-}
 
 int	main(void)
 {
-	int	i;
+	char	*user;
+	char	*prompt;
+	char	*line;
 
-	i = 14;
-	function(i);
+	user = getenv("USER");
+	if (!user)
+		user = "user";
+	prompt = ft_strjoin(user, "@minishell $ ");
+	while (1)
+	{
+		line = readline(prompt);
+		if (!line)
+			return (1);
+		if (line && !*line)
+			continue ;
+		// if (line && *line)
+		// 	add_history(line);
+		free(line);
+	}
+	// Prevent leaks:
+	// rl_clear_history();
+	// free(prompt);
 	return (0);
 }
