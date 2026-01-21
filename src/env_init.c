@@ -6,7 +6,7 @@
 /*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/15 14:39:00 by sthirry           #+#    #+#             */
-/*   Updated: 2026/01/15 15:27:59 by sthirry          ###   ########.fr       */
+/*   Updated: 2026/01/21 13:34:45 by sthirry          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ t_env	*env_init(char **envp)
 		env_add_back(&env, env_new(key, value, 1));
 		envp++;
 	}
-	return (envp);
+	return (env);
 }
 
 t_env	*env_new(char *key, char *value, int exported)
