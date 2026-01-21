@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:07:25 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/21 13:40:35 by sthirry          ###   ########.fr       */
+/*   Updated: 2026/01/21 13:48:14 by sthirry          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,8 +44,5 @@ typedef struct s_shell
 
 void	parse_line(char *line);
 t_env	*env_init(char **envp);
-t_env	*env_new(char *key, char *value, int exported);
-void	env_add_back(t_env **env, t_env *new);
-int		find_equal(char *str);
 
 #endif
