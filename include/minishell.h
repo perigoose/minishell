@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:07:25 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/15 15:29:47 by sthirry          ###   ########.fr       */
+/*   Updated: 2026/01/21 13:40:35 by sthirry          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,15 +27,15 @@
 # include "readline/history.h"
 // add_history
 
-typedef struct	s_env
+typedef struct s_env
 {
 	char			*key;		//variable name(PATH, HOME)
 	char			*value;		//value (/usr/bin)
 	int				exported;		//whether execve considers it
-	struct	s_env	*next;
+	struct s_env	*next;
 }	t_env;
 
-typedef struct	s_shell
+typedef struct s_shell
 {
 	t_env	*env;		//linked list of environment variables
 	int		last_status;		//for $?, updates after every command
