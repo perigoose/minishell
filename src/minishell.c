@@ -6,12 +6,11 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/15 16:42:58 by sthirry          ###   ########.fr       */
+/*   Updated: 2026/01/24 10:12:03 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
 
 int	main(int argc, char **argv, char **envp)
 {
@@ -20,6 +19,9 @@ int	main(int argc, char **argv, char **envp)
 	char	*line;
 	t_env	*env;
 
+	(void)argv;
+	(void)argc;
+	(void)env;
 	env = env_init(envp);
 	user = getenv("USER");
 	if (!user)
