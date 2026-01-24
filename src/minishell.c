@@ -6,15 +6,39 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/24 10:12:03 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/24 16:51:26 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	main(int argc, char **argv, char **envp)
+static char *get_env_variable(char *var, t_env *env)
+{
+	int var_len;
+
+	var_len = ft_strlen(var);
+	while (env && ft_strncmp(var, env->key, var_len + 1))
+		env = env->next;
+	if (!env)
+		return (NULL);
+	return (env->value);
+}
+
+char *set_prompt(t_env *env)
 {
 	char	*user;
+	char	*prompt;
+
+	user = get_env_variable("USE", env);
+	if (!user)
+		user = "user";
+	prompt = ft_strjoin(user, "@minishell $ ");
+	// if malloc error: free everything and exit
+	return (prompt);
+}
+
+int	main(int argc, char **argv, char **envp)
+{
 	char	*prompt;
 	char	*line;
 	t_env	*env;
@@ -22,24 +46,28 @@ int	main(int argc, char **argv, char **envp)
 	(void)argv;
 	(void)argc;
 	(void)env;
+    // function to ignore Ctrl-\ Ctrl-C Ctrl-Z signals
+    // ignore_signal_for_shell();
 	env = env_init(envp);
-	user = getenv("USER");
-	if (!user)
-		user = "user";
-	prompt = ft_strjoin(user, "@minishell $ ");
+	prompt = set_prompt(env);
 	while (1)
 	{
 		line = readline(prompt);
 		if (!line)
+		{
+			// printf -> ajouter un print exit pour ctrl + D
 			return (1);
-		if (line && !*line)
-			continue ;
-		// if (line && *line)
-		// 	add_history(line);
+		}
+		if (*line)
+			add_history(line);
+		// -> Gerer les lignes vides dans le parsing
+		// parse_line(line);
+		// execute_command();
 		free(line);
 	}
 	// Prevent leaks:
 	// rl_clear_history();
-	// free(prompt);
+	// free env
+	free(prompt); // -> And handle dangling ?
 	return (0);
 }

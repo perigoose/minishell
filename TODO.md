@@ -12,8 +12,8 @@
 - [ ] input loop + signals
 - [ ] lexer
 - [ ] parser
+- [ ] pipes et redirections / AST (for BONUS)
 - [ ] executor
-- [ ] pipes et redirections
 
 ## Shell state (Sebastien)
 - [ ] environment variables

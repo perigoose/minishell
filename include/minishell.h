@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:07:25 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/21 13:48:14 by sthirry          ###   ########.fr       */
+/*   Updated: 2026/01/24 16:19:51 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,6 @@ typedef struct s_shell
 	int		running;		//basically a bool to exit
 }	t_shell;
 
-void	parse_line(char *line);
 t_env	*env_init(char **envp);
 
 #endif
