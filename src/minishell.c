@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/24 16:51:26 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/26 15:24:43 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,13 +55,17 @@ int	main(int argc, char **argv, char **envp)
 		line = readline(prompt);
 		if (!line)
 		{
-			// printf -> ajouter un print exit pour ctrl + D
+			// for ctrl + D
+			// Does it work as expected ? Any other condition than ctrl-D that could make me enter this loop ?
+			// Is it written on stdout or stderr ?
+			// Is there a line break at the end ? It looks like it
+			ft_printf("exit\n");
 			return (1);
 		}
 		if (*line)
 			add_history(line);
 		// -> Gerer les lignes vides dans le parsing
-		// parse_line(line);
+		lexer(line);
 		// execute_command();
 		free(line);
 	}
