@@ -6,7 +6,7 @@
 /*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/15 14:39:00 by sthirry           #+#    #+#             */
-/*   Updated: 2026/01/24 10:01:05 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/27 16:19:06 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,3 +69,4 @@ t_env	*env_init(char **envp)
 	}
 	return (env);
 }
+

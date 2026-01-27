@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:07:25 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/27 12:43:34 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/27 17:04:15 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,15 +14,10 @@
 # define MINISHELL_H
 
 # include "libft.h"
-
-# include "stdio.h"
-// macro FILE needed by brew readline on macOS
-
+# include <stdio.h> // macro FILE needed by brew readline on macOS
 # include <stdlib.h>
-
-# include "readline/readline.h"
-
-# include "readline/history.h"
+# include <readline/readline.h>
+# include <readline/history.h>
 
 typedef struct s_env
 {
@@ -32,19 +27,51 @@ typedef struct s_env
 	struct s_env	*next;
 }	t_env;
 
-typedef struct s_shell
+typedef enum e_token_type
 {
-	t_env	*env;			// linked list of environment variables
-	int		last_status;	// for $?, updates after every command
-	int		running;		// basically a bool to exit
-}	t_shell;
+	WORD,			// ls, -la, file.txt
+	PIPE,			// |
+	AND,			// &&
+	OR,				// ||
+	LEFT_PAREN,		// (
+	RIGHT_PAREN,	// )
+	REDIR_IN,		// <
+	REDIR_OUT,		// >
+	HEREDOC,		// <<
+	APPEND			// >>
+}	t_token_type;
 
 typedef enum e_node_type
 {
-	AND,
-	OR,
-	CMD,
+	NODE_PIPE,
+	NODE_AND,
+	NODE_OR,
+	NODE_CMD
 }	t_node_type;
+
+typedef struct s_token
+{
+	t_token_type	type;
+	char			*content;
+	struct s_token	*next;
+}	t_token;
+
+typedef struct s_shell
+{
+	char	*prompt;
+	t_env	*env;			// linked list of environment variables
+	int		exit_status;	// for $?, updates after every command.
+	int		running;		// basically a bool to exit
+	// t_node		*ast_root;
+	// t_exec		exec;
+	// pid_t		shell_pid;
+	// pid_t		last_background_pid;
+	// t_builtin	builtins;
+	// t_extras		extras;
+	// int			history_fd;
+	// int			mode;
+	// bool			error_state;
+}	t_shell;
 
 typedef struct s_cmd
 {
@@ -57,7 +84,7 @@ typedef struct s_cmd
 
 typedef struct s_ast
 {
-	t_node_type		type;
+	t_token_type	type;
 	struct s_ast	*left;
 	struct s_ast	*right;
 	t_cmd			*payload;
@@ -69,6 +96,6 @@ typedef struct s_ast
 t_env	*env_init(char **envp);
 
 // prompt.c
-char	*set_prompt(t_env *env);
+void	set_prompt(t_shell *ctx);
 
 #endif
