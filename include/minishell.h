@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:07:25 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/26 18:35:32 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/27 12:43:34 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,7 +53,7 @@ typedef struct s_cmd
 	int				fd_in;	// for < redirections
 	int				fd_out;	// for > redirections
 	struct s_cmd	*next;	// next command (after pipe ?)
-} t_cmd;
+}	t_cmd;
 
 typedef struct s_ast
 {
@@ -61,9 +61,14 @@ typedef struct s_ast
 	struct s_ast	*left;
 	struct s_ast	*right;
 	t_cmd			*payload;
-} t_ast;
+}	t_ast;
 
-// Function declarations
+// FUNCTION DECLARATIONS
+
+// env_init.c
 t_env	*env_init(char **envp);
+
+// prompt.c
+char	*set_prompt(t_env *env);
 
 #endif

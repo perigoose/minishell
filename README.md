@@ -11,17 +11,18 @@
 ### Readings
 - [A minishell guide](https://harm-smits.github.io/42docs/projects/minishell)
 - [Abstract Syntax Tree](https://keleshev.com/abstract-syntax-tree-an-example-in-c/)
-- [From Pratt to Dijkstra](https://matklad.github.io/2020/04/15/from-pratt-to-dijkstra.html)
+- [Simple but Powerful Pratt Parsing](https://matklad.github.io/2020/04/13/simple-but-powerful-pratt-parsing#From-Precedence-to-Binding-Power)
 
 ### Testing
 - [Edge cases](https://swift-healer-09e.notion.site/Minishell-Edge-Cases-WIP-19070ced3da3808ca44ec22ec5e41436)
 
 ### Videos
 - [AST (Core Dumped)](https://www.youtube.com/watch?v=0c8b7YfsBKs)
+- [Tokenization](https://www.youtube.com/watch?v=V77J9l8N-P8)
 
 ### Nice projects
 - [Swoorup/mysh](https://github.com/Swoorup/mysh?tab=readme-ov-file)
-- [LordMikkel/Minishell](https://github.com/LordMikkel/Minishell)
+- [LordMikkel/Minishell](https:/github.com/LordMikkel/Minishell)
 
 # For us
 

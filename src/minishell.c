@@ -6,47 +6,23 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/26 15:24:43 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/27 12:53:12 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
-static char *get_env_variable(char *var, t_env *env)
-{
-	int var_len;
-
-	var_len = ft_strlen(var);
-	while (env && ft_strncmp(var, env->key, var_len + 1))
-		env = env->next;
-	if (!env)
-		return (NULL);
-	return (env->value);
-}
-
-char *set_prompt(t_env *env)
-{
-	char	*user;
-	char	*prompt;
-
-	user = get_env_variable("USE", env);
-	if (!user)
-		user = "user";
-	prompt = ft_strjoin(user, "@minishell $ ");
-	// if malloc error: free everything and exit
-	return (prompt);
-}
 
 int	main(int argc, char **argv, char **envp)
 {
 	char	*prompt;
 	char	*line;
 	t_env	*env;
+	char	*parsing_result;
 
 	(void)argv;
 	(void)argc;
 	(void)env;
-    // function to ignore Ctrl-\ Ctrl-C Ctrl-Z signals
+    // Add a function to ignore Ctrl-\ Ctrl-C Ctrl-Z signals
     // ignore_signal_for_shell();
 	env = env_init(envp);
 	prompt = set_prompt(env);
@@ -59,13 +35,17 @@ int	main(int argc, char **argv, char **envp)
 			// Does it work as expected ? Any other condition than ctrl-D that could make me enter this loop ?
 			// Is it written on stdout or stderr ?
 			// Is there a line break at the end ? It looks like it
+			// La structure du beau minishell avec un receive_input est peut etre un peu plus jolie
 			ft_printf("exit\n");
 			return (1);
 		}
 		if (*line)
 			add_history(line);
+		if (ft_strncmp(line, "exit", 5))
+			break ;
 		// -> Gerer les lignes vides dans le parsing
-		lexer(line);
+		parsing_result = parse_line(line);
+		printf("%s\n", parsing_result);
 		// execute_command();
 		free(line);
 	}
