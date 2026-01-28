@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/26 15:23:41 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/27 17:52:33 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/28 18:04:54 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,14 +19,19 @@ int	is_operator(char c)
 	return (0);
 }
 
-void	add_token(t_token *tokens, t_token *new)
+void	add_token(t_token **tokens, t_token *new)
 {
-	if (!tokens)
+	t_token	*tmp;
+
+	if (!*tokens)
 	{
-		tokens = new;
+		*tokens = new;
 		return ;
 	}
-	tokens->next = new;
+	tmp = *tokens;
+	while (tmp->next)
+		tmp = tmp->next;
+	tmp->next = new;
 }
 
 /*
@@ -45,33 +50,81 @@ typedef enum e_token_type
 	APPEND			// >>
 }	t_token_type;
 
-   ls -l '/Applications/Alfred 5.app/' || (    echo -n coucou && env)
 */
 
-void	init_token(t_token *word)
+// ls -l '/Applications/Alfred 5.app/' || (    echo -n coucou && env)
+
+// Pour l'instant, je ne checke pas les erreurs...
+t_token	*extract_operator(char **line)
 {
-	word->content = NULL;
-	word->type = NULL;
+	t_token	*op;	
+
+	op = malloc(sizeof(t_token));
+	if (**line == '|')
+	{
+		(*line)++;
+		if (*(*line)++ == '|')
+			op->type = OR;
+		else
+			op->type = PIPE;
+	}
+	else if (**line == '&')
+	{
+		(*line)++;
+		if (*(*line)++ == '&')
+			op->type = AND;
+	}
+	else if (**line == '<')
+	{
+		(*line)++;
+		if (*(*line)++ == '<')
+			op->type = HEREDOC;
+		else
+			op->type = REDIR_IN;
+	}
+	else if (**line == '>')
+	{
+		(*line)++;
+		if (*(*line)++ == '>')
+			op->type = REDIR_OUT; else
+			op->type = APPEND;
+	}
+	else if (**line == '(')
+	{
+		(*line)++;
+		op->type = LEFT_PAREN;
+	}
+	else if (**line == ')')
+	{
+		(*line)++;
+		op->type = RIGHT_PAREN;
+	}
+	op->content = NULL;
+	op->next = NULL;
+	return (op);
+}
+
+
+t_token	*extract_word(char **line)
+{
+	char	buf[MAX_TOKEN_SIZE];
+	int		i;
+	t_token	*word;	
+
+	i = 0;
+	// Condition fausse si il y a des quotes !! Des operateurs peuvent alors etre presents
+	
+	while (**line != ' ' && !is_operator(**line) && i < MAX_TOKEN_SIZE - 1)		
+		buf[i++] = *(*line)++;
+	buf[i] = '\0';
+	word = malloc(sizeof(t_token));
+	word->type = WORD;
+	word->content = ft_strdup(buf);
 	word->next = NULL;
+	return(word);
 }
 
-void	add_char_to_token(t_token *word, char c)
-{
-	if 
-}
-
-
-t_token	*extract_word(char *line)
-{
-	t_token	word;	
-
-	while (*line != ' ' && !is_operator(*line))		
-		add_char_to_token(&word, *line);
-
-
-}
-
-void	lexer(char *line)
+t_token	*lexer(char *line)
 {
 	t_token	*tokens;
 
@@ -80,11 +133,14 @@ void	lexer(char *line)
 	while (*line)
 	{
 		if (*line == ' ')
+		{
 			line++;
+			continue;
+		}
 		if (is_operator(*line))
-			add_token(tokens, extract_operator(line));
+			add_token(&tokens, extract_operator(&line));
 		else
-			add_token(tokens, extract_word(line));
-		line++;
+			add_token(&tokens, extract_word(&line));
 	}
+	return(tokens);
 }

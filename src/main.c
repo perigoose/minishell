@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/27 17:52:36 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/28 18:04:23 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,10 +18,33 @@ static void	init_minishell(t_shell *ctx, char **envp)
 	ctx-> env = env_init(envp);
 }
 
+void	print_lexer(t_token *tokens)
+{
+	const char *g_token_names[] = {
+		"WORD",
+		"PIPE",
+		"AND",
+		"OR",
+		"LEFT_PAREN",
+		"RIGHT_PAREN",
+		"REDIR_IN",
+		"REDIR_OUT",
+		"HEREDOC",
+		"APPEND"
+	};
+	while (tokens->next)
+	{
+		printf("%s (%s)\n", tokens->content, g_token_names[tokens->type]);
+		tokens = tokens->next;
+	}
+}
+
+
 int	main(int argc, char **argv, char **envp)
 {
 	t_shell	ctx;
 	char	*line;
+	t_token	*tokens;
 
 	(void)argv;
 	(void)argc;
@@ -46,7 +69,8 @@ int	main(int argc, char **argv, char **envp)
 		if (ft_strncmp(line, "exit", 5))
 			break ;
 		// -> Gerer les lignes vides dans le parsing
-		lex_line(line);
+		tokens = lexer(line);
+		print_lexer(tokens);
 		// printf("%s\n", parsing_result);
 		// execute_command();
 		free(line);

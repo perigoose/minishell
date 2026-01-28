@@ -5,19 +5,28 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/01/13 17:07:25 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/27 17:04:15 by lrussier         ###   ########.fr       */
+/*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
+/*   Updated: 2026/01/28 17:57:45 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef MINISHELL_H
 # define MINISHELL_H
 
+/* LIBRARIES */
+
 # include "libft.h"
 # include <stdio.h> // macro FILE needed by brew readline on macOS
 # include <stdlib.h>
 # include <readline/readline.h>
 # include <readline/history.h>
+
+/* MACROS */
+
+// Buffer sizes
+# define MAX_TOKEN_SIZE	1024
+
+/* STRUCTS */
 
 typedef struct s_env
 {
@@ -38,7 +47,7 @@ typedef enum e_token_type
 	REDIR_IN,		// <
 	REDIR_OUT,		// >
 	HEREDOC,		// <<
-	APPEND			// >>
+	APPEND,			// >>
 }	t_token_type;
 
 typedef enum e_node_type
@@ -90,7 +99,7 @@ typedef struct s_ast
 	t_cmd			*payload;
 }	t_ast;
 
-// FUNCTION DECLARATIONS
+/* FUNCTION DECLARATIONS */
 
 // env_init.c
 t_env	*env_init(char **envp);
@@ -98,4 +107,8 @@ t_env	*env_init(char **envp);
 // prompt.c
 void	set_prompt(t_shell *ctx);
 
+// lexer.c
+t_token	*lexer(char *line);
+
 #endif
+
