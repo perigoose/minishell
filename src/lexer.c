@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/26 15:23:41 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/28 18:04:54 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/29 17:01:49 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,27 +34,8 @@ void	add_token(t_token **tokens, t_token *new)
 	tmp->next = new;
 }
 
-/*
-
-typedef enum e_token_type
-{
-	WORD,			// ls, -la, file.txt
-	PIPE,			// |
-	AND,			// &&
-	OR,				// ||
-	LEFT_PAREN,		// (
-	RIGHT_PAREN,	// )
-	REDIR_IN,		// <
-	REDIR_OUT,		// >
-	HEREDOC,		// <<
-	APPEND			// >>
-}	t_token_type;
-
-*/
-
-// ls -l '/Applications/Alfred 5.app/' || (    echo -n coucou && env)
-
-// Pour l'instant, je ne checke pas les erreurs...
+// Handle all syntax errors (incl. ; and \)
+// Que se passe-t-il en cas de caracteres speciaux, genre les \n ?
 t_token	*extract_operator(char **line)
 {
 	t_token	*op;	
@@ -63,30 +44,43 @@ t_token	*extract_operator(char **line)
 	if (**line == '|')
 	{
 		(*line)++;
-		if (*(*line)++ == '|')
+		if (**line == '|')
+		{
 			op->type = OR;
+			(*line)++;
+		}
 		else
 			op->type = PIPE;
 	}
 	else if (**line == '&')
 	{
 		(*line)++;
-		if (*(*line)++ == '&')
+		if (**line == '&')
+		{
 			op->type = AND;
+			(*line)++;
+		}
 	}
 	else if (**line == '<')
 	{
 		(*line)++;
-		if (*(*line)++ == '<')
+		if (**line == '<')
+		{
 			op->type = HEREDOC;
+			(*line)++;
+		}
 		else
 			op->type = REDIR_IN;
 	}
 	else if (**line == '>')
 	{
 		(*line)++;
-		if (*(*line)++ == '>')
-			op->type = REDIR_OUT; else
+		if (**line == '>')
+		{
+			op->type = REDIR_OUT;
+			(*line)++;
+		}
+		else
 			op->type = APPEND;
 	}
 	else if (**line == '(')
@@ -112,9 +106,7 @@ t_token	*extract_word(char **line)
 	t_token	*word;	
 
 	i = 0;
-	// Condition fausse si il y a des quotes !! Des operateurs peuvent alors etre presents
-	
-	while (**line != ' ' && !is_operator(**line) && i < MAX_TOKEN_SIZE - 1)		
+	while (**line && **line != ' ' && !is_operator(**line) && i < MAX_TOKEN_SIZE - 1)		
 		buf[i++] = *(*line)++;
 	buf[i] = '\0';
 	word = malloc(sizeof(t_token));
@@ -123,6 +115,29 @@ t_token	*extract_word(char **line)
 	word->next = NULL;
 	return(word);
 }
+
+t_token	*extract_quoted(char **line, char quote)
+{
+	char	buf[MAX_TOKEN_SIZE];
+	int		i;
+	t_token	*word;
+
+	i = 0;
+	(*line)++;
+	while (**line && **line != quote && i < MAX_TOKEN_SIZE)
+		buf[i++] = *(*line)++;
+	buf[i] = '\0';
+	(*line)++;
+	word = malloc(sizeof(t_token));
+	if (quote == '\'')
+		word->type = SINGLE_QUOTED;
+	else
+		word->type = DOUBLE_QUOTED;
+	word->content = ft_strdup(buf);
+	word->next = NULL;
+	return (word);
+}
+
 
 t_token	*lexer(char *line)
 {
@@ -139,6 +154,10 @@ t_token	*lexer(char *line)
 		}
 		if (is_operator(*line))
 			add_token(&tokens, extract_operator(&line));
+		else if (*line == '\'')
+			add_token(&tokens, extract_quoted(&line, '\''));
+		else if (*line == '\"')
+			add_token(&tokens, extract_quoted(&line, '\"'));
 		else
 			add_token(&tokens, extract_word(&line));
 	}

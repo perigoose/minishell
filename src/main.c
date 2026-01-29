@@ -6,22 +6,24 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/28 18:04:23 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/29 16:32:03 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-static void	init_minishell(t_shell *ctx, char **envp)
+void	init_minishell(t_shell *ctx, char **envp)
 {
+	ctx->env = env_init(envp);
 	set_prompt(ctx);
-	ctx-> env = env_init(envp);
 }
 
-void	print_lexer(t_token *tokens)
+void	print_tokens(t_token *tokens)
 {
 	const char *g_token_names[] = {
 		"WORD",
+		"SINGLE_QUOTED",
+		"DOUBLE_QUOTED",
 		"PIPE",
 		"AND",
 		"OR",
@@ -32,13 +34,12 @@ void	print_lexer(t_token *tokens)
 		"HEREDOC",
 		"APPEND"
 	};
-	while (tokens->next)
+	while (tokens)
 	{
-		printf("%s (%s)\n", tokens->content, g_token_names[tokens->type]);
+		printf("%s (%s)\n", g_token_names[tokens->type], tokens->content);
 		tokens = tokens->next;
 	}
 }
-
 
 int	main(int argc, char **argv, char **envp)
 {
@@ -48,6 +49,7 @@ int	main(int argc, char **argv, char **envp)
 
 	(void)argv;
 	(void)argc;
+	(void)envp;
     // Add a function to ignore Ctrl-\ Ctrl-C Ctrl-Z signals
     // ignore_signal_for_shell();
 	init_minishell(&ctx, envp);
@@ -55,23 +57,24 @@ int	main(int argc, char **argv, char **envp)
 	{
 		line = readline(ctx.prompt);
 		// for ctrl + D
-		// Does it work as expected ? Any other condition than ctrl-D that could make me enter this loop ?
-		// Is it written on stdout or stderr ?
-		// Is there a line break at the end ? It looks like it
-		// La structure du beau minishell avec un receive_input est peut etre un peu plus jolie
+		// Does it work as expected ?
+		// Any other condition than ctrl-D that could make me enter this loop ?
+		// Should it written on stdout or stderr ? (I don't think we make the distinction in minishell ?)
+		// Is there a line break at the end ? (It looks like it)
+		// La structure du minishell cool, avec un receive_input est peut etre un peu plus jolie
+		// todo: protect the malloc
 		if (!line)
 		{
-			ft_printf("exit\n");
+			// not printed on the correct line, but the line below
+			ft_printf("%sexit\n", ctx.prompt);
 			return (1);
 		}
-		if (*line)
-			add_history(line);
-		if (ft_strncmp(line, "exit", 5))
+		if (!ft_strncmp(line, "exit", 5))
 			break ;
-		// -> Gerer les lignes vides dans le parsing
+		// if (*line)
+		// 	add_history(line);
 		tokens = lexer(line);
-		print_lexer(tokens);
-		// printf("%s\n", parsing_result);
+		print_tokens(tokens);
 		// execute_command();
 		free(line);
 	}

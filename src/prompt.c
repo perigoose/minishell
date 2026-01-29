@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/27 12:41:43 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/27 15:15:51 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/29 16:47:58 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,6 @@ void	set_prompt(t_shell *ctx)
 	user = get_env_variable("USER", ctx->env);
 	if (!user)
 		user = "user";
-	ctx->prompt = ft_strjoin(user, "@minishell $ ");
+	ctx->prompt = ft_strjoin(user, "\033[33m@\033[31mminishell\033[0m $ ");
 	// TODO if malloc error: free everything and exit
 }

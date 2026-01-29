@@ -1,5 +1,0 @@
--Wall
--Wextra
--Werror
--Iinclude
--Ilibft/include

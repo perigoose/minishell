@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/28 17:57:45 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/29 18:03:21 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,8 @@ typedef struct s_env
 typedef enum e_token_type
 {
 	WORD,			// ls, -la, file.txt
+	SINGLE_QUOTED,	// 'single-quoted word'
+	DOUBLE_QUOTED,	// "double-quoted word"
 	PIPE,			// |
 	AND,			// &&
 	OR,				// ||
@@ -52,10 +54,12 @@ typedef enum e_token_type
 
 typedef enum e_node_type
 {
-	NODE_PIPE,
-	NODE_AND,
-	NODE_OR,
-	NODE_CMD
+	N_CMD,
+	N_PIPE,
+	N_AND,
+	N_OR,
+	N_GROUP,
+	N_REDIR
 }	t_node_type;
 
 typedef struct s_token
@@ -82,21 +86,22 @@ typedef struct s_shell
 	// bool			error_state;
 }	t_shell;
 
-typedef struct s_cmd
-{
-	char			**argv;	// ['echo', '-n', 'lucas', 'test', NULL]
-	char			*path;	// '/bin/ls'
-	int				fd_in;	// for < redirections
-	int				fd_out;	// for > redirections
-	struct s_cmd	*next;	// next command (after pipe ?)
-}	t_cmd;
+// typedef struct s_cmd
+// {
+// 	char			**argv;	// ['echo', '-n', 'lucas', 'test', NULL]
+// 	char			*path;	// '/bin/ls'
+// 	int				fd_in;	// for < redirections
+// 	int				fd_out;	// for > redirections
+// 	struct s_cmd	*next;	// next command (after pipe ?)
+// }	t_cmd;
 
 typedef struct s_ast
 {
 	t_token_type	type;
 	struct s_ast	*left;
 	struct s_ast	*right;
-	t_cmd			*payload;
+	char			*cmd;
+	// t_cmd			*payload;
 }	t_ast;
 
 /* FUNCTION DECLARATIONS */

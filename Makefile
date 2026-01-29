@@ -37,7 +37,7 @@ endif
 RED := \033[31m
 GREEN := \033[32m
 YELLOW := \033[33m
-BLUE := \033[36m
+REV_BBLUE := \033[1;7;36m
 RESET_COLOR := \033[0m
 
 SRC_DIR := src
@@ -65,25 +65,25 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
 $(OBJ_DIR):
 	@echo "${GREEN}Create $@ directory:${RESET_COLOR}"
 	mkdir -p $@
+	@echo "${GREEN}[COMPILATION]${RESET_COLOR}"
 
 $(LIBFT):
 	@echo "${YELLOW}Make libft:${RESET_COLOR}"
-	$(MAKE) -C $(LIBFT_DIR) $(if $(OPTIMIZED),OPTIMIZED=1) $(if $(DEBUG_OPTIMIZED),DEBUG_OPTIMIZED=1) $(if $(DEBUG),DEBUG=1) $(if $(SAN),SAN=1) --silent
-
+	$(MAKE) -C $(LIBFT_DIR) --silent $(if $(OPTIMIZED),OPTIMIZED=1) $(if $(DEBUG_OPTIMIZED),DEBUG_OPTIMIZED=1) $(if $(DEBUG),DEBUG=1) $(if $(SAN),SAN=1)
 opti:
-	@echo "${BLUE}-> [OPTIMIZED MODE] <-${RESET_COLOR}"
+	@echo "${REV_BBLUE}-> [OPTIMIZED MODE] <-${RESET_COLOR}"
 	$(MAKE) OPTIMIZED=1
 
 debug_opti:
-	@echo "${BLUE}-> [DEBUG OPTIMIZED MODE] <-${RESET_COLOR}"
+	@echo "${REV_BBLUE}-> [DEBUG OPTIMIZED MODE] <-${RESET_COLOR}"
 	$(MAKE) DEBUG_OPTIMIZED=1
 
 debug:
-	@echo "${BLUE}-> [DEBUG MODE] <-${RESET_COLOR}"
+	@echo "${REV_BBLUE}-> [DEBUG MODE] <-${RESET_COLOR}"
 	$(MAKE) DEBUG=1
 
 san:
-	@echo "${BLUE}-> [SANITIZE MODE] <-${RESET_COLOR}"
+	@echo "${REV_BBLUE}-> [SANITIZE MODE] <-${RESET_COLOR}"
 	$(MAKE) SAN=1
 
 clean:
