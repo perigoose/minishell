@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/29 16:32:03 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/01/30 17:18:07 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,7 +70,10 @@ int	main(int argc, char **argv, char **envp)
 			return (1);
 		}
 		if (!ft_strncmp(line, "exit", 5))
+		{
+			ft_printf("exit\n");
 			break ;
+		}
 		// if (*line)
 		// 	add_history(line);
 		tokens = lexer(line);
