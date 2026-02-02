@@ -1,11 +1,14 @@
 #include "minishell.h"
 
-int	main(void)
+
+int	main(int argc, char **argv, char **envp)
 {
 	char	*user;
 	char	*prompt;
 	char	*line;
+	t_env	*env;
 
+	env = env_init(envp);
 	user = getenv("USER");
 	if (!user)
 		user = "user";
