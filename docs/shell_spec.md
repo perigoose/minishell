@@ -32,31 +32,80 @@ dollar-SQ = SQ + interpretation des escape characters \
 - they start at $1 ($0 = command name)
 - if several digits, must use braces
 
+## Word expansion
+
+Attention, il y a potentiellement un ordre dans l'expansion des mots.
+
 ## Tilde
 
 Le tilde ne peut pas etre suivi de n'importe quoi.
 
+
 ## Parameter expansion
 
-2.6.2 Parameter Expansion
-2.6.3 Command Substitution
-2.6.4 Arithmetic Expansion
-2.6.5 Field Splitting
-2.6.6 Pathname Expansion
-2.6.7 Quote Removal
+Le word n'est expanse que si utilise (tilde, paramètres, commandes, arithmétique, quote removal).
 
-2.7 Redirection
-2.7.1 Redirecting Input
-2.7.2 Redirecting Output
-2.7.3 Appending Redirected Output
-2.7.4 Here-Document
-2.7.5 Duplicating an Input File Descriptor
-2.7.6 Duplicating an Output File Descriptor
-2.7.7 Open File Descriptors for Reading and Writing
+## Command substitution
 
-2.8 Exit Status and Errors
-2.8.1 Consequences of Shell Errors
-2.8.2 Exit Status for Commands
+- Command is ran in a subshell and what it gives on its stdout then replaces the $(substitution).
+- Final \n is removed
+- Ne pas utiliser les backquotes ``
+
+## Redirections
+
+```sh
+[n] opérateur mot
+```
+
+- Échec d’ouverture/création → redirection échoue → erreur shell.
+
+### In <
+
+- Default fd = 0
+- Erreur si fichier absent
+
+### Out >
+
+- Default fd = 1
+- Tronque le fichier si existant, sinon il le cree
+
+### Append >>
+
+- Cree le fichier si inexistant
+
+### Heredocs
+
+```sh
+[n]<<EOF
+contenu
+EOF
+```
+
+- Jusqu'a ce que EOF soit SEUL sur la ligne
+- <<- pour enlever les tabulations de debut de ligne
+- affiche $PS2 avant chaque ligne
+
+### Duplications
+
+- En lecture : <&
+- En ecriture : >&
+
+## Commandes
+
+```sh
+[assignments/redirections]* [command [args/redirections]*]
+```
+
+- La première expansion qui n’est ni redirection ni assignment devient command name. Les mots suivants sont des arguments.
+
+## Ordre de traitement
+
+1) Sauvegarder redirections et assignments
+2) Identifier le command name après expansions
+3) Appliquer les redirections
+4) Appliquer les assignments → expansions (~, variables, commandes, arithmétique, quotes)
+
+
 
 2.9 Shell Commands
 2.9.1 Simple Commands
@@ -100,20 +149,29 @@ Le tilde ne peut pas etre suivi de n'importe quoi.
 - Necessaire:
     - Heredocs
     - unset (=> mettre les variables du shell quelque part en memoire ? ou n'utiliser unset que pour les variables d'environnement ?)
+    - redirections (que faire si fichier n'existe pas)
 
 - Probablement necessaire:
     - si $ suivi d'un caractere invalide (genre >), syntax error
     - si $ suivi de caracateres alphanum mais que ca expand a rien, beh ca expand a rien !
     - si $ suivi de rien, caractere litteral
+    - assignement et commande sur la meme ligne
+    - commandes avec sauts de lignes ?
+    - fd fermes → la commande peut échouer ou se comporter de manière non conforme
 
-- Je sais pas
-    - dollar-SQ: $''
+- Je sais pas:
+    - dollar-SQ: $'' (probablement pas car impose l'utilisation de backslash dans sa logique, qui ne nous est pas demande)
     - variable expansions sans {} (e.g. $USER)
     - quotes de quotes
+    - cd -
+    - redirections sans commandes 1>&2 (mais selon bash, c'est execute dans un subshell), conduit a un exit code de 0
 
 - Pas necessaires (mais pourraient etre sympas):
     - Positional parameters (dont $0)
-    - ~
+    - ~ (mais attention car ne peut pas etre suivi de n'importe quoi)
+
+- Probablement pas necessaire:
+    - expansion de parametres complexe (e.g. ${parameter-word})
 
 - Pas necessaires:
     - IFS
