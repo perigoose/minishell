@@ -1,6 +1,6 @@
 # Shell specs
 
-https://pubs.opengroup.org/onlinepubs/9799919799/
+- SOURCE: https://pubs.opengroup.org/onlinepubs/9799919799/
 
 Shell = command language interpreter
 
@@ -100,50 +100,62 @@ EOF
 
 ## Ordre de traitement
 
-1) Sauvegarder redirections et assignments
-2) Identifier le command name après expansions
-3) Appliquer les redirections
-4) Appliquer les assignments → expansions (~, variables, commandes, arithmétique, quotes)
+1) Scan for redirections and assignments (nothing executed yet) (and variables?)
+2) Identify the command name (= 1st non-redir/assign), expands it if necessary
+   - seems to work for 1 word but not more e.g. 'ls' vs. 'ls -a')
+   - if no word, no command
+3) Applies redirections
+4) Expansions (~, variables, commands, arithmetic, quotes)
+5) A priori, l'affectation viendrait en dernier (d'ou a=1 echo $a qui ne renvoie rien)
 
+## Variable assignements
 
+- Si elles ne sont pas seules sur la ligne (e.g. suivies d'une commande), elles sont exportees au processus enfant, mais pas dans le shell courant !
+- N'existent dans le shell courant que si elles sont seules sur la ligne.
 
-2.9 Shell Commands
-2.9.1 Simple Commands
-2.9.1.1 Order of Processing
-2.9.1.2 Variable Assignments
-2.9.1.3 Commands with no Command Name
-2.9.1.4 Command Search and Execution
-2.9.1.5 Standard File Descriptors
-2.9.1.6 Non-built-in Utility Execution
-2.9.2 Pipelines
-2.9.3 Lists
-2.9.3.1 Asynchronous AND-OR Lists
-2.9.3.2 Sequential AND-OR Lists
-2.9.3.3 AND Lists
-2.9.3.4 OR Lists
-2.9.4 Compound Commands
-2.9.4.1 Grouping Commands
-2.9.4.2 The for Loop
-2.9.4.3 Case Conditional Construct
-2.9.4.4 The if Conditional Construct
-2.9.4.5 The while Loop
-2.9.4.6 The until Loop
-2.9.5 Function Definition Command
+## Commands with no command name ?
 
-2.10 Shell Grammar
-2.10.1 Shell Grammar Lexical Conventions
-2.10.2 Shell Grammar Rules
+- redirections are executed, in a subshell -> no effect on current shell
+- redirection failure => error and exit code > 0
 
-2.11 Job Control
+## Command search and execution
 
-2.12 Signals and Error Handling
+### Search order
 
-2.13 Shell Execution Environment
+if no '/':
+    1) builtins
+    2) functions
+    3) other commands (with PATH, error 127 if not found)
 
-2.14 Pattern Matching Notation
-2.14.1 Patterns Matching a Single Character
-2.14.2 Patterns Matching Multiple Characters
-2.14.3 Patterns Used for Filename Expansion
+else: execute /path/to/command
+
+### Execution
+
+Long story short: il y a deux moyens d'executer une commande, mais nous a priori on va utiliser exec.
+Exec fait un fork et va dans un processus fils. Mais qu'advient-il du shell dans ce cas ?
+
+### Pipes
+
+- Pipes are created before redirections
+
+#### Exit status of a pipe
+
+| pipefail | `!` | exit status                  |
+| -------- | --- | ---------------------------- |
+| off      | non | dernier cmd                  |
+| off      | oui | inverse du dernier           |
+| on       | non | dernier cmd en erreur        |
+| on       | oui | inverse (au niveau pipeline) |
+
+Mais probablement pas necessaire de l'implementer.
+
+## && and ||
+
+- Same priority
+- Left to right
+- Exit status = last executed
+
+- https://chatgpt.com/c/6983b8f9-2150-832c-837a-a16c805ae49f
 
 ## Questionnements
 - Necessaire:
@@ -158,6 +170,7 @@ EOF
     - assignement et commande sur la meme ligne
     - commandes avec sauts de lignes ?
     - fd fermes → la commande peut échouer ou se comporter de manière non conforme
+    - dot (.)
 
 - Je sais pas:
     - dollar-SQ: $'' (probablement pas car impose l'utilisation de backslash dans sa logique, qui ne nous est pas demande)
@@ -165,6 +178,8 @@ EOF
     - quotes de quotes
     - cd -
     - redirections sans commandes 1>&2 (mais selon bash, c'est execute dans un subshell), conduit a un exit code de 0
+    - variables classiques e.g. a = 2 ()
+    - open bash, vim, less ?
 
 - Pas necessaires (mais pourraient etre sympas):
     - Positional parameters (dont $0)
@@ -172,6 +187,8 @@ EOF
 
 - Probablement pas necessaire:
     - expansion de parametres complexe (e.g. ${parameter-word})
+    - pipefail
+    - !
 
 - Pas necessaires:
     - IFS
