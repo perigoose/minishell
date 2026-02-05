@@ -1,5 +1,6 @@
 # Shell specs
 
+- https://chatgpt.com/c/6983b8f9-2150-832c-837a-a16c805ae49f
 - SOURCE: https://pubs.opengroup.org/onlinepubs/9799919799/
 
 Shell = command language interpreter
@@ -155,7 +156,11 @@ Mais probablement pas necessaire de l'implementer.
 - Left to right
 - Exit status = last executed
 
-- https://chatgpt.com/c/6983b8f9-2150-832c-837a-a16c805ae49f
+# &
+
+- Send to background
+
+
 
 ## Questionnements
 - Necessaire:
