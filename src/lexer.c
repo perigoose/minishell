@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/26 15:23:41 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/29 17:01:49 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/06 17:07:57 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,8 +34,8 @@ void	add_token(t_token **tokens, t_token *new)
 	tmp->next = new;
 }
 
-// Handle all syntax errors (incl. ; and \)
-// Que se passe-t-il en cas de caracteres speciaux, genre les \n ?
+// TODO: Handle all syntax errors (incl. ; and \)
+// Que se passe-t-il en cas de caracteres speciaux (e.g. saut de ligne \n)
 t_token	*extract_operator(char **line)
 {
 	t_token	*op;	
@@ -98,7 +98,6 @@ t_token	*extract_operator(char **line)
 	return (op);
 }
 
-
 t_token	*extract_word(char **line)
 {
 	char	buf[MAX_TOKEN_SIZE];
@@ -116,6 +115,7 @@ t_token	*extract_word(char **line)
 	return(word);
 }
 
+// TODO: Handle SQ inside DQ (and the contrary)
 t_token	*extract_quoted(char **line, char quote)
 {
 	char	buf[MAX_TOKEN_SIZE];

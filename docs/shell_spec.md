@@ -185,6 +185,7 @@ Mais probablement pas necessaire de l'implementer.
     - redirections sans commandes 1>&2 (mais selon bash, c'est execute dans un subshell), conduit a un exit code de 0
     - variables classiques e.g. a = 2 ()
     - open bash, vim, less ?
+    - `-`
 
 - Pas necessaires (mais pourraient etre sympas):
     - Positional parameters (dont $0)

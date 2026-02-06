@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/30 17:18:07 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/06 16:54:04 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ void	print_tokens(t_token *tokens)
 	};
 	while (tokens)
 	{
-		printf("%s (%s)\n", g_token_names[tokens->type], tokens->content);
+		printf("%s: %s\n", g_token_names[tokens->type], tokens->content);
 		tokens = tokens->next;
 	}
 }
@@ -57,12 +57,12 @@ int	main(int argc, char **argv, char **envp)
 	{
 		line = readline(ctx.prompt);
 		// for ctrl + D
-		// Does it work as expected ?
-		// Any other condition than ctrl-D that could make me enter this loop ?
-		// Should it written on stdout or stderr ? (I don't think we make the distinction in minishell ?)
-		// Is there a line break at the end ? (It looks like it)
-		// La structure du minishell cool, avec un receive_input est peut etre un peu plus jolie
-		// todo: protect the malloc
+		// Does it work as expected ? Looks like it !
+		// Any other condition than ctrl-D that could make me enter this loop ? Probably not.
+		// Should it be written on stdout or stderr ? I don't think the distinction exists in minishell (?).
+		// Is there a line break at the end ? It looks like it.
+		// -> La structure de yy, avec un receive_input est peut etre un peu plus jolie
+		// TODO: protect the malloc
 		if (!line)
 		{
 			// not printed on the correct line, but the line below
