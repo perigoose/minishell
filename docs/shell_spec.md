@@ -176,6 +176,8 @@ Mais probablement pas necessaire de l'implementer.
     - commandes avec sauts de lignes ?
     - fd fermes → la commande peut échouer ou se comporter de manière non conforme
     - dot (.)
+    - `command` `redir` `end of command` (e.g. `echo lucas > 1 russier`)
+    - multiple redirections (e.g. `echo lucas > 1 > 2`)
 
 - Je sais pas:
     - dollar-SQ: $'' (probablement pas car impose l'utilisation de backslash dans sa logique, qui ne nous est pas demande)
