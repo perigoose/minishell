@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/09 13:54:38 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/09 17:51:52 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -97,15 +97,19 @@ typedef enum e_node_type
 	NODE_OR,
 }	t_node_type;
 
+typedef struct s_redir
+{
+	t_token_type	type;
+	char			*file;
+	struct s_redir	*next;
+}	t_redir;
+
 // Commands (= leaves)
 typedef struct s_cmd
 {
-	char			**argv;	// ['echo', '-n', 'lucas', 'test', NULL] // comment gerer la taille de ce truc ?
-	char			*path;	// '/bin/ls'
-	// redirections should be a integer list (for multiple redirections)
-	int				fd_in;	// for < redirections
-	int				fd_out;	// for > redirections
-	struct s_cmd	*next;	// next command (after pipe ?)
+	char	**argv;	// ['echo', '-n', 'lucas', 'test', NULL] // comment gerer la taille de ce truc ?
+	t_redir	*redirs; // this should be a pointer no ?
+	// char			*path;	// '/bin/ls'
 }	t_cmd;
 
 // Nodes are operators
