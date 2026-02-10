@@ -155,14 +155,18 @@ Mais probablement pas necessaire de l'implementer.
 - Same priority
 - Left to right
 - Exit status = last executed
+- a && b -> si a fail, b ne s'execute pas (contrairement a | et ||)
 
 # &
 
 - Send to background
 
+## TODO
 
+- Gerer les fuites / erreurs partout dans le lexer et le parser
 
-## Questionnements
+## Questions
+
 - Necessaire:
     - Heredocs
     - unset (=> mettre les variables du shell quelque part en memoire ? ou n'utiliser unset que pour les variables d'environnement ?)

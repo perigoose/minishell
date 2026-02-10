@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/26 15:23:41 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/06 17:07:57 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/10 19:13:02 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -105,14 +105,14 @@ t_token	*extract_word(char **line)
 	t_token	*word;	
 
 	i = 0;
-	while (**line && **line != ' ' && !is_operator(**line) && i < MAX_TOKEN_SIZE - 1)		
+	while (**line && **line != ' ' && !is_operator(**line) && i < MAX_TOKEN_SIZE - 1)
 		buf[i++] = *(*line)++;
 	buf[i] = '\0';
 	word = malloc(sizeof(t_token));
 	word->type = WORD;
 	word->content = ft_strdup(buf);
 	word->next = NULL;
-	return(word);
+	return (word);
 }
 
 // TODO: Handle SQ inside DQ (and the contrary)
@@ -138,7 +138,6 @@ t_token	*extract_quoted(char **line, char quote)
 	return (word);
 }
 
-
 t_token	*lexer(char *line)
 {
 	t_token	*tokens;
@@ -150,7 +149,7 @@ t_token	*lexer(char *line)
 		if (*line == ' ')
 		{
 			line++;
-			continue;
+			continue ;
 		}
 		if (is_operator(*line))
 			add_token(&tokens, extract_operator(&line));
@@ -161,5 +160,5 @@ t_token	*lexer(char *line)
 		else
 			add_token(&tokens, extract_word(&line));
 	}
-	return(tokens);
+	return (tokens);
 }

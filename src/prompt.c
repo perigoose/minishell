@@ -6,15 +6,15 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/27 12:41:43 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/29 16:47:58 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/10 19:13:20 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-static char *get_env_variable(char *var, t_env *env)
+static char	*get_env_variable(char *var, t_env *env)
 {
-	int var_len;
+	int	var_len;
 
 	var_len = ft_strlen(var);
 	while (env && ft_strncmp(var, env->key, var_len + 1))

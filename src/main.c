@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/06 16:54:04 by lrussier         ###   ########.fr       */
+/*   Created: 2026/02/10 18:36:03 by lrussier          #+#    #+#             */
+/*   Updated: 2026/02/10 19:26:26 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,50 +18,30 @@ void	init_minishell(t_shell *ctx, char **envp)
 	set_prompt(ctx);
 }
 
-void	print_tokens(t_token *tokens)
-{
-	const char *g_token_names[] = {
-		"WORD",
-		"SINGLE_QUOTED",
-		"DOUBLE_QUOTED",
-		"PIPE",
-		"AND",
-		"OR",
-		"LEFT_PAREN",
-		"RIGHT_PAREN",
-		"REDIR_IN",
-		"REDIR_OUT",
-		"HEREDOC",
-		"APPEND"
-	};
-	while (tokens)
-	{
-		printf("%s: %s\n", g_token_names[tokens->type], tokens->content);
-		tokens = tokens->next;
-	}
-}
-
 int	main(int argc, char **argv, char **envp)
 {
 	t_shell	ctx;
 	char	*line;
 	t_token	*tokens;
+	t_node	*ast;
 
 	(void)argv;
 	(void)argc;
 	(void)envp;
-    // Add a function to ignore Ctrl-\ Ctrl-C Ctrl-Z signals
-    // ignore_signal_for_shell();
+	// Add a function to ignore Ctrl-\ Ctrl-C Ctrl-Z signals
+	// ignore_signal_for_shell();
 	init_minishell(&ctx, envp);
 	while (1)
 	{
 		line = readline(ctx.prompt);
 		// for ctrl + D
 		// Does it work as expected ? Looks like it !
-		// Any other condition than ctrl-D that could make me enter this loop ? Probably not.
-		// Should it be written on stdout or stderr ? I don't think the distinction exists in minishell (?).
-		// Is there a line break at the end ? It looks like it.
-		// -> La structure de yy, avec un receive_input est peut etre un peu plus jolie
+		// Any other condition than ctrl-D that could make me enter this loop ?
+		// Probably not. Should it be written on stdout or stderr ? I don't
+		// think the distinction exists in minishell (?). Is there a line break
+		// at the end ? It looks like it.
+		// -> La structure de yy, avec un receive_input est peut etre un peu
+		// plus jolie
 		// TODO: protect the malloc
 		if (!line)
 		{
@@ -75,9 +55,11 @@ int	main(int argc, char **argv, char **envp)
 			break ;
 		}
 		// if (*line)
-		// 	add_history(line);
+		// add_history(line);
 		tokens = lexer(line);
 		print_tokens(tokens);
+		ast = parse_input(&tokens);
+		// print_ast();
 		// execute_command();
 		free(line);
 	}

@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/09 17:51:52 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/10 17:25:26 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -126,6 +126,21 @@ typedef struct s_node
 /*             FUNCTION DECLARATIONS             */
 /* ********************************************* */
 
+// ast_leaves.c
+t_node	*parse_simple_cmd(t_token **token);
+
+// ast_pipeline.c
+t_node	*parse_and_or(t_token **token);
+t_node	*parse_pipeline(t_token **token);
+t_node	*parse_parentheses(t_token **token);
+t_node	*parse_input(t_token **token);
+
+// check_token_type.c
+int	is_control_operator(int type);
+int	is_redirection(int type);
+int	is_word_or_quoted(int type);
+int	is_parenthesis(int type);
+
 // env_init.c
 t_env	*env_init(char **envp);
 
@@ -134,6 +149,10 @@ void	set_prompt(t_shell *ctx);
 
 // lexer.c
 t_token	*lexer(char *line);
+
+// utils.c
+void	print_tokens(t_token *tokens);
+t_node	*new_node(t_node_type type);
 
 #endif
 
