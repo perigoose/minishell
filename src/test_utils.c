@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 10:01:58 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/12 15:39:34 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/12 17:01:05 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,10 +23,10 @@ const char	*get_token_name(int type)
 	[OR] = "OR",
 	[LEFT_PAREN] = "LEFT_PAREN",
 	[RIGHT_PAREN] = "RIGHT_PAREN",
-	[REDIR_IN] = "REDIR_IN",
-	[REDIR_OUT] = "REDIR_OUT",
-	[HEREDOC] = "HEREDOC",
-	[APPEND] = "APPEND"
+	[REDIR_IN] = "<",
+	[REDIR_OUT] = ">",
+	[HEREDOC] = "<<",
+	[APPEND] = ">>"
 	};
 
 	return (name[type]);

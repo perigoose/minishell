@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 17:46:57 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/12 16:10:58 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/12 17:07:51 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,7 @@ static void	print_cmd_content(t_cmd *cmd)
 	// Arguments
 	if (cmd->argv)
 	{
-		printf(" \033[36m"); // Cyan
+		printf(" \033[36m");
 		while (cmd->argv[i])
 			printf("%s ", cmd->argv[i++]);
 		printf("\033[0m");
@@ -53,14 +53,16 @@ static void	print_cmd_content(t_cmd *cmd)
 	// Redirections
 	tmp = cmd->redirs;
 	if (tmp)
-		printf(" \033[33m<"); // Yellow
+		printf("\033[33m");
 	while (tmp)
 	{
-		printf("(%d:%s)", tmp->type, tmp->file);
+		printf("%s %s", get_token_name(cmd->redirs->type), tmp->file);
+		if (tmp->next)
+			printf(" | ");
 		tmp = tmp->next;
 	}
 	if (cmd->redirs)
-		printf(">\033[0m");
+		printf("\033[0m");
 }
 
 static void	print_node_recursive(t_node *node, int depth, int *is_last, int is_left, int is_right)
@@ -75,10 +77,7 @@ static void	print_node_recursive(t_node *node, int depth, int *is_last, int is_l
 	else if (node->type == NODE_OR)
 		printf("\033[1;35m||\033[0m");
 	else if (node->type == NODE_CMD)
-	{
-		// printf("\033[1;34m[CMD]\033[0m");
 		print_cmd_content(node->cmd);
-	}
 	if (is_left)
 		printf("\033[2;3;35m  L\033[0m");
 	else if (is_right)
@@ -99,7 +98,7 @@ static void	print_node_recursive(t_node *node, int depth, int *is_last, int is_l
 
 void	print_ast(t_node *root)
 {
-	int	is_last[128]; // Max depth 128, suffisant
+	int	is_last[128];
 	int	i;
 
 	if (!root)
@@ -132,12 +131,12 @@ int	main(int ac, char **av)
 	ast = parse_and_or(&tokens);
 	if (ast)
 	{
-		printf("=== AST ===\n");
+		printf("--- AST ---\n");
 		print_ast(ast);
 		printf("\n");
 	}
 	else
-		printf("Error: Parsing failed (syntax error?)\n");
+		printf("Error: Parsing failed\n");
 	// TODO: Free tokens & AST
 	return (0);
 }

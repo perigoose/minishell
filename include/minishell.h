@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/12 14:53:34 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/12 16:41:46 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -108,7 +108,7 @@ typedef struct s_redir
 typedef struct s_cmd
 {
 	char	**argv;	// ['echo', '-n', 'lucas', 'test', NULL] // comment gerer la taille de ce truc ?
-	t_redir	*redirs; // this should be a pointer no ?
+	t_redir	*redirs;
 	// char			*path;	// '/bin/ls'
 }	t_cmd;
 
