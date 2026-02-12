@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 10:46:42 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/10 16:29:29 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/12 16:17:22 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,8 +62,8 @@ static char	**append_arg(char **argv, char *word)
 		new_argv[i] = argv[i];
 		i++;
 	}
-	new_argv[i++] = ft_strdup(word);
-	if (!new_argv[i])
+	new_argv[i] = ft_strdup(word);
+	if (!new_argv[i++])
 	{
 		free(new_argv);
 		return (NULL);
@@ -74,7 +74,7 @@ static char	**append_arg(char **argv, char *word)
 	return (new_argv);
 }
 
-// What about LEFT_PAREN ? control_op ? 
+// What about LEFT_PAREN ? control_op ?
 // LEFT_PAREN to be handled by parse_pipeline / parse_expression ?
 t_node	*parse_simple_cmd(t_token **token)
 {

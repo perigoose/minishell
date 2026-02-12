@@ -14,7 +14,7 @@
 
 // PRIORITY
 // 1. ()
-// 2. &&, || 
+// 2. &&, ||
 // 3. |
 // 4. commands
 
@@ -92,14 +92,4 @@ t_node	*parse_and_or(t_token **token)
 	}
 	// return left as it is the root for the next round
 	return (left);
-}
-
-t_node	*parse_input(t_token **token)
-{
-	t_node	*ast;
-
-	ast = parse_and_or(token);
-	if (!ast)
-		return (NULL);
-	return (ast);
 }

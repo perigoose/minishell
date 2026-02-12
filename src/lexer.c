@@ -38,7 +38,7 @@ void	add_token(t_token **tokens, t_token *new)
 // Que se passe-t-il en cas de caracteres speciaux (e.g. saut de ligne \n)
 t_token	*extract_operator(char **line)
 {
-	t_token	*op;	
+	t_token	*op;
 
 	op = malloc(sizeof(t_token));
 	if (**line == '|')
@@ -102,7 +102,7 @@ t_token	*extract_word(char **line)
 {
 	char	buf[MAX_TOKEN_SIZE];
 	int		i;
-	t_token	*word;	
+	t_token	*word;
 
 	i = 0;
 	while (**line && **line != ' ' && !is_operator(**line) && i < MAX_TOKEN_SIZE - 1)

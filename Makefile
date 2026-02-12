@@ -42,6 +42,7 @@ RESET_COLOR := \033[0m
 
 SRC_DIR := src
 OBJ_DIR := obj
+TEST_DIR := test
 
 # TODO: Update before submission
 SRC_FILES := $(notdir $(wildcard $(SRC_DIR)/*.c))
@@ -52,6 +53,7 @@ OBJS := $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 DEPS := $(OBJS:%.o=%.d)
 
+TEST_SRCS := $(filter-out $(SRC_DIR)/main.c, $(SRCS)) $(wildcard $(TEST_DIR)/*.c)
 
 all: $(NAME)
 
@@ -108,7 +110,11 @@ redebug: fclean debug
 
 resan: fclean san
 
+test: $(LIBFT) $(TEST_SRCS)
+	rm -rf test_parsing test_parsing.dSYM
+	@echo "${REV_BBLUE}[TEST] Test lexer and AST :${RESET_COLOR}"
+	$(CC) $(CFLAGS) -O0 -g3 -fno-omit-frame-pointer $(INCLUDES) $(TEST_SRCS) $(LDFLAGS) $(LIBS) -o test_parsing
 
 -include $(DEPS)
 
-.PHONY:	all opti debug_opti debug san clean fclean re reopti redebug_opti redebug resan
+.PHONY:	all opti debug_opti debug san clean fclean re reopti redebug_opti redebug resan test

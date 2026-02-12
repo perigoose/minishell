@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/10 17:25:26 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/12 14:53:34 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -149,6 +149,11 @@ void	set_prompt(t_shell *ctx);
 
 // lexer.c
 t_token	*lexer(char *line);
+
+// test_utils.c
+void		print_tokens(t_token *tokens);
+const char	*get_token_name(int type);
+const char	*get_node_name(int type);
 
 // utils.c
 void	print_tokens(t_token *tokens);

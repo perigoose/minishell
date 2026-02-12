@@ -6,35 +6,11 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 09:24:10 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/10 19:13:55 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/11 11:21:23 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
-void	print_tokens(t_token *tokens)
-{
-	const char	*g_token_names[] = {
-		"WORD",
-		"SINGLE_QUOTED",
-		"DOUBLE_QUOTED",
-		"PIPE",
-		"AND",
-		"OR",
-		"LEFT_PAREN",
-		"RIGHT_PAREN",
-		"REDIR_IN",
-		"REDIR_OUT",
-		"HEREDOC",
-		"APPEND"
-	};
-
-	while (tokens)
-	{
-		printf("%s: %s\n", g_token_names[tokens->type], tokens->content);
-		tokens = tokens->next;
-	}
-}
 
 t_node	*new_node(t_node_type type)
 {

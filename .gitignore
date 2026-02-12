@@ -1,5 +1,8 @@
 minishell
 
+test_parsing
+test_parsing.dSYM
+
 obj/
 
 compile_commands.json
