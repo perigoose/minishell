@@ -111,9 +111,13 @@ redebug: fclean debug
 resan: fclean san
 
 test: $(LIBFT) $(TEST_SRCS)
-	rm -rf test_parsing test_parsing.dSYM
 	@echo "${REV_BBLUE}[TEST] Test lexer and AST :${RESET_COLOR}"
-	$(CC) $(CFLAGS) -O0 -g3 -fno-omit-frame-pointer $(INCLUDES) $(TEST_SRCS) $(LDFLAGS) $(LIBS) -o test_parsing
+	$(CC) $(CFLAGS) $(INCLUDES) $(TEST_SRCS) $(LDFLAGS) $(LIBS) -o test_parsing
+
+test_clean:
+	rm -rf test_parsing test_parsing.dSYM
+
+retest: test_clean test
 
 -include $(DEPS)
 

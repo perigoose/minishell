@@ -6,14 +6,14 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 10:46:42 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/12 16:17:22 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/12 18:19:14 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
 
-// Retun un entier est un peu degueu, changer ca ?
+// Return un entier est un peu degueu, changer ca ?
 static int	append_redir(t_cmd *cmd, t_token *token)
 {
 	t_redir	*new;

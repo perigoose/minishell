@@ -1,6 +1,7 @@
 # INTEGRATION PIPEX
 
-## A reutiliser : 
+## A reutiliser :
+
 - path resolution -> find_path et select_path peuvent rester le meme +-
 - execve error handling -> a garder
 
@@ -9,16 +10,17 @@
 # SPLIT DU PROJET
 
 ## Shell core (Lucas)
+
 - [ ] input loop + signals
-- [ ] lexer
-- [ ] parser
-- [ ] pipes et redirections / AST (for BONUS)
+- [x] lexer
+- [x] parser / AST (bonus)
+- [ ] pipes et redirections
 - [ ] executor
+- [ ] wildcard (bonus)
 
 ## Shell state (Sebastien)
+
 - [ ] environment variables
 - [ ] builtins
 - [ ] variable expansion
 - [ ] heredocs
-
--> Separation entre les env internals et les forks/logique exec

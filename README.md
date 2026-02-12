@@ -12,6 +12,7 @@
 - [A minishell guide](https://harm-smits.github.io/42docs/projects/minishell)
 - [Abstract Syntax Tree](https://keleshev.com/abstract-syntax-tree-an-example-in-c/)
 - [Simple but Powerful Pratt Parsing](https://matklad.github.io/2020/04/13/simple-but-powerful-pratt-parsing#From-Precedence-to-Binding-Power)
+- [POSIX: shell command language](https://pubs.opengroup.org/onlinepubs/9799919799/)
 
 ### Testing
 - [Edge cases](https://swift-healer-09e.notion.site/Minishell-Edge-Cases-WIP-19070ced3da3808ca44ec22ec5e41436)
@@ -24,7 +25,7 @@
 - [Swoorup/mysh](https://github.com/Swoorup/mysh?tab=readme-ov-file)
 - [LordMikkel/Minishell](https:/github.com/LordMikkel/Minishell)
 
-# For us
+# Working with git & github
 
 ## How to work on something new
 - `git switch main`

@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 17:46:57 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/12 17:07:51 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/12 18:17:54 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,6 @@ static void	print_cmd_content(t_cmd *cmd)
 	if (!cmd)
 		return ;
 	i = 0;
-	// Arguments
 	if (cmd->argv)
 	{
 		printf(" \033[36m");
@@ -50,7 +49,6 @@ static void	print_cmd_content(t_cmd *cmd)
 			printf("%s ", cmd->argv[i++]);
 		printf("\033[0m");
 	}
-	// Redirections
 	tmp = cmd->redirs;
 	if (tmp)
 		printf("\033[33m");
@@ -65,7 +63,7 @@ static void	print_cmd_content(t_cmd *cmd)
 		printf("\033[0m");
 }
 
-static void	print_node_recursive(t_node *node, int depth, int *is_last, int is_left, int is_right)
+static void	print_node_recurs(t_node *node, int depth, int *is_last, int side)
 {
 	if (!node)
 		return ;
@@ -78,21 +76,21 @@ static void	print_node_recursive(t_node *node, int depth, int *is_last, int is_l
 		printf("\033[1;35m||\033[0m");
 	else if (node->type == NODE_CMD)
 		print_cmd_content(node->cmd);
-	if (is_left)
+	if (side == 1)
 		printf("\033[2;3;35m  L\033[0m");
-	else if (is_right)
+	else if (side == 2)
 		printf("\033[2;3;35m  R\033[0m");
 	printf("\n");
 	// Gestion des enfants (Gauche = pas le dernier, Droite = le dernier)
 	if (node->left)
 	{
 		is_last[depth] = 0;
-		print_node_recursive(node->left, depth + 1, is_last, 1, 0);
+		print_node_recurs(node->left, depth + 1, is_last, 1);
 	}
 	if (node->right)
 	{
 		is_last[depth] = 1;
-		print_node_recursive(node->right, depth + 1, is_last, 0, 1);
+		print_node_recurs(node->right, depth + 1, is_last, 2);
 	}
 }
 
@@ -111,7 +109,7 @@ void	print_ast(t_node *root)
 		is_last[i++] = 0;
 	// La racine est toujours considérée comme 'dernière' (pas de frère)
 	is_last[0] = 1;
-	print_node_recursive(root, 1, is_last, 0, 0);
+	print_node_recurs(root, 1, is_last, 0);
 }
 
 int	main(int ac, char **av)
