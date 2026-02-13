@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 09:24:10 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/11 11:21:23 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/13 11:49:46 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,6 +35,19 @@ t_node	*new_node(t_node_type type)
 		node->cmd->redirs = NULL;
 	}
 	return (node);
+}
+
+// add to libft ?
+char	*ft_char_to_str(char c)
+{
+	char	*str;
+
+	str = malloc(2);
+	if (!str)
+		return (NULL);
+	str[0] = c;
+	str[1] = '\0';
+	return (str);
 }
 
 // void	free_array(char **array)

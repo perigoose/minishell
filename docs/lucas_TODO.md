@@ -40,7 +40,8 @@ exec(node):
 ## TODO
 
 - [ ] Tests: implement an automated tester (instead of manual checking)
-- [ ] Build a strong error handling strategy (and avoid leaks !)
+- [ ] Build a strong error handling strategy, especially for failed mallocs (and syntax issues in lexer, parser?) and avoid leaks !
+- [ ] Syntax error: ignore or make it fail ?
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -48,6 +49,7 @@ exec(node):
 
 - Mandatory:
     - [ ] Redirections (and proper behavior if file does not exist)
+    - [ ] Redirection from stdin/stdout/stderr (i.e. 1> file). NOTE: will be probably weird with 1<, 2<, 1<<, 2<<... (command failures ?)
     - [ ] Heredocs
     - [ ] unset
         -> should we put the shell variables somewhere in memory ?
@@ -65,6 +67,8 @@ exec(node):
     - [ ] Commands with line jumps ?
     - [ ] Closed fds ? (the command can fail or have an unexpected behavior)
     - [ ] Quotes inside quotes
+    - [ ] `cd ..`
+
 
 - IDK:
     - [ ] cd -
@@ -76,6 +80,7 @@ exec(node):
 - Could be nice:
     - [ ] Positional parameters (incl. $0)
     - [ ] `~` (WARN: it cannot be followed by anything)
+    - [ ] noclobber redirections
 
 - Probably not necessary:
     - [ ] Complicated paremeter expansions (e.g. `${parameter-word}`)
@@ -86,3 +91,4 @@ exec(node):
 - Not necessary:
     - [ ] IFS
     - [ ] {1..3}, {1,2,3}
+    - [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)

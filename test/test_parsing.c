@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 17:46:57 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/12 18:17:54 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/13 09:59:05 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -112,14 +112,17 @@ void	print_ast(t_node *root)
 	print_node_recurs(root, 1, is_last, 0);
 }
 
-int	main(int ac, char **av)
+int	main(int argc, char **argv)
 {
+	char	*input;
 	t_token	*tokens;
 	t_node	*ast;
 
-	if (ac != 2)
-		return (printf("Usage: ./ast_test \"command\"\n"), 1);
-	tokens = lexer(av[1]);
+	if (argc != 1)
+		return (printf("Usage: ./ast_test (command is entered after launch)"), 1);
+	(void)argv;
+	input = readline("-> ");
+	tokens = lexer(input);
 	if (tokens)
 	{
 		printf("\n--- TOKENS ---\n\n");

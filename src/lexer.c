@@ -6,13 +6,13 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/26 15:23:41 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/10 19:13:02 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/13 12:47:56 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	is_operator(char c)
+static int	is_operator(char c)
 {
 	if (c == '<' || c == '>' || c == '|' || c == '&' || c == '(' || c == ')')
 		return (1);
@@ -34,116 +34,167 @@ void	add_token(t_token **tokens, t_token *new)
 	tmp->next = new;
 }
 
-// TODO: Handle all syntax errors (incl. ; and \)
-// Que se passe-t-il en cas de caracteres speciaux (e.g. saut de ligne \n)
-t_token	*extract_operator(char **line)
+static void	is_pipe(char **line, t_token *new)
 {
-	t_token	*op;
+	if (**line == '|' && *(*line + 1) != '|')
+	{
+		new->type = PIPE;
+		(*line)++;
+	}
+}
 
-	op = malloc(sizeof(t_token));
-	if (**line == '|')
+static void	is_or(char **line, t_token *new)
+{
+	if (**line == '|' && *(*line + 1) == '|')
 	{
-		(*line)++;
-		if (**line == '|')
-		{
-			op->type = OR;
-			(*line)++;
-		}
-		else
-			op->type = PIPE;
+		new->type = OR;
+		*line += 2;
 	}
-	else if (**line == '&')
+}
+
+static void	is_and(char **line, t_token *new)
+{
+	if (**line == '&' && *(*line + 1) == '&')
 	{
-		(*line)++;
-		if (**line == '&')
-		{
-			op->type = AND;
-			(*line)++;
-		}
+		new->type = AND;
+		*line += 2;
 	}
-	else if (**line == '<')
+}
+
+static void	is_redir_in(char **line, t_token *new)
+{
+	if (ft_isdigit(**line) && *(*line + 1) == '<' && *(*line + 2) != '<')
 	{
-		(*line)++;
-		if (**line == '<')
-		{
-			op->type = HEREDOC;
-			(*line)++;
-		}
-		else
-			op->type = REDIR_IN;
+		new->content = ft_char_to_str(**line);
+		new->type = REDIR_IN;
+		*line += 2;
 	}
-	else if (**line == '>')
+	else if (**line == '<' && *(*line + 1) != '<')
 	{
-		(*line)++;
-		if (**line == '>')
-		{
-			op->type = REDIR_OUT;
-			(*line)++;
-		}
-		else
-			op->type = APPEND;
+		new->type = REDIR_IN;
+		*line += 1;
 	}
-	else if (**line == '(')
+}
+
+static void	is_heredoc(char **line, t_token *new)
+{
+	if (ft_isdigit(**line) && *(*line + 1) == '<' && *(*line + 2) == '<')
 	{
+		new->type = HEREDOC;
+		new->content = ft_char_to_str(**line);
+		*line += 3;
+	}
+	else if (**line == '<' && *(*line + 1) == '<')
+	{
+		new->type = HEREDOC;
+		*line += 2;
+	}
+}
+
+static void	is_redir_out(char **line, t_token *new)
+{
+	if (ft_isdigit(**line) && *(*line + 1) == '>' && *(*line + 2) != '>')
+	{
+		new->type = REDIR_OUT;
+		new->content = ft_char_to_str(**line);
+		*line += 2;
+	}
+	else if (**line == '>' && *(*line + 1) != '>')
+	{
+		new->type = REDIR_OUT;
+		*line += 1;
+	}
+}
+
+static void	is_append(char **line, t_token *new)
+{
+	if (ft_isdigit(**line) && *(*line + 1) == '>' && *(*line + 2) == '>')
+	{
+		new->type = APPEND;
+		new->content = ft_char_to_str(**line);
+		*line += 3;
+	}
+	else if (**line == '>' && *(*line + 1) == '>')
+	{
+		new->type = APPEND;
+		*line += 2;
+	}
+}
+
+static void	is_paren(char **line, t_token *new)
+{
+	if (**line == '(')
+	{
+		new->type = LEFT_PAREN;
 		(*line)++;
-		op->type = LEFT_PAREN;
 	}
 	else if (**line == ')')
 	{
+		new->type = RIGHT_PAREN;
 		(*line)++;
-		op->type = RIGHT_PAREN;
 	}
-	op->content = NULL;
-	op->next = NULL;
-	return (op);
-}
-
-t_token	*extract_word(char **line)
-{
-	char	buf[MAX_TOKEN_SIZE];
-	int		i;
-	t_token	*word;
-
-	i = 0;
-	while (**line && **line != ' ' && !is_operator(**line) && i < MAX_TOKEN_SIZE - 1)
-		buf[i++] = *(*line)++;
-	buf[i] = '\0';
-	word = malloc(sizeof(t_token));
-	word->type = WORD;
-	word->content = ft_strdup(buf);
-	word->next = NULL;
-	return (word);
 }
 
 // TODO: Handle SQ inside DQ (and the contrary)
-t_token	*extract_quoted(char **line, char quote)
+// TODO: check if I want to keep MAX_TOKEN_SIZE (if so, probably apply it to other tokens as well ?)
+static void	is_quoted(char **line, t_token *new)
 {
-	char	buf[MAX_TOKEN_SIZE];
 	int		i;
-	t_token	*word;
+	char	quote;
+	char	buf[MAX_TOKEN_SIZE];
 
+	if (**line == '\'')
+		new->type = SINGLE_QUOTED;
+	else if (**line == '\"')
+		new->type = DOUBLE_QUOTED;
+	else
+		return ;
+	quote = *(*line)++;
 	i = 0;
-	(*line)++;
 	while (**line && **line != quote && i < MAX_TOKEN_SIZE)
 		buf[i++] = *(*line)++;
 	buf[i] = '\0';
+	// PB: ajouter if (**line == quote) ?
+	// car que se passe-t-il en cas de end of line ? genre de heredoc / multiline ? Invalid input ?
 	(*line)++;
-	word = malloc(sizeof(t_token));
-	if (quote == '\'')
-		word->type = SINGLE_QUOTED;
-	else
-		word->type = DOUBLE_QUOTED;
-	word->content = ft_strdup(buf);
-	word->next = NULL;
-	return (word);
+	new->content = ft_strdup(buf);
+}
+
+static void	is_word(char **line, t_token *new)
+{
+	int		i;
+	char	buf[MAX_TOKEN_SIZE];
+
+	if (!new->type)
+	{
+		i = 0;
+		while (**line && **line != ' ' && !is_operator(**line) && i < MAX_TOKEN_SIZE - 1)
+			buf[i++] = *(*line)++;
+		buf[i] = '\0';
+		new->type = WORD;
+		new->content = ft_strdup(buf);
+	}
+}
+
+t_token	*new_token(void)
+{
+	t_token	*new;
+
+	new = malloc(sizeof(t_token));
+	if (!new)
+		return (NULL);
+	new->type = 0;
+	new->content = NULL;
+	new->next = NULL;
+	return (new);
 }
 
 t_token	*lexer(char *line)
 {
 	t_token	*tokens;
+	t_token	*new;
 
 	tokens = NULL;
-	// Maybe: Add a function that says "Minishell does not support character X (e.g. \ or ;)" as an (syntax?) error
 	while (*line)
 	{
 		if (*line == ' ')
@@ -151,14 +202,18 @@ t_token	*lexer(char *line)
 			line++;
 			continue ;
 		}
-		if (is_operator(*line))
-			add_token(&tokens, extract_operator(&line));
-		else if (*line == '\'')
-			add_token(&tokens, extract_quoted(&line, '\''));
-		else if (*line == '\"')
-			add_token(&tokens, extract_quoted(&line, '\"'));
-		else
-			add_token(&tokens, extract_word(&line));
+		new = new_token();
+		is_pipe(&line, new);
+		is_or(&line, new);
+		is_and(&line, new);
+		is_redir_in(&line, new);
+		is_heredoc(&line, new);
+		is_redir_out(&line, new);
+		is_append(&line, new);
+		is_paren(&line, new);
+		is_quoted(&line, new);
+		is_word(&line, new);
+		add_token(&tokens, new);
 	}
 	return (tokens);
 }

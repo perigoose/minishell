@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/12 16:41:46 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/13 11:50:07 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -158,6 +158,7 @@ const char	*get_node_name(int type);
 // utils.c
 void	print_tokens(t_token *tokens);
 t_node	*new_node(t_node_type type);
+char	*ft_char_to_str(char c);
 
 #endif
 
