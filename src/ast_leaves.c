@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 10:46:42 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/12 18:19:14 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/13 13:06:04 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,12 +25,15 @@ static int	append_redir(t_cmd *cmd, t_token *token)
 		// or NULL ?
 	new->type = token->type;
 	new->next = NULL;
-	new->file = ft_strdup(token->next->content);
-	if (!new->file)
+	if (token->content)
+		new->fd_org = ft_strdup(token->content);
+	else
+		new->fd_org = NULL;
+	new->fd_dst = ft_strdup(token->next->content);
+	if (!new->fd_dst) // pareil a faire pour fd_org
 	{
 		free(new);
-		return (0);
-		// or NULL ?
+		return (0); // or NULL ?
 	}
 	if (!cmd->redirs)
 		cmd->redirs = new;

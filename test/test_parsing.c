@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 17:46:57 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/13 09:59:05 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/13 15:34:23 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,16 +54,17 @@ static void	print_cmd_content(t_cmd *cmd)
 		printf("\033[33m");
 	while (tmp)
 	{
-		printf("%s %s", get_token_name(cmd->redirs->type), tmp->file);
-		if (tmp->next)
-			printf(" | ");
+		if (tmp->fd_org)
+			printf("[%s%s %s]", tmp->fd_org, get_token_name(tmp->type), tmp->fd_dst);
+		else
+			printf("[%s %s]", get_token_name(tmp->type), tmp->fd_dst);
 		tmp = tmp->next;
 	}
 	if (cmd->redirs)
 		printf("\033[0m");
 }
 
-static void	print_node_recurs(t_node *node, int depth, int *is_last, int side)
+static void	print_node_recurs(t_node *node, int depth, int *is_last)
 {
 	if (!node)
 		return ;
@@ -76,21 +77,17 @@ static void	print_node_recurs(t_node *node, int depth, int *is_last, int side)
 		printf("\033[1;35m||\033[0m");
 	else if (node->type == NODE_CMD)
 		print_cmd_content(node->cmd);
-	if (side == 1)
-		printf("\033[2;3;35m  L\033[0m");
-	else if (side == 2)
-		printf("\033[2;3;35m  R\033[0m");
 	printf("\n");
 	// Gestion des enfants (Gauche = pas le dernier, Droite = le dernier)
 	if (node->left)
 	{
 		is_last[depth] = 0;
-		print_node_recurs(node->left, depth + 1, is_last, 1);
+		print_node_recurs(node->left, depth + 1, is_last);
 	}
 	if (node->right)
 	{
 		is_last[depth] = 1;
-		print_node_recurs(node->right, depth + 1, is_last, 2);
+		print_node_recurs(node->right, depth + 1, is_last);
 	}
 }
 
@@ -109,7 +106,7 @@ void	print_ast(t_node *root)
 		is_last[i++] = 0;
 	// La racine est toujours considérée comme 'dernière' (pas de frère)
 	is_last[0] = 1;
-	print_node_recurs(root, 1, is_last, 0);
+	print_node_recurs(root, 1, is_last);
 }
 
 int	main(int argc, char **argv)
@@ -132,7 +129,7 @@ int	main(int argc, char **argv)
 	ast = parse_and_or(&tokens);
 	if (ast)
 	{
-		printf("--- AST ---\n");
+		printf("--- AST ---\n\n");
 		print_ast(ast);
 		printf("\n");
 	}

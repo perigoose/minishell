@@ -1,7 +1,7 @@
 minishell
 
-test_parsing
-test_parsing.dSYM
+parsing_test
+parsing_test.dSYM
 
 obj/
 

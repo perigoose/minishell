@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/13 11:50:07 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/13 16:54:56 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,35 +28,6 @@
 /* ****************************** */
 
 # define MAX_TOKEN_SIZE	1024
-
-/* *************************************** */
-/*             STRUCTS (SHELL)             */
-/* *************************************** */
-
-typedef struct s_env
-{
-	char			*key;		// variable name(PATH, HOME)
-	char			*value;		// value (/usr/bin)
-	int				exported;	// whether execve considers it
-	struct s_env	*next;
-}	t_env;
-
-typedef struct s_shell
-{
-	char	*prompt;
-	t_env	*env;			// linked list of environment variables
-	int		exit_status;	// for $?, updates after every command.
-	int		running;		// basically a bool to exit
-	// t_node		*ast_root;
-	// t_exec		exec;
-	// pid_t		shell_pid;
-	// pid_t		last_background_pid;
-	// t_builtin	builtins;
-	// t_extras		extras;
-	// int			history_fd;
-	// int			mode;
-	// bool			error_state;
-}	t_shell;
 
 /* *************************************** */
 /*             STRUCTS (LEXER)             */
@@ -100,7 +71,8 @@ typedef enum e_node_type
 typedef struct s_redir
 {
 	t_token_type	type;
-	char			*file;
+	char			*fd_org;
+	char			*fd_dst;
 	struct s_redir	*next;
 }	t_redir;
 
@@ -121,6 +93,35 @@ typedef struct s_node
 	struct s_node	*right;
 	t_cmd			*cmd;
 }	t_node;
+
+/* *************************************** */
+/*             STRUCTS (SHELL)             */
+/* *************************************** */
+
+typedef struct s_env
+{
+	char			*key;		// variable name(PATH, HOME)
+	char			*value;		// value (/usr/bin)
+	int				exported;	// whether execve considers it
+	struct s_env	*next;
+}	t_env;
+
+typedef struct s_shell
+{
+	char		*prompt;
+	t_env		*env;			// linked list of environment variables
+	int			exit_status;	// for $?, updates after every command.
+	int			running;		// basically a bool to exit
+	t_node		*ast_root;
+	// t_exec		exec;
+	// pid_t		shell_pid;
+	// pid_t		last_background_pid;
+	// t_builtin	builtins;
+	// t_extras		extras;
+	// int			history_fd;
+	// int			mode;
+	// bool			error_state;
+}	t_shell;
 
 /* ********************************************* */
 /*             FUNCTION DECLARATIONS             */
@@ -159,6 +160,7 @@ const char	*get_node_name(int type);
 void	print_tokens(t_token *tokens);
 t_node	*new_node(t_node_type type);
 char	*ft_char_to_str(char c);
+void	stub_error();
 
 #endif
 

@@ -112,10 +112,10 @@ resan: fclean san
 
 test: $(LIBFT) $(TEST_SRCS)
 	@echo "${REV_BBLUE}[TEST] Test lexer and AST :${RESET_COLOR}"
-	$(CC) $(CFLAGS) $(INCLUDES) $(TEST_SRCS) $(LDFLAGS) $(LIBS) -o test_parsing
+	$(CC) $(CFLAGS) $(INCLUDES) $(TEST_SRCS) $(LDFLAGS) $(LIBS) -o parsing_test
 
 test_clean:
-	rm -rf test_parsing test_parsing.dSYM
+	rm -rf parsing_test parsing_test.dSYM
 
 retest: test_clean test
 

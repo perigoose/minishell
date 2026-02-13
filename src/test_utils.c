@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 10:01:58 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/12 17:01:05 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/13 13:57:28 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,7 +48,10 @@ void	print_tokens(t_token *tokens)
 
 	while (tokens)
 	{
-		printf("%s: %s\n", get_token_name(tokens->type), tokens->content);
+		if (tokens->content)
+			printf("\033[31m%s:\033[0m %s\n", get_token_name(tokens->type), tokens->content);
+		else
+			printf("\033[1;33m%s\033[0m\n", get_token_name(tokens->type));
 		tokens = tokens->next;
 	}
 }
