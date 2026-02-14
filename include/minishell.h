@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/13 16:54:56 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/14 16:34:23 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,7 @@
 # include "libft.h"
 # include <stdio.h> // macro FILE needed by brew readline on macOS
 # include <stdlib.h>
+# include <unistd.h>
 # include <readline/readline.h>
 # include <readline/history.h>
 
@@ -144,6 +145,11 @@ int	is_parenthesis(int type);
 
 // env_init.c
 t_env	*env_init(char **envp);
+
+// execute_dispatch.c
+int		exec_and(t_node *node, t_shell *shell);
+int		exec_node(t_node *node, t_shell *shell);
+int		exec_simple_command(t_cmd *cmd, t_shell *shell);
 
 // prompt.c
 void	set_prompt(t_shell *ctx);
