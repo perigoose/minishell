@@ -6,7 +6,7 @@
 /*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/15 14:39:00 by sthirry           #+#    #+#             */
-/*   Updated: 2026/02/18 19:31:36 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/19 19:17:02 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@ static int	find_equal(char *str)
 	return (i);
 }
 
-static t_env	*env_new(char *key, char *value, int exported)
+static t_env	*env_new(char *key, char *value, int is_exported)
 {
 	t_env	*node;
 
@@ -31,7 +31,7 @@ static t_env	*env_new(char *key, char *value, int exported)
 		return (NULL);
 	node->key = key;
 	node->value = value;
-	node->exported = exported;
+	node->is_exported = is_exported;
 	node->next = NULL;
 	return (node);
 }
@@ -69,16 +69,3 @@ t_env	*env_init(char **envp)
 	}
 	return (env);
 }
-
-char	*get_env_variable(char *var, t_env *env)
-{
-	int	var_len;
-
-	var_len = ft_strlen(var);
-	while (env && ft_strncmp(var, env->key, var_len + 1))
-		env = env->next;
-	if (!env)
-		return (NULL);
-	return (env->value);
-}
-

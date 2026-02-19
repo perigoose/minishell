@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/18 19:34:45 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/19 19:07:15 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,9 +101,9 @@ typedef struct s_node
 
 typedef struct s_env
 {
-	char			*key;		// variable name(PATH, HOME)
-	char			*value;		// value (/usr/bin)
-	int				exported;	// whether execve considers it
+	char			*key;			// variable name(PATH, HOME)
+	char			*value;			// value (/usr/bin)
+	int				is_exported;	// whether execve considers it
 	struct s_env	*next;
 }	t_env;
 
@@ -145,6 +145,9 @@ int	is_parenthesis(int type);
 
 // env_init.c
 t_env	*env_init(char **envp);
+
+
+// env_utils.c
 char	*get_env_variable(char *var, t_env *env);
 
 // execute_dispatch.c
