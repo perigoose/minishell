@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 18:36:03 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/13 09:59:11 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/18 16:56:14 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,7 @@ int	main(int argc, char **argv, char **envp)
 	t_shell	ctx;
 	char	*line;
 	t_token	*tokens;
+	t_node	*ast;
 	// t_node	*ast;
 
 	(void)argv;
@@ -57,7 +58,8 @@ int	main(int argc, char **argv, char **envp)
 		// if (*line)
 		// add_history(line);
 		tokens = lexer(line);
-		print_tokens(tokens);
+		ast = parse_and_or(&tokens);
+		exec_node(ast, &ctx);
 		// ast = parse_input(&tokens);
 		// print_ast();
 		// execute_command();

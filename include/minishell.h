@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/14 16:34:23 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/18 19:34:45 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -145,11 +145,15 @@ int	is_parenthesis(int type);
 
 // env_init.c
 t_env	*env_init(char **envp);
+char	*get_env_variable(char *var, t_env *env);
 
 // execute_dispatch.c
 int		exec_and(t_node *node, t_shell *shell);
 int		exec_node(t_node *node, t_shell *shell);
 int		exec_simple_command(t_cmd *cmd, t_shell *shell);
+
+// execute_exec.c
+int	exec_builtin(t_cmd *cmd, t_shell *ctx); // TODO
 
 // prompt.c
 void	set_prompt(t_shell *ctx);
@@ -167,6 +171,6 @@ void	print_tokens(t_token *tokens);
 t_node	*new_node(t_node_type type);
 char	*ft_char_to_str(char c);
 void	stub_error();
+void	free_array(char **array);
 
 #endif
-

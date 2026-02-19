@@ -6,7 +6,7 @@
 /*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/15 14:39:00 by sthirry           #+#    #+#             */
-/*   Updated: 2026/02/10 19:13:04 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/18 19:31:36 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,3 +69,16 @@ t_env	*env_init(char **envp)
 	}
 	return (env);
 }
+
+char	*get_env_variable(char *var, t_env *env)
+{
+	int	var_len;
+
+	var_len = ft_strlen(var);
+	while (env && ft_strncmp(var, env->key, var_len + 1))
+		env = env->next;
+	if (!env)
+		return (NULL);
+	return (env->value);
+}
+

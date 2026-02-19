@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 09:24:10 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/13 16:55:28 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/18 19:31:36 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,17 +56,17 @@ void	stub_error()
 	return ;
 }
 
-// void	free_array(char **array)
-// {
-// 	char **tmp_array;
-//
-// 	if (!array)
-// 		return ;
-// 	tmp_array = array;
-// 	while (*array)
-// 	{
-// 		free(*array);
-// 		array++;
-// 	}
-// 	free(tmp_array);
-// }
+void	free_array(char **array)
+{
+	char **tmp_array;
+
+	if (!array)
+		return ;
+	tmp_array = array;
+	while (*array)
+	{
+		free(*array);
+		array++;
+	}
+	free(tmp_array);
+}

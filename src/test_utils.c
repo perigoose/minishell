@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 10:01:58 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/13 13:57:28 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/18 14:09:22 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,6 +43,7 @@ const char	*get_node_name(int type)
 
 	return (name[type]);
 }
+
 void	print_tokens(t_token *tokens)
 {
 
@@ -55,4 +56,3 @@ void	print_tokens(t_token *tokens)
 		tokens = tokens->next;
 	}
 }
-

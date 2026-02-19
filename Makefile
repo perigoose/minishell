@@ -53,7 +53,7 @@ OBJS := $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 DEPS := $(OBJS:%.o=%.d)
 
-TEST_SRCS := $(filter-out $(SRC_DIR)/main.c, $(SRCS)) $(wildcard $(TEST_DIR)/*.c)
+TEST_SRCS := $(filter-out $(SRC_DIR)/main.c $(SRC_DIR)/execute_%.c, $(SRCS)) $(wildcard $(TEST_DIR)/*.c)
 
 all: $(NAME)
 
