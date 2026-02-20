@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 18:36:03 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/18 16:56:14 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/20 13:17:40 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,9 +60,6 @@ int	main(int argc, char **argv, char **envp)
 		tokens = lexer(line);
 		ast = parse_and_or(&tokens);
 		exec_node(ast, &ctx);
-		// ast = parse_input(&tokens);
-		// print_ast();
-		// execute_command();
 		free(line);
 	}
 	// CLEANUP in the end or at the end of each cycle ?

@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/19 19:07:15 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/20 13:14:07 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -149,6 +149,7 @@ t_env	*env_init(char **envp);
 
 // env_utils.c
 char	*get_env_variable(char *var, t_env *env);
+char	**env_list_to_array(t_env *env);
 
 // execute_dispatch.c
 int		exec_and(t_node *node, t_shell *shell);

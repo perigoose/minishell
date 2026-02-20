@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 19:06:50 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/19 19:15:41 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/20 13:12:45 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,13 +36,13 @@ char	**env_list_to_array(t_env *env)
 		if (tmp->value)
 		{
 			joined = ft_strjoin(tmp->key, "=");
-			// handle error
+			// TODO: handle error
 			envp[i] = ft_strjoin(joined, tmp->value);
-			// handle error
+			// TODO: handle error
 			free(joined);
 		}
 		else
-			// checker si ca c'est bon car ca me parait bizarre:
+			// TODO: checker si ca c'est bon car ca me parait bizarre:
             // Si pas de valeur, on met juste la clé (ou on ignore, selon les shells)
             // Pour bash simple: export A -> A est dans l'env mais sans =
 			envp[i] = ft_strdup(tmp->key);
