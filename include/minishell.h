@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 15:14:10 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/23 15:46:36 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -188,36 +188,36 @@ int			is_builtin(char *cmd_name);
 t_token		*lexer(char *line);
 
 // lexer/utils_basic.c
-int		is_operator(char c);
-void	is_pipe(char **line, t_token *new);
-void	is_or(char **line, t_token *new);
-void	is_and(char **line, t_token *new);
-void	is_paren(char **line, t_token *new);
+int			is_operator(char c);
+void		is_pipe(char **line, t_token *new);
+void		is_or(char **line, t_token *new);
+void		is_and(char **line, t_token *new);
+void		is_paren(char **line, t_token *new);
 
 // lexer/utils_redirs.c
-void	is_redir_in(char **line, t_token *new);
-void	is_heredoc(char **line, t_token *new);
-void	is_redir_out(char **line, t_token *new);
-void	is_append(char **line, t_token *new);
+void		is_redir_in(char **line, t_token *new);
+void		is_heredoc(char **line, t_token *new);
+void		is_redir_out(char **line, t_token *new);
+void		is_append(char **line, t_token *new);
 
 // lexer/utils_words.c
-void	is_quoted(char **line, t_token *new);
-void	is_word(char **line, t_token *new);
+void		is_quoted(char **line, t_token *new);
+void		is_word(char **line, t_token *new);
 
 /* ***************************** */
 /*             Other             */
 /* ***************************** */
 
-// test_utils.c
-void		print_tokens(t_token *tokens);
-const char	*get_token_name(int type);
-const char	*get_node_name(int type);
+// errors.c
+void		cmd_error(char **args);
 
 // prompt.c
 void		set_prompt(t_shell *ctx);
 
 // test_utils.c
 void		print_tokens(t_token *tokens);
+const char	*get_token_name(int type);
+const char	*get_node_name(int type);
 
 // utils.c
 char		*ft_char_to_str(char c);

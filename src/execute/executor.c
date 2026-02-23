@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/14 16:28:33 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 15:08:37 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/23 15:55:09 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,7 +84,7 @@ int	exec_simple_command(t_cmd *cmd, t_shell *ctx)
 	else
 		path = find_path(cmd->argv[0], ctx->env);
 	if (!path || access(path, X_OK))
-		stub_error();
+		cmd_error(cmd->argv);
 	envp = env_list_to_array(ctx->env);
 	execve(path, cmd->argv, envp);
 	perror("execve");

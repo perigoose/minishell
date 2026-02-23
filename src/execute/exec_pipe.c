@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 10:57:41 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 15:08:37 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/23 15:32:55 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,9 +52,9 @@ int	exec_pipeline(t_node *node, t_shell *shell)
 {
 	t_list	*cmd_list;
 	int		prev_pipe_read;
+	int		status;
 	int		pipefd[2];
 	pid_t	pid;
-	int		status;
 
 	cmd_list = NULL;
 	prev_pipe_read = -1;
@@ -80,7 +80,7 @@ int	exec_pipeline(t_node *node, t_shell *shell)
 		cmd_list = cmd_list->next;
 	}
 	waitpid(pid, &status, 0);
-	while (wait(NULL))
+	while (wait(NULL) > 0)
 		;
 	return (WEXITSTATUS(status));
 }

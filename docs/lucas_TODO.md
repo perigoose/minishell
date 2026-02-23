@@ -1,5 +1,15 @@
 # TODO
 
+## Before PR:
+
+- cleanup
+
+## After PR:
+
+- errors
+- heredocs
+- redirs
+
 ## General flow
 
 ### 1. Lexer
@@ -22,7 +32,7 @@ OK
 
 - [x] Execute AST recursively
 - [x] Parentheses control priority only, no subshell
-- [ ] Fix pipes
+- [x] Fix pipes
 - [ ] Redirections handled in CMD before fork
 
 --------------------------------------------------------------------------------------------------------------------------------------------
@@ -33,6 +43,8 @@ OK
 - [ ] Build a strong error handling strategy, especially for failed mallocs (and syntax issues in lexer, parser?) and avoid leaks !
 - [ ] Syntax error: ignore or make it fail ?
 - [ ] Failure if unclosed parentheses -> handle properly ?
+- [ ] ./<directory> gives an execve error, but bash displays a "is a directory" error
+- [ ] ./this gives a "minishell: ./this: command not found", but bash gives a "no such file or directory error"
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -71,6 +83,8 @@ OK
     - [ ] Positional parameters (incl. $0)
     - [ ] `~` (WARN: it cannot be followed by anything)
     - [ ] noclobber redirections
+    - [ ] Handle a .minishellrc that we could source from the root
+    - [ ] Display current location
 
 - Probably not necessary:
     - [ ] Complicated paremeter expansions (e.g. `${parameter-word}`)
