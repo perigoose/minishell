@@ -6,19 +6,11 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/14 16:28:33 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 15:55:09 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/23 21:11:12 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
-// To implement (SEB)
-int	exec_builtin(t_cmd *cmd, t_shell *ctx)
-{
-	(void)cmd;
-	(void)ctx;
-	return (1);
-}
 
 static char	*select_first_valid_path(char *cmd, char **paths)
 {
@@ -60,18 +52,20 @@ static char	*find_path(char *cmd, t_env *env)
 	return (path);
 }
 
-// NOTE: could also be named exec_child
-// TODO: errors
-//   - if command does not exist
-//   - if command not found
-// TODO: handle relative paths
-// TODO: redirections
-// TODO: exec builtins
-// 			if (!handle_redirections(cmd->redirs))
-// 				exit (1); (or return (1));  ?)
+// TODO: exec_builtin
+static int	exec_builtin(t_cmd *cmd, t_shell *ctx)
+{
+	(void)cmd;
+	(void)ctx;
+	return (1);
+}
+
+// TODO: Errors (command not found, permissions...)
+// TODO: Relative paths
+// TODO: Redirections
 // TODO: Add checks for cmd->argv not NULL?
 // TODO: Do we really need to recheck the path in this function?
-
+// NOTE: Alternative_name: exec_child
 int	exec_simple_command(t_cmd *cmd, t_shell *ctx)
 {
 	char	*path;
