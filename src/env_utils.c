@@ -17,7 +17,7 @@ char	**env_list_to_array(t_env *env)
 	t_env	*tmp;
 	char	**envp;
 	int		i;
-	char 	*joined;
+	char	*joined;
 
 	i = 0;
 	tmp = env;
@@ -50,7 +50,7 @@ char	**env_list_to_array(t_env *env)
 		tmp = tmp->next;
 	}
 	envp[i] = NULL;
-	return(envp);
+	return (envp);
 }
 
 char	*get_env_variable(char *var, t_env *env)
@@ -64,4 +64,3 @@ char	*get_env_variable(char *var, t_env *env)
 		return (NULL);
 	return (env->value);
 }
-

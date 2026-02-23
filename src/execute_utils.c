@@ -22,4 +22,3 @@ int	is_builtin(char *cmd_name)
 		|| !ft_strncmp("env", cmd_name, 5)
 		|| !ft_strncmp("exit", cmd_name, 5));
 }
-

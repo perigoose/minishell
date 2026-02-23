@@ -6,12 +6,11 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 10:46:42 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/13 13:06:04 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/23 11:08:58 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
 
 // Return un entier est un peu degueu, changer ca ?
 static int	append_redir(t_cmd *cmd, t_token *token)
@@ -47,6 +46,7 @@ static int	append_redir(t_cmd *cmd, t_token *token)
 	return (1);
 }
 
+// NOTE: reviser comment on gere la taille de argv
 static char	**append_arg(char **argv, char *word)
 {
 	char	**new_argv;

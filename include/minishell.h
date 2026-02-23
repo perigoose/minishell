@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 09:45:29 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/23 11:21:46 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,7 @@
 /* ****************************** */
 
 # define MAX_TOKEN_SIZE	1024
-# define NUMBER			127		// A random number for exit codes, to be changed later !
+# define NUMBER			127		// Random num for exit codes, to remove later !
 
 /* *************************************** */
 /*             STRUCTS (LEXER)             */
@@ -81,7 +81,7 @@ typedef struct s_redir
 // Commands (= leaves)
 typedef struct s_cmd
 {
-	char	**argv;	// ['echo', '-n', 'lucas', 'test', NULL] // comment gerer la taille de ce truc ?
+	char	**argv;	// ['echo', '-n', NULL]
 	t_redir	*redirs;
 	// char			*path;	// '/bin/ls'
 }	t_cmd;
@@ -130,44 +130,66 @@ typedef struct s_shell
 /* ********************************************* */
 
 // ast_leaves.c
-t_node	*parse_simple_cmd(t_token **token);
+t_node		*parse_simple_cmd(t_token **token);
 
 // ast_pipeline.c
-t_node	*parse_and_or(t_token **token);
-t_node	*parse_pipeline(t_token **token);
-t_node	*parse_parentheses(t_token **token);
-t_node	*parse_input(t_token **token);
+t_node		*parse_and_or(t_token **token);
+t_node		*parse_pipeline(t_token **token);
+t_node		*parse_parentheses(t_token **token);
+t_node		*parse_input(t_token **token);
 
 // check_token_type.c
-int	is_control_operator(int type);
-int	is_redirection(int type);
-int	is_word_or_quoted(int type);
-int	is_parenthesis(int type);
+int			is_control_operator(int type);
+int			is_redirection(int type);
+int			is_word_or_quoted(int type);
+int			is_parenthesis(int type);
 
 // env_init.c
-t_env	*env_init(char **envp);
-
+t_env		*env_init(char **envp);
 
 // env_utils.c
-char	*get_env_variable(char *var, t_env *env);
-char	**env_list_to_array(t_env *env);
+char		*get_env_variable(char *var, t_env *env);
+char		**env_list_to_array(t_env *env);
+
+// execute_and_or.c
+int			exec_and(t_node *node, t_shell *shell);
+int			exec_or(t_node *node, t_shell *shell);
 
 // execute_dispatch.c
-int		exec_and(t_node *node, t_shell *shell);
-int		exec_node(t_node *node, t_shell *shell);
-int		exec_simple_command(t_cmd *cmd, t_shell *shell);
+int			exec_node(t_node *node, t_shell *shell);
 
-// execute_exec.c
-int	exec_builtin(t_cmd *cmd, t_shell *ctx); // TODO
+// execute_executor.c
+int			exec_builtin(t_cmd *cmd, t_shell *ctx); // TODO
+int			exec_simple_command(t_cmd *cmd, t_shell *shell);
+
+// execute_pipeline.c
+int			exec_pipeline(t_node *node, t_shell *shell);
 
 // execute_utils.c
-int	is_builtin(char *cmd_name);
+int			is_builtin(char *cmd_name);
 
 // prompt.c
-void	set_prompt(t_shell *ctx);
+void		set_prompt(t_shell *ctx);
+
+// lexer_utils_basic.c
+int		is_operator(char c);
+void	is_pipe(char **line, t_token *new);
+void	is_or(char **line, t_token *new);
+void	is_and(char **line, t_token *new);
+void	is_paren(char **line, t_token *new);
+
+// lexer_utils_redirs.c
+void	is_redir_in(char **line, t_token *new);
+void	is_heredoc(char **line, t_token *new);
+void	is_redir_out(char **line, t_token *new);
+void	is_append(char **line, t_token *new);
+
+// lexer_utils_words.c
+void	is_quoted(char **line, t_token *new);
+void	is_word(char **line, t_token *new);
 
 // lexer.c
-t_token	*lexer(char *line);
+t_token		*lexer(char *line);
 
 // test_utils.c
 void		print_tokens(t_token *tokens);
@@ -175,10 +197,10 @@ const char	*get_token_name(int type);
 const char	*get_node_name(int type);
 
 // utils.c
-void	print_tokens(t_token *tokens);
-t_node	*new_node(t_node_type type);
-char	*ft_char_to_str(char c);
-void	stub_error();
-void	free_array(char **array);
+void		print_tokens(t_token *tokens);
+t_node		*new_node(t_node_type type);
+char		*ft_char_to_str(char c);
+void		stub_error(void);
+void		free_array(char **array);
 
 #endif

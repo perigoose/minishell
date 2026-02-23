@@ -34,12 +34,6 @@ ifdef SAN
 	CFLAGS += -O0 -g3 -fno-omit-frame-pointer -fsanitize=address,undefined
 endif
 
-RED := \033[31m
-GREEN := \033[32m
-YELLOW := \033[33m
-REV_BBLUE := \033[1;7;36m
-RESET_COLOR := \033[0m
-
 SRC_DIR := src
 OBJ_DIR := obj
 TEST_DIR := test
@@ -58,46 +52,46 @@ TEST_SRCS := $(filter-out $(SRC_DIR)/main.c $(SRC_DIR)/execute_%.c, $(SRCS)) $(w
 all: $(NAME)
 
 $(NAME): $(LIBFT) $(OBJS)
-	@echo "${GREEN}[LINKING] Build $@ binary:${RESET_COLOR}"
+	@echo "\033[32m[LINKING] Build $@ binary:\033[m"
 	$(CC) $(CFLAGS) $(INCLUDES) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -MMD -MP -c $< -o $@
 
 $(OBJ_DIR):
-	@echo "${GREEN}Create $@ directory:${RESET_COLOR}"
+	@echo "\033[32mCreate $@ directory:\033[m"
 	mkdir -p $@
-	@echo "${GREEN}[COMPILATION]${RESET_COLOR}"
+	@echo "\033[32m[COMPILATION]\033[m"
 
 $(LIBFT):
-	@echo "${YELLOW}Make libft:${RESET_COLOR}"
+	@echo "\033[33mMake libft:\033[m"
 	$(MAKE) -C $(LIBFT_DIR) --silent $(if $(OPTIMIZED),OPTIMIZED=1) $(if $(DEBUG_OPTIMIZED),DEBUG_OPTIMIZED=1) $(if $(DEBUG),DEBUG=1) $(if $(SAN),SAN=1)
 opti:
-	@echo "${REV_BBLUE}-> [OPTIMIZED MODE] <-${RESET_COLOR}"
+	@echo "\033[1;7;36m-> [OPTIMIZED MODE] <-\033[m"
 	$(MAKE) OPTIMIZED=1
 
 debug_opti:
-	@echo "${REV_BBLUE}-> [DEBUG OPTIMIZED MODE] <-${RESET_COLOR}"
+	@echo "\033[1;7;36m-> [DEBUG OPTIMIZED MODE] <-\033[m"
 	$(MAKE) DEBUG_OPTIMIZED=1
 
 debug:
-	@echo "${REV_BBLUE}-> [DEBUG MODE] <-${RESET_COLOR}"
+	@echo "\033[1;7;36m-> [DEBUG MODE] <-\033[m"
 	$(MAKE) DEBUG=1
 
 san:
-	@echo "${REV_BBLUE}-> [SANITIZE MODE] <-${RESET_COLOR}"
+	@echo "\033[1;7;36m-> [SANITIZE MODE] <-\033[m"
 	$(MAKE) SAN=1
 
 clean:
-	@echo "${RED}clean:${RESET_COLOR}"
+	@echo "\033[31mclean:\033[m"
 	rm -rf $(OBJ_DIR)
-	@echo "${YELLOW}clean libft:${RESET_COLOR}"
+	@echo "\033[33mclean libft:\033[m"
 	$(MAKE) -C $(LIBFT_DIR) clean --silent
 
 fclean: clean
-	@echo "${RED}fclean:${RESET_COLOR}"
+	@echo "\033[31mfclean:\033[m"
 	rm -rf $(NAME)
-	@echo "${YELLOW}fclean libft:${RESET_COLOR}"
+	@echo "\033[33mfclean libft:\033[m"
 	$(MAKE) -C $(LIBFT_DIR) fclean --silent
 
 re: fclean all
@@ -111,7 +105,7 @@ redebug: fclean debug
 resan: fclean san
 
 test: $(LIBFT) $(TEST_SRCS)
-	@echo "${REV_BBLUE}[TEST] Test lexer and AST :${RESET_COLOR}"
+	@echo "\033[1;7;36m[TEST] Test lexer and AST :\033[m"
 	$(CC) $(CFLAGS) $(INCLUDES) $(TEST_SRCS) $(LDFLAGS) $(LIBS) -o parsing_test
 
 test_clean:

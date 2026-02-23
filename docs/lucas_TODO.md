@@ -10,30 +10,20 @@ OK
 
 OK
 
-### 3. Expansion (variables + wildcards)
+### 3. Expansion
 
 -> SEB
 
-* WORD → expand variables and wildcards
-* DOUBLE_QUOTED → expand variables only
-* SINGLE_QUOTED → literal, no expansion
+- [ ] WORD → expand variables
+- [ ] DOUBLE_QUOTED → expand variables only
+- [ ] SINGLE_QUOTED → literal, no expansion
 
 ### 4. Execution
 
--> LUCAS
-
-* Execute AST recursively
-* Redirections handled in CMD before fork
-* Parentheses control priority only, no subshell
-
-```pseudocode
-exec(node):
-  if CMD: exec_cmd(node)
-  if PIPE: exec_pipe(left, right)
-  if AND: exec(left) == 0 ? exec(right) : return status
-  if OR: exec(left) != 0 ? exec(right) : return status
-  if GROUP: exec(child)
-```
+- [x] Execute AST recursively
+- [x] Parentheses control priority only, no subshell
+- [ ] Fix pipes
+- [ ] Redirections handled in CMD before fork
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -54,7 +44,7 @@ exec(node):
     - [ ] unset
         -> should we put the shell variables somewhere in memory ?
         -> or should unset only be used for environment variables ?
-    - [ ] `*` (bonus)
+    - [ ] `*` (TODO with the variables expansion)
 
 - Probably mandatory:
     - [ ] Command + redir + end of command (e.g. `echo Hello > 1 World`)
@@ -68,7 +58,6 @@ exec(node):
     - [ ] Closed fds ? (the command can fail or have an unexpected behavior)
     - [ ] Quotes inside quotes
     - [ ] `cd ..`
-
 
 - IDK:
     - [ ] cd -
