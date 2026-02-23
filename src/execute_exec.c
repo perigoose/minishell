@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/14 16:28:33 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/20 13:55:15 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/23 10:36:37 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,59 +60,36 @@ static char	*find_path(char *cmd, t_env *env)
 	return (path);
 }
 
-static int	handle_redirections(t_redir *redirs)
-{
-	(void)redirs;
-	return (1);
-}
-
-static int	is_builtin(char *cmd_name)
-{
-	return (!ft_strncmp("echo", cmd_name, 5)
-		|| !ft_strncmp("cd", cmd_name, 5)
-		|| !ft_strncmp("pwd", cmd_name, 5)
-		|| !ft_strncmp("export", cmd_name, 5)
-		|| !ft_strncmp("unset", cmd_name, 5)
-		|| !ft_strncmp("env", cmd_name, 5)
-		|| !ft_strncmp("exit", cmd_name, 5));
-}
-
+// NOTE: could also be named exec_child
 // TODO: errors
 //   - if command does not exist
 //   - if command not found
 // TODO: handle relative paths
+// TODO: redirections
+// TODO: exec builtins
+// 			if (!handle_redirections(cmd->redirs))
+// 				exit (1); (or return (1));  ?)
+// TODO: Add checks for cmd->argv not NULL?
+// TODO: Do we really need to recheck the path in this function?
+
 int	exec_simple_command(t_cmd *cmd, t_shell *ctx)
 {
 	char	*path;
 	char	**envp;
 
-	// TODO:
-	if (!handle_redirections(cmd->redirs))
-		exit (1);
-	// add a check for cmd->argv not NULL?
 	if (is_builtin(cmd->argv[0]))
-		exit(exec_builtin(cmd, ctx));
-	// add a check for cmd->argv not NULL?
+		return (exec_builtin(cmd, ctx));
 	if (ft_strchr(cmd->argv[0], '/'))
 		path = cmd->argv[0];
 	else
 		path = find_path(cmd->argv[0], ctx->env);
-	// dois-je vraiment reverifier le path ici ?
 	if (!path || access(path, X_OK))
-	{
-        // TODO: Gestion d'erreur propre
-        // Si path est NULL -> "Command not found" -> exit(127)
-        // Si access fail -> "Permission denied" -> exit(126)
-		ft_putstr_fd("minishell: command not found: ", 2);
-        ft_putendl_fd(cmd->argv[0], 2);
-        exit(127);
-	}
+		stub_error();
 	envp = env_list_to_array(ctx->env);
-	// issue because env is not char **
 	execve(path, cmd->argv, envp);
 	perror("execve");
-    free_array(envp);
+	free_array(envp);
 	if (path != cmd->argv[0])
 		free(path);
-	return (1);
+	exit(NUMBER);
 }

@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/20 13:14:07 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/23 09:45:29 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,6 +29,7 @@
 /* ****************************** */
 
 # define MAX_TOKEN_SIZE	1024
+# define NUMBER			127		// A random number for exit codes, to be changed later !
 
 /* *************************************** */
 /*             STRUCTS (LEXER)             */
@@ -158,6 +159,9 @@ int		exec_simple_command(t_cmd *cmd, t_shell *shell);
 
 // execute_exec.c
 int	exec_builtin(t_cmd *cmd, t_shell *ctx); // TODO
+
+// execute_utils.c
+int	is_builtin(char *cmd_name);
 
 // prompt.c
 void	set_prompt(t_shell *ctx);

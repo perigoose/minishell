@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 18:36:03 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/20 13:17:40 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/23 09:53:34 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,7 +46,8 @@ int	main(int argc, char **argv, char **envp)
 		// TODO: protect the malloc
 		if (!line)
 		{
-			// not printed on the correct line, but the line below
+			// TODO: migrate with other builtins
+			// TODO: not printed on the correct line, but the line below
 			ft_printf("%sexit\n", ctx.prompt);
 			return (1);
 		}
@@ -59,7 +60,7 @@ int	main(int argc, char **argv, char **envp)
 		// add_history(line);
 		tokens = lexer(line);
 		ast = parse_and_or(&tokens);
-		exec_node(ast, &ctx);
+		ctx.exit_status = exec_node(ast, &ctx);
 		free(line);
 	}
 	// CLEANUP in the end or at the end of each cycle ?
