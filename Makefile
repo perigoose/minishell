@@ -39,15 +39,15 @@ OBJ_DIR := obj
 TEST_DIR := test
 
 # TODO: Update before submission
-SRC_FILES := $(notdir $(wildcard $(SRC_DIR)/*.c))
-
-SRCS := $(addprefix $(SRC_DIR)/, $(SRC_FILES))
+# SRC_FILES := $(notdir $(wildcard $(SRC_DIR)/*.c))
+SRCS := $(shell find $(SRC_DIR) -type f -name '*.c')
 
 OBJS := $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 DEPS := $(OBJS:%.o=%.d)
 
-TEST_SRCS := $(filter-out $(SRC_DIR)/main.c $(SRC_DIR)/execute_%.c, $(SRCS)) $(wildcard $(TEST_DIR)/*.c)
+TEST_SRCS :=	$(filter-out $(SRC_DIR)/main.c $(SRC_DIR)/execute/%, $(SRCS)) \
+				$(wildcard $(TEST_DIR)/*.c)
 
 all: $(NAME)
 
@@ -55,17 +55,14 @@ $(NAME): $(LIBFT) $(OBJS)
 	@echo "\033[32m[LINKING] Build $@ binary:\033[m"
 	$(CC) $(CFLAGS) $(INCLUDES) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
 
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INCLUDES) -MMD -MP -c $< -o $@
-
-$(OBJ_DIR):
-	@echo "\033[32mCreate $@ directory:\033[m"
-	mkdir -p $@
-	@echo "\033[32m[COMPILATION]\033[m"
 
 $(LIBFT):
 	@echo "\033[33mMake libft:\033[m"
 	$(MAKE) -C $(LIBFT_DIR) --silent $(if $(OPTIMIZED),OPTIMIZED=1) $(if $(DEBUG_OPTIMIZED),DEBUG_OPTIMIZED=1) $(if $(DEBUG),DEBUG=1) $(if $(SAN),SAN=1)
+
 opti:
 	@echo "\033[1;7;36m-> [OPTIMIZED MODE] <-\033[m"
 	$(MAKE) OPTIMIZED=1
@@ -106,13 +103,13 @@ resan: fclean san
 
 test: $(LIBFT) $(TEST_SRCS)
 	@echo "\033[1;7;36m[TEST] Test lexer and AST :\033[m"
-	$(CC) $(CFLAGS) $(INCLUDES) $(TEST_SRCS) $(LDFLAGS) $(LIBS) -o parsing_test
+	$(CC) $(CFLAGS) -g $(INCLUDES) $(TEST_SRCS) $(LDFLAGS) $(LIBS) -o parsing_test
 
-test_clean:
+testclean:
 	rm -rf parsing_test parsing_test.dSYM
 
-retest: test_clean test
+retest: testclean test
 
 -include $(DEPS)
 
-.PHONY:	all opti debug_opti debug san clean fclean re reopti redebug_opti redebug resan test
+.PHONY:	all opti debug_opti debug san clean fclean re reopti redebug_opti redebug resan test testclean retest

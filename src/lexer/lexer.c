@@ -6,13 +6,13 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/26 15:23:41 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/13 12:47:56 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/23 15:14:11 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-void	add_token(t_token **tokens, t_token *new)
+static void	add_token(t_token **tokens, t_token *new)
 {
 	t_token	*tmp;
 
@@ -28,7 +28,7 @@ void	add_token(t_token **tokens, t_token *new)
 }
 
 
-t_token	*new_token(void)
+static t_token	*new_token(void)
 {
 	t_token	*new;
 

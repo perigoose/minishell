@@ -1,42 +1,34 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   check_token_type.c                                 :+:      :+:    :+:   */
+/*   exec_and_or.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/02/10 16:26:52 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/12 13:55:19 by lrussier         ###   ########.fr       */
+/*   Created: 2026/02/23 10:59:45 by lrussier          #+#    #+#             */
+/*   Updated: 2026/02/23 14:59:28 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	is_control_operator(int type)
+int	exec_and(t_node *node, t_shell *shell)
 {
-	return (type == PIPE
-		|| type == AND
-		|| type == OR
-		|| type == RIGHT_PAREN);
+	int	exit_status;
+
+	exit_status = exec_node(node->left, shell);
+	if (!exit_status)
+		exit_status = exec_node(node->right, shell);
+	return (exit_status);
 }
 
-int	is_redirection(int type)
+int	exec_or(t_node *node, t_shell *shell)
 {
-	return (type == REDIR_IN
-		|| type == REDIR_OUT
-		|| type == HEREDOC
-		|| type == APPEND);
-}
+	int	exit_status;
 
-int	is_word_or_quoted(int type)
-{
-	return (type == WORD
-		|| type == SINGLE_QUOTED
-		|| type == DOUBLE_QUOTED);
-}
-
-int	is_parenthesis(int type)
-{
-	return (type == LEFT_PAREN
-		|| type == RIGHT_PAREN);
+	exit_status = exec_node(node->left, shell);
+	// or >= 1
+	if (exit_status)
+		exit_status = exec_node(node->right, shell);
+	return (exit_status);
 }

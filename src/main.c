@@ -6,13 +6,13 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 18:36:03 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 09:53:34 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/23 15:11:20 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-void	init_minishell(t_shell *ctx, char **envp)
+static void	init_minishell(t_shell *ctx, char **envp)
 {
 	ctx->env = env_init(envp);
 	set_prompt(ctx);

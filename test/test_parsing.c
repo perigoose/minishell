@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 17:46:57 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/13 15:34:23 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/23 14:40:46 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -96,11 +96,6 @@ void	print_ast(t_node *root)
 	int	is_last[128];
 	int	i;
 
-	if (!root)
-	{
-		printf("(empty tree)\n");
-		return ;
-	}
 	i = 0;
 	while (i < 128)
 		is_last[i++] = 0;
@@ -122,14 +117,14 @@ int	main(int argc, char **argv)
 	tokens = lexer(input);
 	if (tokens)
 	{
-		printf("\n--- TOKENS ---\n\n");
+		printf("\n\033[1;30;41m TOKENS \033[m\n\n");
 		print_tokens(tokens);
-		printf("\n\n");
+		printf("\n");
 	}
 	ast = parse_and_or(&tokens);
 	if (ast)
 	{
-		printf("--- AST ---\n\n");
+		printf("\n\033[1;30;42m ABSTRACT SYNTAX TREE \033[m\n\n");
 		print_ast(ast);
 		printf("\n");
 	}

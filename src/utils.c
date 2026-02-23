@@ -6,36 +6,11 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 09:24:10 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/18 19:31:36 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/23 15:14:11 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
-t_node	*new_node(t_node_type type)
-{
-	t_node	*node;
-
-	node = malloc(sizeof(t_node));
-	if (!node)
-		return (NULL);
-	node->type = type;
-	node->left = NULL;
-	node->right = NULL;
-	node->cmd = NULL;
-	if (type == NODE_CMD)
-	{
-		node->cmd = malloc(sizeof(t_cmd));
-		if (!node->cmd)
-		{
-			free(node);
-			return (NULL);
-		}
-		node->cmd->argv = NULL;
-		node->cmd->redirs = NULL;
-	}
-	return (node);
-}
 
 // TODO: add to libft ?
 char	*ft_char_to_str(char c)

@@ -1,26 +1,20 @@
 /* ************************************************************************** */
-/*																			  */
-/*														  :::	   ::::::::   */
-/*	 ast_pipeline.c										:+:		 :+:	:+:   */
-/*													  +:+ +:+		  +:+	  */
-/*	 By: lrussier <lrussier@student.42belgium.be>	+#+  +:+	   +#+		  */
-/*												  +#+#+#+#+#+	+#+			  */
-/*	 Created: 2026/02/10 10:46:45 by lrussier		   #+#	  #+#			  */
-/*	 Updated: 2026/02/10 19:10:45 by lrussier		  ###	########.fr		  */
-/*																			  */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   branches.c                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/23 14:43:40 by lrussier          #+#    #+#             */
+/*   Updated: 2026/02/23 14:58:04 by lrussier         ###   ########.fr       */
+/*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-// PRIORITY
-// 1. ()
-// 2. &&, ||
-// 3. |
-// 4. commands
+// TEST: ls -a && echo pim | echo pam | echo poum && cowsay poum
 
-// ls -a && echo pim | echo pam | echo poum && cowsay poum
-
-// test this with multiple parentheses "(())"
+// TODO: test this with multiple parentheses "(())"
 t_node	*parse_parentheses(t_token **token)
 {
 	t_node	*node;
