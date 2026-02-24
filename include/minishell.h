@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 21:09:42 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/24 11:51:50 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -162,6 +162,15 @@ char		*get_env_variable(char *var, t_env *env);
 /*             execute             */
 /* ******************************* */
 
+// builtins.c
+int			builtin_echo(t_cmd *cmd, t_shell *ctx);
+int			builtin_cd(t_cmd *cmd, t_shell *ctx);
+int			builtin_pwd(t_cmd *cmd, t_shell *ctx);
+int			builtin_export(t_cmd *cmd, t_shell *ctx);
+int			builtin_unset(t_cmd *cmd, t_shell *ctx);
+int			builtin_env(t_cmd *cmd, t_shell *ctx);
+int			builtin_exit(void);
+
 // execute/dispatch.c
 int			exec_node(t_node *node, t_shell *shell);
 
@@ -175,9 +184,6 @@ int			exec_pipeline(t_node *node, t_shell *shell);
 // execute/executor.c
 int			exec_simple_command(t_cmd *cmd, t_shell *shell);
 
-// execute/utils.c
-int			is_builtin(char *cmd_name);
-
 /* ***************************** */
 /*             lexer             */
 /* ***************************** */
@@ -186,7 +192,6 @@ int			is_builtin(char *cmd_name);
 t_token		*lexer(char *line);
 
 // lexer/utils_basic.c
-int			is_operator(char c);
 void		is_pipe(char **line, t_token *new);
 void		is_or(char **line, t_token *new);
 void		is_and(char **line, t_token *new);
@@ -208,6 +213,7 @@ void		is_word(char **line, t_token *new);
 
 // errors.c
 void		cmd_error(char **args);
+void		stub_error(void);
 
 // prompt.c
 void		set_prompt(t_shell *ctx);
@@ -219,7 +225,6 @@ const char	*get_node_name(int type);
 
 // utils.c
 char		*ft_char_to_str(char c);
-void		stub_error(void);
 void		free_array(char **array);
 
 #endif

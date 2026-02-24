@@ -39,8 +39,8 @@ OK
 
 ## TODO
 
+- [ ] IMPORTANT: Build a strong error handling strategy, especially for failed mallocs (and syntax issues in lexer, parser?) and avoid leaks !
 - [ ] Tests: implement an automated tester (instead of manual checking)
-- [ ] Build a strong error handling strategy, especially for failed mallocs (and syntax issues in lexer, parser?) and avoid leaks !
 - [ ] Syntax error: ignore or make it fail ?
 - [ ] Failure if unclosed parentheses -> handle properly ?
 - [ ] ./<directory> gives an execve error, but bash displays a "is a directory" error

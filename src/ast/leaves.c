@@ -6,13 +6,13 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 10:46:42 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 14:44:37 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/24 10:46:05 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-// Return un entier est un peu degueu, changer ca ?
+// TODO: Is returning an int fine? Or should it be pointer/NULLs ?
 static int	append_redir(t_cmd *cmd, t_token *token)
 {
 	t_redir	*new;
@@ -21,7 +21,6 @@ static int	append_redir(t_cmd *cmd, t_token *token)
 	new = malloc(sizeof(t_redir));
 	if (!new)
 		return (0);
-		// or NULL ?
 	new->type = token->type;
 	new->next = NULL;
 	if (token->content)
@@ -29,10 +28,11 @@ static int	append_redir(t_cmd *cmd, t_token *token)
 	else
 		new->fd_org = NULL;
 	new->fd_dst = ft_strdup(token->next->content);
-	if (!new->fd_dst) // pareil a faire pour fd_org
+	// TODO: same for fd_org
+	if (!new->fd_dst)
 	{
 		free(new);
-		return (0); // or NULL ?
+		return (0);
 	}
 	if (!cmd->redirs)
 		cmd->redirs = new;
@@ -46,7 +46,7 @@ static int	append_redir(t_cmd *cmd, t_token *token)
 	return (1);
 }
 
-// NOTE: reviser comment on gere la taille de argv
+// NOTE: Review how argvs' sizes are handled ?
 static char	**append_arg(char **argv, char *word)
 {
 	char	**new_argv;
@@ -72,13 +72,12 @@ static char	**append_arg(char **argv, char *word)
 		return (NULL);
 	}
 	new_argv[i] = NULL;
-	// on garde les oeufs mais on detruit le conteneur
+	// We keep the eggs, but destroy the container
 	free(argv);
 	return (new_argv);
 }
 
-// What about LEFT_PAREN ? control_op ?
-// LEFT_PAREN to be handled by parse_pipeline / parse_expression ?
+// TODO: Make this function more readable (add variables?...)
 t_node	*parse_simple_cmd(t_token **token)
 {
 	t_node	*node;
@@ -93,19 +92,14 @@ t_node	*parse_simple_cmd(t_token **token)
 		{
 			if (!(*token)->next || !is_word_or_quoted((*token)->next->type))
 				return (NULL);
-			// handle failure (we should free everything and exit)
 			if (!append_redir(node->cmd, *token))
-				// TODO: free_ast(node);
 				return (NULL);
 			*token = (*token)->next->next;
 		}
-		// simple word
 		else
 		{
 			tmp_argv = append_arg(node->cmd->argv, (*token)->content);
 			if (!tmp_argv)
-				// handle failure (we should free everything and exit)
-				// TODO: free_ast(node);
 				return (NULL);
 			node->cmd->argv = tmp_argv;
 			*token = (*token)->next;

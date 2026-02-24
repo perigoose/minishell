@@ -6,18 +6,11 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 11:14:50 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 15:08:37 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/24 10:06:43 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
-int	is_operator(char c)
-{
-	if (c == '<' || c == '>' || c == '|' || c == '&' || c == '(' || c == ')')
-		return (1);
-	return (0);
-}
 
 void	is_pipe(char **line, t_token *new)
 {
@@ -59,4 +52,3 @@ void	is_paren(char **line, t_token *new)
 		(*line)++;
 	}
 }
-

@@ -6,13 +6,13 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 16:26:52 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 15:49:17 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/24 10:46:22 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-// TODO: rename theses utils as the name kind of conflicts with lexer function names
+// TODO: Maybe rename theses utils as the name kind of conflicts with lexer function names
 int	is_control_operator(int type)
 {
 	return (type == PIPE

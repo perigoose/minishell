@@ -1,1 +1,3 @@
 grep -R "TODO" src > out.log 2> err.log && echo "TODO trouvés" >> out.log || ( echo "Aucun TODO" > out.log && echo "grep a échoué" >> err.log )
+
+ls -a && echo pim | echo pam | echo poum && cowsay poum

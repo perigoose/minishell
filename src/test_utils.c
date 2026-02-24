@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 10:01:58 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 14:59:28 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/24 10:22:09 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,11 +18,11 @@ const char	*get_token_name(int type)
 	[WORD] = "WORD",
 	[SINGLE_QUOTED] = "SINGLE_QUOTED",
 	[DOUBLE_QUOTED] = "DOUBLE_QUOTED",
-	[PIPE] = "PIPE",
-	[AND] = "AND",
-	[OR] = "OR",
-	[LEFT_PAREN] = "LEFT_PAREN",
-	[RIGHT_PAREN] = "RIGHT_PAREN",
+	[PIPE] = "|",
+	[AND] = "&&",
+	[OR] = "||",
+	[LEFT_PAREN] = "(",
+	[RIGHT_PAREN] = ")",
 	[REDIR_IN] = "<",
 	[REDIR_OUT] = ">",
 	[HEREDOC] = "<<",
@@ -46,7 +46,6 @@ const char	*get_node_name(int type)
 
 void	print_tokens(t_token *tokens)
 {
-
 	while (tokens)
 	{
 		if (tokens->content)

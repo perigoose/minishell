@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 10:57:41 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 15:32:55 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/24 11:50:32 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,10 +25,11 @@ static void	collect_cmds(t_node *node, t_list **cmd_list)
 		ft_lstadd_back(cmd_list, ft_lstnew(node->cmd));
 }
 
+// OPTIONAL: Could the 2 ifs be merged into one ?
 static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd, t_shell *shell)
 {
 	int	ret;
-	// Could the 2 ifs be merged into one ?
+
 	if (prev_pipe_read != -1)
 	{
 		if (dup2(prev_pipe_read, STDIN_FILENO) == -1)
@@ -43,11 +44,11 @@ static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd
 		close(pipefd[1]);
 	}
 	ret = exec_simple_command((t_cmd *)cmd_list->content, shell);
-	// we force the exit (for builtins)
+	// Exit is forced, for builtins
 	exit(ret);
 }
 
-// refaire le chemin des differents fd dans ma tete (avec le tableau)
+// TODO: Re-check the journey of the different fds in my head (with the fd table)
 int	exec_pipeline(t_node *node, t_shell *shell)
 {
 	t_list	*cmd_list;

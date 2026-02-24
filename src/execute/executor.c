@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/14 16:28:33 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 21:11:12 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/24 11:51:48 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,11 +52,34 @@ static char	*find_path(char *cmd, t_env *env)
 	return (path);
 }
 
+static int	is_builtin(char *cmd_name)
+{
+	return (!ft_strncmp("echo", cmd_name, 5)
+		|| !ft_strncmp("cd", cmd_name, 5)
+		|| !ft_strncmp("pwd", cmd_name, 5)
+		|| !ft_strncmp("export", cmd_name, 5)
+		|| !ft_strncmp("unset", cmd_name, 5)
+		|| !ft_strncmp("env", cmd_name, 5)
+		|| !ft_strncmp("exit", cmd_name, 5));
+}
+
 // TODO: exec_builtin
 static int	exec_builtin(t_cmd *cmd, t_shell *ctx)
 {
-	(void)cmd;
-	(void)ctx;
+	if (!ft_strncmp("echo", cmd->argv[0], 5))
+		builtin_echo(cmd, ctx);
+	else if (!ft_strncmp("cd", cmd->argv[0], 5))
+		builtin_cd(cmd, ctx);
+	else if (!ft_strncmp("pwd", cmd->argv[0], 5))
+		builtin_pwd(cmd, ctx);
+	else if (!ft_strncmp("export", cmd->argv[0], 5))
+		builtin_export(cmd, ctx);
+	else if (!ft_strncmp("unset", cmd->argv[0], 5))
+		builtin_unset(cmd, ctx);
+	else if (!ft_strncmp("env", cmd->argv[0], 5))
+		builtin_env(cmd, ctx);
+	else if (!ft_strncmp("exit", cmd->argv[0], 5))
+		builtin_exit();
 	return (1);
 }
 

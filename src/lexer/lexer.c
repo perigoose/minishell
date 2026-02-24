@@ -6,27 +6,11 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/26 15:23:41 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 15:14:11 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/24 10:05:17 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
-static void	add_token(t_token **tokens, t_token *new)
-{
-	t_token	*tmp;
-
-	if (!*tokens)
-	{
-		*tokens = new;
-		return ;
-	}
-	tmp = *tokens;
-	while (tmp->next)
-		tmp = tmp->next;
-	tmp->next = new;
-}
-
 
 static t_token	*new_token(void)
 {
@@ -39,6 +23,21 @@ static t_token	*new_token(void)
 	new->content = NULL;
 	new->next = NULL;
 	return (new);
+}
+
+static void	add_token_back(t_token **tokens, t_token *new)
+{
+	t_token	*tmp;
+
+	if (!*tokens)
+	{
+		*tokens = new;
+		return ;
+	}
+	tmp = *tokens;
+	while (tmp->next)
+		tmp = tmp->next;
+	tmp->next = new;
 }
 
 t_token	*lexer(char *line)
@@ -65,7 +64,7 @@ t_token	*lexer(char *line)
 		is_paren(&line, new);
 		is_quoted(&line, new);
 		is_word(&line, new);
-		add_token(&tokens, new);
+		add_token_back(&tokens, new);
 	}
 	return (tokens);
 }
