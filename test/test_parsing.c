@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 17:46:57 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/23 14:40:46 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/24 12:00:44 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,7 +78,7 @@ static void	print_node_recurs(t_node *node, int depth, int *is_last)
 	else if (node->type == NODE_CMD)
 		print_cmd_content(node->cmd);
 	printf("\n");
-	// Gestion des enfants (Gauche = pas le dernier, Droite = le dernier)
+	// Children hangling (Left = not the last one, Right = last one)
 	if (node->left)
 	{
 		is_last[depth] = 0;
@@ -99,11 +99,12 @@ void	print_ast(t_node *root)
 	i = 0;
 	while (i < 128)
 		is_last[i++] = 0;
-	// La racine est toujours considérée comme 'dernière' (pas de frère)
+	// The root is always considered as the last one, as it does not have brothers
 	is_last[0] = 1;
 	print_node_recurs(root, 1, is_last);
 }
 
+// TODO: Free tokens & AST at the end
 int	main(int argc, char **argv)
 {
 	char	*input;
@@ -130,6 +131,5 @@ int	main(int argc, char **argv)
 	}
 	else
 		printf("Error: Parsing failed\n");
-	// TODO: Free tokens & AST
 	return (0);
 }

@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/24 11:51:50 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/24 11:56:06 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -182,6 +182,7 @@ int			exec_or(t_node *node, t_shell *shell);
 int			exec_pipeline(t_node *node, t_shell *shell);
 
 // execute/executor.c
+int			is_builtin(char *cmd_name);
 int			exec_simple_command(t_cmd *cmd, t_shell *shell);
 
 /* ***************************** */

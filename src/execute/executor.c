@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/14 16:28:33 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/24 11:51:48 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/24 11:56:08 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,7 +52,7 @@ static char	*find_path(char *cmd, t_env *env)
 	return (path);
 }
 
-static int	is_builtin(char *cmd_name)
+int	is_builtin(char *cmd_name)
 {
 	return (!ft_strncmp("echo", cmd_name, 5)
 		|| !ft_strncmp("cd", cmd_name, 5)
@@ -88,6 +88,7 @@ static int	exec_builtin(t_cmd *cmd, t_shell *ctx)
 // TODO: Redirections
 // TODO: Add checks for cmd->argv not NULL?
 // TODO: Do we really need to recheck the path in this function?
+// TODO: We might need to remove builtin logic from here and directly add it to the path
 // NOTE: Alternative_name: exec_child
 int	exec_simple_command(t_cmd *cmd, t_shell *ctx)
 {
