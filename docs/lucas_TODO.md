@@ -1,34 +1,17 @@
 # TODO
 
-## Before PR:
-
-- cleanup
-
-## After PR:
-
-- errors
-- heredocs
-- redirs
-
 ## General flow
 
-### 1. Lexer
+1. Lexer
+2. Parser (AST)
 
-OK
-
-### 2. Parser (AST)
-
-OK
-
-### 3. Expansion
-
--> SEB
+### 3. Expansion (SEB)
 
 - [ ] WORD → expand variables
 - [ ] DOUBLE_QUOTED → expand variables only
 - [ ] SINGLE_QUOTED → literal, no expansion
 
-### 4. Execution
+### 4. Execution (LUCAS)
 
 - [x] Execute AST recursively
 - [x] Parentheses control priority only, no subshell
