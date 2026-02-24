@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 16:36:21 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/24 11:56:06 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/24 15:53:23 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -141,11 +141,18 @@ t_node		*parse_pipeline(t_token **token);
 // ast/leaves.c
 t_node		*parse_simple_cmd(t_token **token);
 
+// ast/redirs.c
+int	handle_redir_token(t_cmd *cmd, t_token **token);
+
 // ast/utils.c
-int			is_control_operator(int type);
-int			is_redirection(int type);
-int			is_word_or_quoted(int type);
+int			is_control_operator_token(int type);
+int			is_redir_token(int type);
+int			is_word_or_quoted_token(int type);
 t_node		*new_node(t_node_type type);
+
+// ast/words.c
+int	handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token);
+
 
 /* *************************** */
 /*             env             */

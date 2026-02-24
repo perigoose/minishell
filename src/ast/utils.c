@@ -6,14 +6,14 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 16:26:52 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/24 10:46:22 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/02/24 18:03:29 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
 // TODO: Maybe rename theses utils as the name kind of conflicts with lexer function names
-int	is_control_operator(int type)
+int	is_control_operator_token(int type)
 {
 	return (type == PIPE
 		|| type == AND
@@ -21,7 +21,7 @@ int	is_control_operator(int type)
 		|| type == RIGHT_PAREN);
 }
 
-int	is_redirection(int type)
+int	is_redir_token(int type)
 {
 	return (type == REDIR_IN
 		|| type == REDIR_OUT
@@ -29,7 +29,7 @@ int	is_redirection(int type)
 		|| type == APPEND);
 }
 
-int	is_word_or_quoted(int type)
+int	is_word_or_quoted_token(int type)
 {
 	return (type == WORD
 		|| type == SINGLE_QUOTED
