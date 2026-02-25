@@ -25,10 +25,9 @@ static void	collect_cmds(t_node *node, t_list **cmd_list)
 		ft_lstadd_back(cmd_list, ft_lstnew(node->cmd));
 }
 
-// OPTIONAL: Could the 2 ifs be merged into one ?
 static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd, t_shell *shell)
 {
-	int	ret;
+	t_cmd	*cmd_to_execute;
 
 	if (prev_pipe_read != -1)
 	{
@@ -43,9 +42,12 @@ static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd
 			stub_error();
 		close(pipefd[1]);
 	}
-	ret = exec_simple_command((t_cmd *)cmd_list->content, shell);
-	// Exit is forced, for builtins
-	exit(ret);
+	cmd_to_execute = (t_cmd *)cmd_list->content;
+	if (handle_redirections(cmd_to_execute->redirs) == FAILURE)
+		exit(1);
+	if (is_builtin(cmd_to_execute->argv[0]))
+		exit(run_builtin_func(cmd_to_execute, shell));
+	exec_simple_command(cmd_to_execute, shell);
 }
 
 // TODO: Re-check the journey of the different fds in my head (with the fd table)

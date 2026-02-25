@@ -57,28 +57,27 @@ static char	*find_path(char *cmd, t_env *env)
 // TODO: Add checks for cmd->argv not NULL?
 // TODO: Do we really need to recheck the path in this function?
 // TODO: We might need to remove builtin logic from here and directly add it to the path
-// NOTE: Alternative_name: exec_child
-int	exec_simple_command(t_cmd *cmd, t_shell *ctx)
+// NOTE: Alternative_name: exec_child?
+// CHECK: access OK + execve FAIL => often a 126 (permission errors)
+// TEST: 126 ? 127 ? sthg else ?
+int	exec_simple_command(t_cmd *cmd, t_shell *shell)
 {
 	char	*path;
 	char	**envp;
 
-	if (is_builtin(cmd->argv[0]))
-		return (exec_builtin(cmd, ctx));
-	if (!handle_redirections(cmd->redirs))
-		// TEST: Children is killed because it cannot redirect ??
+	if (handle_redirections(cmd->redirs) == FAILURE)
 		exit(1);
 	if (ft_strchr(cmd->argv[0], '/'))
 		path = cmd->argv[0];
 	else
-		path = find_path(cmd->argv[0], ctx->env);
+		path = find_path(cmd->argv[0], shell->env);
 	if (!path || access(path, X_OK))
 		cmd_error(cmd->argv);
-	envp = env_list_to_array(ctx->env);
+	envp = env_list_to_array(shell->env);
 	execve(path, cmd->argv, envp);
 	perror("execve");
 	free_array(envp);
 	if (path != cmd->argv[0])
 		free(path);
-	exit(NUMBER);
+	exit(126);
 }

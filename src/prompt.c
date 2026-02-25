@@ -13,13 +13,13 @@
 #include "minishell.h"
 
 // OPTIONAL: Replace "minishell" by hostname
-void	set_prompt(t_shell *ctx)
+void	set_prompt(t_shell *shell)
 {
 	char	*user;
 
-	user = get_env_variable("USER", ctx->env);
+	user = get_env_variable("USER", shell->env);
 	if (!user)
 		user = "user";
-	ctx->prompt = ft_strjoin("\033[1;30;41m", user);
-	ctx->prompt = ft_strjoin(ctx->prompt, "@minishell\033[m $ ");
+	shell->prompt = ft_strjoin("\033[1;30;41m", user);
+	shell->prompt = ft_strjoin(shell->prompt, "@minishell\033[m $ ");
 }

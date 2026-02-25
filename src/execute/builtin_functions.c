@@ -12,49 +12,49 @@
 
 #include "minishell.h"
 
-int	builtin_echo(t_cmd *cmd, t_shell *ctx)
+int	builtin_echo(t_cmd *cmd, t_shell *shell)
 {
-	(void)ctx;
+	(void)shell;
 	ft_putstr_fd(cmd->argv[0], 2);
 	ft_putstr_fd(" not implemented yet\n", 2);
 	return (1);
 }
 
-int	builtin_cd(t_cmd *cmd, t_shell *ctx)
+int	builtin_cd(t_cmd *cmd, t_shell *shell)
 {
-	(void)ctx;
+	(void)shell;
 	ft_putstr_fd(cmd->argv[0], 2);
 	ft_putstr_fd(" not implemented yet\n", 2);
 	return (1);
 }
 
-int	builtin_pwd(t_cmd *cmd, t_shell *ctx)
+int	builtin_pwd(t_cmd *cmd, t_shell *shell)
 {
-	(void)ctx;
+	(void)shell;
 	ft_putstr_fd(cmd->argv[0], 2);
 	ft_putstr_fd(" not implemented yet\n", 2);
 	return (1);
 }
 
-int	builtin_export(t_cmd *cmd, t_shell *ctx)
+int	builtin_export(t_cmd *cmd, t_shell *shell)
 {
-	(void)ctx;
+	(void)shell;
 	ft_putstr_fd(cmd->argv[0], 2);
 	ft_putstr_fd(" not implemented yet\n", 2);
 	return (1);
 }
 
-int	builtin_unset(t_cmd *cmd, t_shell *ctx)
+int	builtin_unset(t_cmd *cmd, t_shell *shell)
 {
-	(void)ctx;
+	(void)shell;
 	ft_putstr_fd(cmd->argv[0], 2);
 	ft_putstr_fd(" not implemented yet\n", 2);
 	return (1);
 }
 
-int	builtin_env(t_cmd *cmd, t_shell *ctx)
+int	builtin_env(t_cmd *cmd, t_shell *shell)
 {
-	(void)ctx;
+	(void)shell;
 	ft_putstr_fd(cmd->argv[0], 2);
 	ft_putstr_fd(" not implemented yet\n", 2);
 	return (1);

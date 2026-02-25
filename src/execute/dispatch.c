@@ -12,13 +12,29 @@
 
 #include "minishell.h"
 
-// NOTE: Returns exit_status (0, 1, 127)
-// NOTE: Builtins execute directly in the parent (no fork)
-int	exec_node(t_node *node, t_shell *shell)
+static int	exec_single_cmd_node(t_node *node, t_shell *shell)
 {
 	pid_t	pid;
 	int		status;
 
+	if (is_builtin(node->cmd->argv[0]))
+		return (exec_builtin_parent(node->cmd, shell));
+	pid = fork();
+	if (pid == -1)
+	{
+		perror("fork");
+		return (1);
+	}
+	if (pid == 0)
+		// Child executes the command (failure -> will exit, success -> execve replaces everything)
+		exec_simple_command(node->cmd, shell);
+	waitpid(pid, &status, 0);
+	return (WEXITSTATUS(status));
+}
+// NOTE: Returns exit_status (0, 1, 127)
+// NOTE: Builtins execute directly in the parent (no fork)
+int	exec_node(t_node *node, t_shell *shell)
+{
 	// TODO: Is this fine and necessary?
 	if (!node)
 		return (1);
@@ -29,22 +45,6 @@ int	exec_node(t_node *node, t_shell *shell)
 	else if (node->type == NODE_PIPE)
 		return (exec_pipeline(node, shell));
 	else if (node->type == NODE_CMD)
-	{
-		if (is_builtin(node->cmd->argv[0]))
-			return (exec_simple_command(node->cmd, shell));
-		else
-		{
-			pid = fork();
-			if (pid == -1)
-				stub_error();
-			if (pid == 0)
-				// Child: execute the command
-				// failure -> it will exit()
-				// success -> execve replaces everything
-				exec_simple_command(node->cmd, shell);
-			waitpid(pid, &status, 0);
-			return (WEXITSTATUS(status));
-		}
-	}
+		return (exec_single_cmd_node(node, shell));
 	return (1);
 }

@@ -118,14 +118,6 @@ typedef struct s_shell
 	int			exit_status;	// for $?, updates after every command.
 	int			running;		// basically a bool to exit
 	t_node		*ast_root;
-	// t_exec		exec;
-	// pid_t		shell_pid;
-	// pid_t		last_background_pid;
-	// t_builtin	builtins;
-	// t_extras		extras;
-	// int			history_fd;
-	// int			mode;
-	// bool			error_state;
 }	t_shell;
 
 /* ********************************************* */
@@ -173,12 +165,12 @@ char		*get_env_variable(char *var, t_env *env);
 /* ******************************* */
 
 // builtin_functions.c
-int			builtin_echo(t_cmd *cmd, t_shell *ctx);
-int			builtin_cd(t_cmd *cmd, t_shell *ctx);
-int			builtin_pwd(t_cmd *cmd, t_shell *ctx);
-int			builtin_export(t_cmd *cmd, t_shell *ctx);
-int			builtin_unset(t_cmd *cmd, t_shell *ctx);
-int			builtin_env(t_cmd *cmd, t_shell *ctx);
+int			builtin_echo(t_cmd *cmd, t_shell *shell);
+int			builtin_cd(t_cmd *cmd, t_shell *shell);
+int			builtin_pwd(t_cmd *cmd, t_shell *shell);
+int			builtin_export(t_cmd *cmd, t_shell *shell);
+int			builtin_unset(t_cmd *cmd, t_shell *shell);
+int			builtin_env(t_cmd *cmd, t_shell *shell);
 int			builtin_exit(void);
 
 // execute/dispatch.c
@@ -190,7 +182,8 @@ int			exec_or(t_node *node, t_shell *shell);
 
 // execute/exec_builtins.c
 int			is_builtin(char *cmd_name);
-int			exec_builtin(t_cmd *cmd, t_shell *ctx);
+int			run_builtin_func(t_cmd *cmd, t_shell *shell);
+int			exec_builtin_parent(t_cmd *cmd, t_shell *shell);
 
 // execute/exec_pipe.c
 int			exec_pipeline(t_node *node, t_shell *shell);
@@ -233,7 +226,7 @@ void		cmd_error(char **args);
 void		stub_error(void);
 
 // prompt.c
-void		set_prompt(t_shell *ctx);
+void		set_prompt(t_shell *shell);
 
 // test_utils.c
 void		print_tokens(t_token *tokens);
