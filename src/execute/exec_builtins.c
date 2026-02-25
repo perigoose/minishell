@@ -1,0 +1,63 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   exec_builtins.c                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/25 11:36:12 by lrussier          #+#    #+#             */
+/*   Updated: 2026/02/25 11:36:12 by lrussier         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "minishell.h"
+
+int	is_builtin(char *cmd_name)
+{
+	return (!ft_strncmp("echo", cmd_name, 5)
+		|| !ft_strncmp("cd", cmd_name, 5)
+		|| !ft_strncmp("pwd", cmd_name, 5)
+		|| !ft_strncmp("export", cmd_name, 5)
+		|| !ft_strncmp("unset", cmd_name, 5)
+		|| !ft_strncmp("env", cmd_name, 5)
+		|| !ft_strncmp("exit", cmd_name, 5));
+}
+
+static int	run_builtin_func(t_cmd *cmd, t_shell *ctx)
+{
+	if (!ft_strncmp("echo", cmd->argv[0], 5))
+		builtin_echo(cmd, ctx);
+	else if (!ft_strncmp("cd", cmd->argv[0], 5))
+		builtin_cd(cmd, ctx);
+	else if (!ft_strncmp("pwd", cmd->argv[0], 5))
+		builtin_pwd(cmd, ctx);
+	else if (!ft_strncmp("export", cmd->argv[0], 5))
+		builtin_export(cmd, ctx);
+	else if (!ft_strncmp("unset", cmd->argv[0], 5))
+		builtin_unset(cmd, ctx);
+	else if (!ft_strncmp("env", cmd->argv[0], 5))
+		builtin_env(cmd, ctx);
+	else if (!ft_strncmp("exit", cmd->argv[0], 5))
+		builtin_exit();
+	return (1);
+}
+
+int	exec_builtin(t_cmd *cmd, t_shell *ctx)
+{
+	int	saved_stdin;
+	int	saved_stdout;
+	int	status;
+
+	saved_stdin = dup(STDIN_FILENO);
+	saved_stdout = dup(STDOUT_FILENO);
+	// Q: Are we sure this won't alter the existing fds in case of failure?
+	if (!handle_redirections(cmd->redirs))
+		status = 1;
+	else
+		status = run_builtin_func(cmd, ctx);
+	dup2(saved_stdin, STDIN_FILENO);
+	dup2(saved_stdout, STDOUT_FILENO);
+	close(saved_stdin);
+	close(saved_stdout);
+	return (status);
+}

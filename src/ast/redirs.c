@@ -22,10 +22,14 @@ static t_redir	*new_redir(t_token *token)
 		return (NULL);
 	redir->type = token->type;
 	redir->next = NULL;
-	redir->fd_org = NULL;
+	if (redir->type == REDIR_IN)
+		redir->fd_org = 0;
+	if (redir->type == REDIR_OUT || redir->type == APPEND)
+		redir->fd_org = 1;
+	// TODO: protect for errors here (in case content has an invalid value)
 	if (token->content)
-		redir->fd_org = ft_strdup(token->content);
-	redir->fd_dst = ft_strdup(token->next->content);
+		redir->fd_org = ft_atoi(token->content);
+	redir->file = ft_strdup(token->next->content);
 	return (redir);
 }
 

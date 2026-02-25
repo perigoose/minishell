@@ -51,38 +51,6 @@ static char	*find_path(char *cmd, t_env *env)
 	free_array(paths);
 	return (path);
 }
-
-int	is_builtin(char *cmd_name)
-{
-	return (!ft_strncmp("echo", cmd_name, 5)
-		|| !ft_strncmp("cd", cmd_name, 5)
-		|| !ft_strncmp("pwd", cmd_name, 5)
-		|| !ft_strncmp("export", cmd_name, 5)
-		|| !ft_strncmp("unset", cmd_name, 5)
-		|| !ft_strncmp("env", cmd_name, 5)
-		|| !ft_strncmp("exit", cmd_name, 5));
-}
-
-// TODO: exec_builtin
-static int	exec_builtin(t_cmd *cmd, t_shell *ctx)
-{
-	if (!ft_strncmp("echo", cmd->argv[0], 5))
-		builtin_echo(cmd, ctx);
-	else if (!ft_strncmp("cd", cmd->argv[0], 5))
-		builtin_cd(cmd, ctx);
-	else if (!ft_strncmp("pwd", cmd->argv[0], 5))
-		builtin_pwd(cmd, ctx);
-	else if (!ft_strncmp("export", cmd->argv[0], 5))
-		builtin_export(cmd, ctx);
-	else if (!ft_strncmp("unset", cmd->argv[0], 5))
-		builtin_unset(cmd, ctx);
-	else if (!ft_strncmp("env", cmd->argv[0], 5))
-		builtin_env(cmd, ctx);
-	else if (!ft_strncmp("exit", cmd->argv[0], 5))
-		builtin_exit();
-	return (1);
-}
-
 // TODO: Errors (command not found, permissions...)
 // TODO: Relative paths
 // TODO: Redirections
@@ -97,6 +65,9 @@ int	exec_simple_command(t_cmd *cmd, t_shell *ctx)
 
 	if (is_builtin(cmd->argv[0]))
 		return (exec_builtin(cmd, ctx));
+	if (!handle_redirections(cmd->redirs))
+		// TEST: Children is killed because it cannot redirect ??
+		exit(1);
 	if (ft_strchr(cmd->argv[0], '/'))
 		path = cmd->argv[0];
 	else

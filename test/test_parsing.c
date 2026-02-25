@@ -54,10 +54,7 @@ static void	print_cmd_content(t_cmd *cmd)
 		printf("\033[33m");
 	while (tmp)
 	{
-		if (tmp->fd_org)
-			printf("[%s%s %s]", tmp->fd_org, get_token_name(tmp->type), tmp->fd_dst);
-		else
-			printf("[%s %s]", get_token_name(tmp->type), tmp->fd_dst);
+		printf("[%d%s %s]", tmp->fd_org, get_token_name(tmp->type), tmp->file);
 		tmp = tmp->next;
 	}
 	if (cmd->redirs)

@@ -18,6 +18,7 @@
 /* ********************************* */
 
 # include "libft.h"
+# include <fcntl.h>
 # include <stdio.h> // macro FILE needed by brew readline on macOS
 # include <stdlib.h>
 # include <unistd.h>
@@ -28,6 +29,8 @@
 /*             MACROS             */
 /* ****************************** */
 
+# define FAILURE		0
+# define SUCCESS		1
 # define MAX_TOKEN_SIZE	1024
 # define NUMBER			127		// Random num for exit codes, to remove later !
 
@@ -73,8 +76,8 @@ typedef enum e_node_type
 typedef struct s_redir
 {
 	t_token_type	type;
-	char			*fd_org;
-	char			*fd_dst;
+	int				fd_org;
+	char			*file;
 	struct s_redir	*next;
 }	t_redir;
 
@@ -169,7 +172,7 @@ char		*get_env_variable(char *var, t_env *env);
 /*             execute             */
 /* ******************************* */
 
-// builtins.c
+// builtin_functions.c
 int			builtin_echo(t_cmd *cmd, t_shell *ctx);
 int			builtin_cd(t_cmd *cmd, t_shell *ctx);
 int			builtin_pwd(t_cmd *cmd, t_shell *ctx);
@@ -185,12 +188,18 @@ int			exec_node(t_node *node, t_shell *shell);
 int			exec_and(t_node *node, t_shell *shell);
 int			exec_or(t_node *node, t_shell *shell);
 
+// execute/exec_builtins.c
+int			is_builtin(char *cmd_name);
+int			exec_builtin(t_cmd *cmd, t_shell *ctx);
+
 // execute/exec_pipe.c
 int			exec_pipeline(t_node *node, t_shell *shell);
 
 // execute/executor.c
-int			is_builtin(char *cmd_name);
 int			exec_simple_command(t_cmd *cmd, t_shell *shell);
+
+// exectue/redirections.c
+int	handle_redirections(t_redir *redirs);
 
 /* ***************************** */
 /*             lexer             */

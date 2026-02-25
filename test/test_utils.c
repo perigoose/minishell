@@ -48,8 +48,10 @@ void	print_tokens(t_token *tokens)
 {
 	while (tokens)
 	{
-		if (tokens->content)
-			printf("\033[31m%s:\033[0m %s\n", get_token_name(tokens->type), tokens->content);
+		if (tokens->content && !is_redir_token(tokens->type))
+			printf("\033[31m%s\033[0m\n", tokens->content);
+		else if (tokens->content && is_redir_token(tokens->type))
+			printf("%s\033[1;33m%s\033[0m\n", tokens->content, get_token_name(tokens->type));
 		else
 			printf("\033[1;33m%s\033[0m\n", get_token_name(tokens->type));
 		tokens = tokens->next;
