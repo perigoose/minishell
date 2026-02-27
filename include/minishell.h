@@ -19,6 +19,7 @@
 
 # include "libft.h"
 # include <fcntl.h>
+# include <signal.h>
 # include <stdio.h> // macro FILE needed by brew readline on macOS
 # include <stdlib.h>
 # include <unistd.h>
@@ -33,6 +34,12 @@
 # define SUCCESS		1
 # define MAX_TOKEN_SIZE	1024
 # define NUMBER			127		// Random num for exit codes, to remove later !
+
+/* ******************************************** */
+/*             SIGNAL INTERRUPTIONS             */
+/* ******************************************** */
+
+extern int	g_signal;
 
 /* *************************************** */
 /*             STRUCTS (LEXER)             */
@@ -137,7 +144,7 @@ t_node		*parse_pipeline(t_token **token);
 t_node		*parse_simple_cmd(t_token **token);
 
 // ast/redirs.c
-int	handle_redir_token(t_cmd *cmd, t_token **token);
+int			handle_redir_token(t_cmd *cmd, t_token **token);
 
 // ast/utils.c
 int			is_control_operator_token(int type);
@@ -146,8 +153,7 @@ int			is_word_or_quoted_token(int type);
 t_node		*new_node(t_node_type type);
 
 // ast/words.c
-int	handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token);
-
+int			handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token);
 
 /* *************************** */
 /*             env             */
@@ -192,7 +198,7 @@ int			exec_pipeline(t_node *node, t_shell *shell);
 int			exec_simple_command(t_cmd *cmd, t_shell *shell);
 
 // exectue/redirections.c
-int	handle_redirections(t_redir *redirs);
+int			handle_redirections(t_redir *redirs);
 
 /* ***************************** */
 /*             lexer             */
@@ -227,6 +233,11 @@ void		stub_error(void);
 
 // prompt.c
 void		set_prompt(t_shell *shell);
+
+// signals.c
+int			handle_child_status(int status);
+void		set_up_child_signals(void);
+void		set_up_parent_signals(void);
 
 // test_utils.c
 void		print_tokens(t_token *tokens);

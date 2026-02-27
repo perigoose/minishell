@@ -29,8 +29,9 @@ static int	exec_single_cmd_node(t_node *node, t_shell *shell)
 		// Child executes the command (failure -> will exit, success -> execve replaces everything)
 		exec_simple_command(node->cmd, shell);
 	waitpid(pid, &status, 0);
-	return (WEXITSTATUS(status));
+	return (handle_child_status(status));
 }
+
 // NOTE: Returns exit_status (0, 1, 127)
 // NOTE: Builtins execute directly in the parent (no fork)
 int	exec_node(t_node *node, t_shell *shell)

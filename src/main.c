@@ -12,6 +12,8 @@
 
 #include "minishell.h"
 
+int	g_signal = 0;
+
 static void	init_minishell(t_shell *shell, char **envp)
 {
 	shell->env = env_init(envp);
@@ -31,7 +33,7 @@ int	main(int argc, char **argv, char **envp)
 
 	(void)argv;
 	(void)argc;
-	// TODO: Add a function here to ignore Ctrl-\, Ctrl-C & Ctrl-Z signals
+	set_up_parent_signals();
 	init_minishell(&shell, envp);
 	while (1)
 	{
@@ -46,6 +48,11 @@ int	main(int argc, char **argv, char **envp)
 		}
 		if (*line)
 			add_history(line);
+		if (g_signal)
+		{
+			shell.exit_status = g_signal;
+			g_signal = 0;
+		}
 		tokens = lexer(line);
 		free(line);
 		ast = parse_and_or(&tokens);

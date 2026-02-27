@@ -29,6 +29,7 @@ static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd
 {
 	t_cmd	*cmd_to_execute;
 
+	set_up_child_signals();
 	if (prev_pipe_read != -1)
 	{
 		if (dup2(prev_pipe_read, STDIN_FILENO) == -1)
@@ -84,6 +85,6 @@ int	exec_pipeline(t_node *node, t_shell *shell)
 	}
 	waitpid(pid, &status, 0);
 	while (wait(NULL) > 0)
-		;
-	return (WEXITSTATUS(status));
+		continue ;
+	return (handle_child_status(status));
 }

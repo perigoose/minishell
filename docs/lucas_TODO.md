@@ -16,18 +16,24 @@
 - [x] Execute AST recursively
 - [x] Parentheses control priority only, no subshell
 - [x] Fix pipes
-- [ ] Redirections handled in CMD before fork
+- [x] Redirections handled in CMD before fork
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 ## TODO
 
+- [ ] Non-interactive mode
 - [ ] IMPORTANT: Build a strong error handling strategy, especially for failed mallocs (and syntax issues in lexer, parser?) and avoid leaks !
-- [ ] Tests: implement an automated tester (instead of manual checking)
+- [ ] TESTS: implement an automated tester (instead of manual checking)
 - [ ] Syntax error: ignore or make it fail ?
 - [ ] Failure if unclosed parentheses -> handle properly ?
 - [ ] ./<directory> gives an execve error, but bash displays a "is a directory" error
-- [ ] ./this gives a "minishell: ./this: command not found", but bash gives a "no such file or directory error"
+- [ ] ./euh gives a "minishell: ./euh: command not found", but bash gives a "no such file or directory error"
+- [ ] Test redirections (when file does not exist, weird redirections e.g. 2<, etc.)
+- [ ] (BONUS) `*` (TODO with the variables expansion)
+- [ ] unset
+    -> should we put the shell variables somewhere in memory ?
+    -> or should unset only be used for environment variables ?
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -38,21 +44,17 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
+## TESTS
+
+- [ ] Command + redir + end of command (e.g. `echo Hello > file World`)
+- [ ] Multiple redirections (e.g. `echo lucas > 1 > 2`)
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
 ## FEATURES TO IMPLEMENT (OR NOT ?)
 
-- Mandatory:
-    - [ ] Redirections (and proper behavior if file does not exist)
-    - [ ] Redirection from stdin/stdout/stderr (i.e. 1> file). NOTE: will be probably weird with 1<, 2<, 1<<, 2<<... (command failures ?)
-    - [ ] Heredocs
-    - [ ] unset
-        -> should we put the shell variables somewhere in memory ?
-        -> or should unset only be used for environment variables ?
-    - [ ] `*` (TODO with the variables expansion)
-
 - Probably mandatory:
-    - [ ] Command + redir + end of command (e.g. `echo Hello > 1 World`)
-    - [ ] Multiple redirections (e.g. `echo lucas > 1 > 2`)
-    - [ ] $ followed by invalid character (e.g. >) -> syntax error
+    - [ ] $ followed by invalid character (e.g. `$>`) -> syntax error
     - [ ] $ followed by alphanum characters that don't expand to anything -> it's fine
     - [ ] $ followed by nothing -> literal character
     - [ ] Proper behavior when asignment & command on a same line ?
