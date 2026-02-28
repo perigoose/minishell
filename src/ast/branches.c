@@ -12,7 +12,8 @@
 
 #include "minishell.h"
 
-// TEST: Multiple parentheses "(())"
+// TODO: Prevent segfault with `()`
+// TODO: Multiple parentheses (2 or more) are arithmetic evaluations and are not supposed to work in minishell as well
 t_node	*parse_parentheses(t_token **token)
 {
 	t_node	*node;
@@ -31,6 +32,7 @@ t_node	*parse_parentheses(t_token **token)
 	return (parse_simple_cmd(token));
 }
 
+// TODO: Throw parsing error in case of unfinished commands (e.g. `ls |`) ?
 t_node	*parse_pipeline(t_token **token)
 {
 	t_node	*left;
@@ -50,6 +52,7 @@ t_node	*parse_pipeline(t_token **token)
 		// Parses the new command
 		node->right = parse_parentheses(token);
 		if (!node->right)
+			// TODO: free left
 			return (NULL);
 		// IMPORTANT: Left becomes the current node for the next round
 		left = node;

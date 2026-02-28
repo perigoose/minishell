@@ -12,6 +12,7 @@
 
 #include "minishell.h"
 
+// TODO: edge case `ls ||` and `ls &&` (or `|| ls`)
 int	exec_and(t_node *node, t_shell *shell)
 {
 	int	exit_status;
