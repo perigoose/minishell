@@ -38,6 +38,58 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
+## Heredocs (not working or not tested yet)
+
+- Autres tests: https://claude.ai/chat/b77eb1e8-e311-48c4-9beb-f04284b97d16
+
+### Tout copier DIRECTEMENT Ne marche pas:
+
+```bash
+cat << EOF
+hello
+world
+EOF
+```
+
+### A essayer avec l'expansion de variables
+
+```bash
+NAME="toto"
+cat << EOF
+Hello $NAME
+EOF
+```
+
+### PAS d'expansion si le délimiteur est quoté
+
+```bash
+cat << 'EOF'
+Hello $NAME
+$?
+EOF
+```
+
+### $? dans le heredoc doit être évalué au moment de la lecture
+
+```bash
+false
+cat << EOF
+exit code: $?
+EOF
+# Attendu: exit code: 1  (bash évalue $? au moment du readline, pas de l'exec)
+```
+
+### heredoc + pipe
+
+```bash
+cat << eof | tr a-z A-Z
+> hello world
+> eof
+minishell: dup2: Bad file descriptor
+```
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
 ## Style
 
 - [ ] Prefer SUCCESS/FAILURE or 1/0 ?
