@@ -15,7 +15,7 @@
 // TODO: Not using the global variable correctly ? (https://42born2code.slack.com/archives/C04KYC9QCDQ/p1771457486898699)
 // TODO: Fix double prompt issue with ^C  (https://42born2code.slack.com/archives/CMX2R5JSW/p1681215508224769) -> un pb sur un de mes forks?
 // TEST: Test if SIGQUIT prints the Process Group (or is it just '^\Quit: 3')
-static void	handle_sigint(int sig)
+void	handle_sigint(int sig)
 {
 	(void)sig;
 	g_signal = 130;

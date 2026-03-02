@@ -12,7 +12,18 @@
 
 #include "minishell.h"
 
-static int	apply_dup_redir(t_redir *redir)
+static int	apply_heredoc_redir(t_redir *redir)
+{
+	if (dup2(redir->heredoc_fd, STDIN_FILENO) == -1)
+	{
+		perror("minishell: dup2");
+		return (FAILURE);
+	}
+	close(redir->heredoc_fd);
+	return (SUCCESS);
+}
+
+static int	apply_fd_redir(t_redir *redir)
 {
 	int	target_fd;
 
@@ -23,7 +34,7 @@ static int	apply_dup_redir(t_redir *redir)
 		return (SUCCESS);
 	}
 	target_fd = ft_atoi(redir->file + 1);
-	if (dup2(target_fd, redir->fd_org) == FAILURE)
+	if (dup2(target_fd, redir->fd_org) == -1)
 	{
 		perror("minishell: dup2");
 		return (FAILURE);
@@ -54,14 +65,31 @@ static int	apply_file_redir(t_redir *redir)
 	return (SUCCESS);
 }
 
+// TODO: so many edge cases
+int	apply_single_redir(t_redir *redir)
+{
+		if (redir->type == HEREDOC)
+			return (apply_heredoc_redir(redir));
+		// TEST: If a file is called '&sthg', it should be fine because the shell will go fd mode except if the filename is quoted !
+		// FIX: A heredoc could also meet this condition
+		if (redir->file[0] == '&')
+			return (apply_fd_redir(redir));
+		return (apply_file_redir(redir));
+}
+
 int	handle_redirections(t_redir *redirs)
 {
 	while (redirs)
 	{
-		// TEST: If a file is called '&sthg', it should be fine because the shell will go fd mode except if the filename is quoted !
-		if (redirs->file[0] == '&')
+		if (redirs->type == HEREDOC)
 		{
-			if (apply_dup_redir(redirs) == FAILURE)
+			if (apply_heredoc_redir(redirs) == FAILURE)
+				return (FAILURE);
+		}
+		// TEST: If a file is called '&sthg', it should be fine because the shell will go fd mode except if the filename is quoted !
+		else if (redirs->file[0] == '&')
+		{
+			if (apply_fd_redir(redirs) == FAILURE)
 				return (FAILURE);
 		}
 		else

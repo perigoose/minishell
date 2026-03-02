@@ -84,6 +84,7 @@ typedef struct s_redir
 {
 	t_token_type	type;
 	int				fd_org;
+	int				heredoc_fd;
 	char			*file;
 	struct s_redir	*next;
 }	t_redir;
@@ -191,7 +192,7 @@ int			is_builtin(char *cmd_name);
 int			run_builtin_func(t_cmd *cmd, t_shell *shell);
 int			exec_builtin_parent(t_cmd *cmd, t_shell *shell);
 
-// execute/exec_pipe.c
+// execute/exec_pipeline.c
 int			exec_pipeline(t_node *node, t_shell *shell);
 
 // execute/executor.c
@@ -231,10 +232,14 @@ void		is_word(char **line, t_token *new);
 void		cmd_error(char **args);
 void		stub_error(void);
 
+// heredoc.c
+int			collect_heredocs(t_node *ast);
+
 // prompt.c
 void		set_prompt(t_shell *shell);
 
 // signals.c
+void		handle_sigint(int sig);
 int			handle_child_status(int status);
 void		set_up_child_signals(void);
 void		set_up_parent_signals(void);

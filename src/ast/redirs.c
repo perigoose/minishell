@@ -22,6 +22,7 @@ static t_redir	*new_redir(t_token *token)
 		return (NULL);
 	redir->type = token->type;
 	redir->next = NULL;
+	redir->heredoc_fd = -1;
 	if (redir->type == REDIR_IN)
 		redir->fd_org = 0;
 	if (redir->type == REDIR_OUT || redir->type == APPEND)
@@ -70,4 +71,3 @@ int	handle_redir_token(t_cmd *cmd, t_token **token)
 	*token = (*token)->next->next;
 	return (1);
 }
-

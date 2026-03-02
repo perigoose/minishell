@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/02/24 16:28:50 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/24 16:28:50 by lrussier         ###   ########.fr       */
+/*   Created: 2026/03/02 15:11:09 by lrussier          #+#    #+#             */
+/*   Updated: 2026/03/02 15:11:09 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,9 +21,9 @@ static void	init_minishell(t_shell *shell, char **envp)
 }
 
 // TODO: Implement the non-interactive mode ?
-// 	- `echo 'ls' | ./minishell` somewhat works, but differs from bash
-// 	- same for '< script.sh ./minishell'
-// 	- apparently, `./minishell -c "ls"` is not expected
+//	- `echo 'ls' | ./minishell` somewhat works, but differs from bash
+//	- same for '< script.sh ./minishell'
+//	- apparently, `./minishell -c "ls"` is not expected
 int	main(int argc, char **argv, char **envp)
 {
 	t_shell	shell;
@@ -42,9 +42,9 @@ int	main(int argc, char **argv, char **envp)
 			builtin_exit();
 		if (!*line)
 		{
-			// Q: Is freeing actually necessary here?
+		  // Q: Is freeing actually necessary here?
 			free(line);
-			continue;
+			continue ;
 		}
 		if (*line)
 			add_history(line);
@@ -56,6 +56,12 @@ int	main(int argc, char **argv, char **envp)
 		tokens = lexer(line);
 		free(line);
 		ast = parse_and_or(&tokens);
+		if (!ast || collect_heredocs(ast) == FAILURE)
+		{
+			ft_putendl_fd("failure (main)", 2);
+			// free ast if needed
+			continue ;
+		}
 		shell.exit_status = exec_node(ast, &shell);
 	}
 	rl_clear_history();

@@ -34,6 +34,7 @@
 - [ ] unset
     -> should we put the shell variables somewhere in memory ?
     -> or should unset only be used for environment variables ?
+- [ ] Experiment with file descriptors, especially the weird ones 1< (https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
