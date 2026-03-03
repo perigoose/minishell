@@ -66,6 +66,7 @@ int	exec_simple_command(t_cmd *cmd, t_shell *shell)
 	char	*path;
 	char	**envp;
 
+	// TODO: expansion
 	set_up_child_signals();
 	if (handle_redirections(cmd->redirs) == FAILURE)
 		exit(1);

@@ -127,3 +127,14 @@ void	expand_argv(char **argv, t_shell *shell)
 		i++;
 	}
 }
+
+void	expander(t_node	*node)
+{
+	while(node)
+	{
+		expand
+		node = node->
+	}
+}
+
+

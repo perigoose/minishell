@@ -64,7 +64,7 @@ int	main(int argc, char **argv, char **envp)
 		if (!ast || collect_heredocs(ast) == FAILURE)
 		{
 			ft_putendl_fd("failure (main)", 2);
-			// free ast if needed
+			// TODO: free ast if needed
 			continue ;
 		}
 		shell.exit_status = exec_node(ast, &shell);

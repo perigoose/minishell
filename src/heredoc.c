@@ -49,6 +49,7 @@ static int	handle_heredoc(t_redir *redir)
 		close(pipefd[0]);
 		heredoc_child(redir, pipefd[1]);
 	}
+	// In order to prevent waiting indefinitely
 	close(pipefd[1]);
 	signal(SIGINT, SIG_IGN);
 	waitpid(pid, &status, 0);
@@ -58,6 +59,7 @@ static int	handle_heredoc(t_redir *redir)
 		close(pipefd[0]);
 		return(FAILURE);
 	}
+	// On sauvegarde ici pour lire le heredoc plus tard
 	redir->heredoc_fd = pipefd [0];
 	return (SUCCESS);
 }
