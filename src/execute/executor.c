@@ -41,7 +41,7 @@ static char	*find_path(char *cmd, t_env *env)
 	char	**paths;
 	char	*path;
 
-	path_var = get_env_variable("PATH", env);
+	path_var = get_env_variable_value("PATH", env);
 	if (!path_var)
 		return (NULL);
 	paths = ft_split(path_var + 5, ':');

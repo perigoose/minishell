@@ -22,7 +22,7 @@ static int	find_equal(char *str)
 	return (i);
 }
 
-static t_env	*env_new(char *key, char *value, int is_exported)
+t_env	*env_new(char *key, char *value, int is_exported)
 {
 	t_env	*node;
 
@@ -36,7 +36,7 @@ static t_env	*env_new(char *key, char *value, int is_exported)
 	return (node);
 }
 
-static void	env_add_back(t_env **env, t_env *new)
+void	env_add_back(t_env **env, t_env *new)
 {
 	t_env	*tmp;
 

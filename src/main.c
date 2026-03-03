@@ -33,6 +33,7 @@ int	main(int argc, char **argv, char **envp)
 	char	*line;
 	t_token	*tokens;
 	t_node	*ast;
+	char	**fake_argv_to_delete = NULL;
 
 	(void)argv;
 	(void)argc;
@@ -43,7 +44,7 @@ int	main(int argc, char **argv, char **envp)
 	{
 		line = readline(shell.prompt);
 		if (!line)
-			builtin_exit();
+			builtin_exit(&shell, fake_argv_to_delete);
 		if (!*line)
 		{
 		  // Q: Is freeing actually necessary here?

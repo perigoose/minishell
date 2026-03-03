@@ -6,7 +6,7 @@
 /*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/20 14:47:25 by sthirry           #+#    #+#             */
-/*   Updated: 2026/02/24 17:20:36 by sthirry          ###   ########.fr       */
+/*   Updated: 2026/03/03 13:09:26 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,12 +53,11 @@ static void	export_mark(t_shell *shell, char *arg)
 {
 	t_env	*node;
 
-	node = env_find(shell->env, arg);
+	node = get_env_variable(arg, shell->env);
 	if (node)
-		node->exported = 1;
+		node->is_exported = 1;
 	else
-		env_add_back(&shell->env, \
-				env_new(ft_strdup(arg), ft_strdup(""), 1));
+		env_add_back(&shell->env, env_new(ft_strdup(arg), ft_strdup(""), 1));
 }
 
 int	builtin_export(t_shell *shell, char **argv)
@@ -83,6 +82,6 @@ int	builtin_export(t_shell *shell, char **argv)
 			export_mark(shell, argv[i]);
 		i++;
 	}
-	shell->last_status = status;
+	shell->exit_status = status;
 	return (status);
 }

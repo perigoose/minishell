@@ -22,6 +22,7 @@
 
 ## TODO
 
+- [ ] Fix segfault on ctrl-D
 - [ ] Non-interactive mode
 - [ ] IMPORTANT: Build a strong error handling strategy, especially for failed mallocs (and syntax issues in lexer, parser?) and avoid leaks !
 - [ ] TESTS: implement an automated tester (instead of manual checking)
@@ -35,6 +36,21 @@
     -> should we put the shell variables somewhere in memory ?
     -> or should unset only be used for environment variables ?
 - [ ] Experiment with file descriptors, especially the weird ones 1< (https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16)
+- [ ] Variables that are not exported (and being able to expand, unset them) -- They should not show in env...
+      But are we actually supposed to make them work ? Because IDK if `a=1`. But yeah we kind of have to, right? To be able to `export a` for example, which doesn't work at the moment
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+## Builtins
+
+### Fix `cd -`
+
+```bash
+$ cd -
+/Users/evaristegalois/code/minishell
+cd: No such file or directory
+
+```
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -101,6 +117,9 @@ minishell: dup2: Bad file descriptor
 
 - [ ] Command + redir + end of command (e.g. `echo Hello > file World`)
 - [ ] Multiple redirections (e.g. `echo lucas > 1 > 2`)
+- [ ] All flavors of cd
+- [ ] `export a======4` is allowed
+- [ ] `_` shows up when we do `export` but it does not in bash
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -115,16 +134,16 @@ minishell: dup2: Bad file descriptor
     - [ ] Commands with line jumps ?
     - [ ] Closed fds ? (the command can fail or have an unexpected behavior)
     - [ ] Quotes inside quotes
-    - [ ] `cd ..`
 
 - IDK:
-    - [ ] cd -
     - [ ] `-`, `.` (they also seem to work by themselves, when not coming after a command)
     - [ ] 'Normal' bash variables (e.g. a = 2)
     - [ ] Properly open bash, vim, less ?
     - [ ] Redirections WITHOUT commands e.g. `1>&2` (but it is apparently executed in a subshell, so we should probably not do it!). Note: gives exite code 0
+    - [ ] `export _` is not supposed to do anything?
 
 - Could be nice:
+    - [ ] cd -
     - [ ] Positional parameters (incl. $0)
     - [ ] `~` (WARN: it cannot be followed by anything)
     - [ ] noclobber redirections
@@ -136,6 +155,8 @@ minishell: dup2: Bad file descriptor
     - [ ] Pipefail
     - [ ] Dollar-SQ: $'' (probably not because uses a backlash)
     - [ ] `!`
+    - [ ] Update `_` env variable with the last executed command
+    - [ ] In env, bash shows `\E` and msh shows `^[` in variables like LESSTERMCAP
 
 - Not necessary:
     - [ ] IFS

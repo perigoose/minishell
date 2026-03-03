@@ -163,12 +163,34 @@ t_node		*new_node(t_node_type type);
 // ast/words.c
 int			handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token);
 
+/* ******************************** */
+/*             builtins             */
+/* ******************************** */
+
+// builtins/builtins_cd_echo.c
+int			builtin_echo(t_shell *shell, char **argv);
+int			builtin_cd(t_shell *shell, char **argv);
+
+
+// builtins/builtins_env_pwd_unset.c
+int			builtin_pwd(t_shell *shell);
+int			builtin_export(t_shell *shell, char **argv);
+int			builtin_unset(t_shell *shell, char **argv);
+int			builtin_env(t_shell *shell);
+int			builtin_exit(t_shell *shell, char **argv);
+
+// builtins/print_export.c
+int	print_export(t_shell *shell);
+
 /* *************************** */
 /*             env             */
 /* *************************** */
 
 // env/init.c
+t_env		*env_new(char *key, char *value, int is_exported);
+void		env_add_back(t_env **env, t_env *new);
 t_env		*env_init(char **envp);
+void		env_clear(t_env *env);
 void		env_set(t_env **env, char *key, char *value, int exported);
 
 // env/utils.c
@@ -179,15 +201,6 @@ char		**env_list_to_array(t_env *env);
 /* ******************************* */
 /*             execute             */
 /* ******************************* */
-
-// builtin_functions.c
-int			builtin_echo(t_shell *shell, char **argv);
-int			builtin_cd(t_shell *shell, char **argv);
-int			builtin_pwd(t_shell *shell);
-int			builtin_export(t_shell *shell, char **argv);
-int			builtin_unset(t_shell *shell, char **argv);
-int			builtin_env(t_shell *shell);
-int			builtin_exit(t_cmd *cmd, t_shell *shell);
 
 // execute/dispatch.c
 int			exec_node(t_node *node, t_shell *shell);

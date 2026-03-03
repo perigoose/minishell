@@ -6,7 +6,7 @@
 /*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 13:04:49 by sthirry           #+#    #+#             */
-/*   Updated: 2026/02/24 17:16:21 by sthirry          ###   ########.fr       */
+/*   Updated: 2026/03/03 13:09:28 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,7 @@ static t_env	*dup_env(t_env *env)
 			value = ft_strdup(env->value);
 		else
 			value = NULL;
-		node = env_new(ft_strdup(env->key), value, env->exported);
+		node = env_new(ft_strdup(env->key), value, env->is_exported);
 		if (!node)
 		{
 			env_clear(cpy);
@@ -45,27 +45,30 @@ static void	swap_env_nodes(t_env *a, t_env *b)
 
 	tmp_key = a->key;
 	tmp_value = a->value;
-	tmp_exported = a->exported;
+	tmp_exported = a->is_exported;
 	a->key = b->key;
 	a->value = b->value;
-	a->exported = b->exported;
+	a->is_exported = b->is_exported;
 	b->key = tmp_key;
 	b->value = tmp_value;
-	b->exported = tmp_exported;
+	b->is_exported = tmp_exported;
 }
 
 static void	sort_env(t_env *env)
 {
 	t_env	*i;
 	t_env	*j;
+	int		i_len;
 
 	i = env;
 	while (i && i->next)
 	{
 		j = i->next;
+		// TODO: rename variable?
+		i_len = ft_strlen(i->key);
 		while (j)
 		{
-			if (ft_strcmp(i->key, j->key) > 0)
+			if (ft_strncmp(i->key, j->key, i_len) > 0)
 				swap_env_nodes(i, j);
 			j = j->next;
 		}
@@ -85,7 +88,7 @@ int	print_export(t_shell *shell)
 	cur = cpy;
 	while (cur)
 	{
-		if (cur->exported)
+		if (cur->is_exported)
 		{
 			if (cur->value)
 				printf("declare -x %s=\"%s\"\n", \
@@ -96,6 +99,6 @@ int	print_export(t_shell *shell)
 		cur = cur->next;
 	}
 	env_clear(cpy);
-	shell->last_status = 0;
+	shell->exit_status = 0;
 	return (0);
 }

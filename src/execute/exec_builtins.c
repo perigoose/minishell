@@ -12,31 +12,6 @@
 
 #include "minishell.h"
 
-int	is_builtin(char *cmd)
-{
-	int			i;
-	const char	*builtins[8];
-
-	if (!cmd)
-		return (0);
-	builtins[0] = "echo";
-	builtins[1] = "cd";
-	builtins[2] = "pwd";
-	builtins[3] = "export";
-	builtins[4] = "unset";
-	builtins[5] = "env";
-	builtins[6] = "exit";
-	builtins[7] = NULL;
-	i = 0;
-	while (builtins[i])
-	{
-		if (!ft_strcmp(cmd, builtins[i]))
-			return (1);
-		i++;
-	}
-	return (0);
-}
-
 int	is_builtin(char *cmd_name)
 {
 	return (!ft_strncmp("echo", cmd_name, 5)
@@ -51,41 +26,20 @@ int	is_builtin(char *cmd_name)
 int	run_builtin_func(t_cmd *cmd, t_shell *shell)
 {
 	if (!ft_strncmp("echo", cmd->argv[0], 5))
-		builtin_echo(cmd, shell);
+		builtin_echo(shell, cmd->argv);
 	else if (!ft_strncmp("cd", cmd->argv[0], 5))
-		builtin_cd(cmd, shell);
+		builtin_cd(shell, cmd->argv);
 	else if (!ft_strncmp("pwd", cmd->argv[0], 5))
-		builtin_pwd(cmd, shell);
+		builtin_pwd(shell);
 	else if (!ft_strncmp("export", cmd->argv[0], 5))
-		builtin_export(cmd, shell);
+		builtin_export(shell, cmd->argv);
 	else if (!ft_strncmp("unset", cmd->argv[0], 5))
-		builtin_unset(cmd, shell);
+		builtin_unset(shell, cmd->argv);
 	else if (!ft_strncmp("env", cmd->argv[0], 5))
-		builtin_env(cmd, shell);
+		builtin_env(shell);
 	else if (!ft_strncmp("exit", cmd->argv[0], 5))
-		builtin_exit();
+		builtin_exit(shell, cmd->argv);
 	return (1);
-}
-
-int	exec_builtin(t_shell *shell, char **argv)
-{
-	if (!argv || !argv[0])
-		return (0);
-	if (!ft_strcmp(argv[0], "echo"))
-		return (builtin_echo(shell, argv));
-	if (!ft_strcmp(argv[0], "pwd"))
-		return (builtin_pwd(shell));
-	if (!ft_strcmp(argv[0], "env"))
-		return (builtin_env(shell));
-	if (!ft_strcmp(argv[0], "export"))
-		return (builtin_export(shell, argv));
-	if (!ft_strcmp(argv[0], "unset"))
-		return (builtin_unset(shell, argv));
-	if (!ft_strcmp(argv[0], "exit"))
-		return (builtin_exit(shell, argv));
-	if (!ft_strcmp(argv[0], "cd"))
-		return (builtin_cd(shell, argv));
-	return (-1);
 }
 
 int	exec_builtin_parent(t_cmd *cmd, t_shell *shell)

@@ -6,7 +6,7 @@
 /*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/20 11:34:08 by sthirry           #+#    #+#             */
-/*   Updated: 2026/02/24 16:24:07 by sthirry          ###   ########.fr       */
+/*   Updated: 2026/03/03 13:09:23 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,23 +56,23 @@ int	builtin_exit(t_shell *shell, char **argv)
 	if (!argv[1])
 	{
 		shell->running = 0;
-		return (shell->last_status);
+		return (shell->exit_status);
 	}
 	if (parse_exit_status(argv[1], &status))
 	{
 		printf("minishell: exit: %s: numeric argument required\n", \
 				argv[1]);
 		shell->running = 0;
-		shell->last_status = 255;
+		shell->exit_status = 255;
 		return (255);
 	}
 	if (argv[2])
 	{
 		printf("minishell: exit: too many arguments\n");
-		shell->last_status = 1;
+		shell->exit_status = 1;
 		return (1);
 	}
 	shell->running = 0;
-	shell->last_status = (unsigned char)status;
-	return (shell->last_status);
+	shell->exit_status = (unsigned char)status;
+	return (shell->exit_status);
 }
