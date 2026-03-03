@@ -13,6 +13,12 @@
 #ifndef MINISHELL_H
 # define MINISHELL_H
 
+/* *************************** */
+/*             SEB             */
+/* *************************** */
+
+# define LL_MAX 9223372036854775807LL
+
 /* ********************************* */
 /*             LIBRARIES             */
 /* ********************************* */
@@ -165,7 +171,6 @@ t_env		*env_init(char **envp);
 
 // env/utils.c
 char		**env_list_to_array(t_env *env);
-char		*get_env_variable(char *var, t_env *env);
 
 /* ******************************* */
 /*             execute             */

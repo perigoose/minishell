@@ -17,6 +17,8 @@ int	g_signal = 0;
 static void	init_minishell(t_shell *shell, char **envp)
 {
 	shell->env = env_init(envp);
+	// shell->last_status = 0;
+	// shell->running = 1;
 	set_prompt(shell);
 }
 
@@ -35,6 +37,7 @@ int	main(int argc, char **argv, char **envp)
 	(void)argc;
 	set_up_parent_signals();
 	init_minishell(&shell, envp);
+	// while (shell.running)
 	while (1)
 	{
 		line = readline(shell.prompt);
@@ -66,5 +69,8 @@ int	main(int argc, char **argv, char **envp)
 	}
 	rl_clear_history();
 	// TODO: Free everything in shell
+	// free(prompt);
+	// env_clear(shell.env);
 	return (0);
+	// return (shell.last_status);
 }

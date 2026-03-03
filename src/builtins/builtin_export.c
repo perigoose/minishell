@@ -1,0 +1,88 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   builtin_export.c                                   :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/20 14:47:25 by sthirry           #+#    #+#             */
+/*   Updated: 2026/02/24 17:20:36 by sthirry          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "minishell.h"
+
+static int	is_valid_id(char *str)
+{
+	int	i;
+
+	if (!str || !str[0])
+		return (0);
+	if (!ft_isalpha(str[0]) && str[0] != '_')
+		return (0);
+	i = 1;
+	while (str[i] && str[i] != '=')
+	{
+		if (!ft_isalnum(str[i]) && str[i] != '_')
+			return (0);
+		i++;
+	}
+	return (1);
+}
+
+static void	export_err(char *arg)
+{
+	printf("minishell: export: '%s': not a valid identifier\n", arg);
+}
+
+static void	export_assign(t_shell *shell, char *arg)
+{
+	char	*eq;
+	char	*key;
+	char	*value;
+
+	eq = ft_strchr(arg, '=');
+	key = ft_substr(arg, 0, eq - arg);
+	value = ft_strdup(eq + 1);
+	env_set(&shell->env, key, value, 1);
+	free(key);
+	free(value);
+}
+
+static void	export_mark(t_shell *shell, char *arg)
+{
+	t_env	*node;
+
+	node = env_find(shell->env, arg);
+	if (node)
+		node->exported = 1;
+	else
+		env_add_back(&shell->env, \
+				env_new(ft_strdup(arg), ft_strdup(""), 1));
+}
+
+int	builtin_export(t_shell *shell, char **argv)
+{
+	int	i;
+	int	status;
+
+	if (!argv[1])
+		return (print_export(shell));
+	i = 1;
+	status = 0;
+	while (argv[i])
+	{
+		if (!is_valid_id(argv[i]))
+		{
+			export_err(argv[i]);
+			status = 1;
+		}
+		else if (ft_strchr(argv[i], '='))
+			export_assign(shell, argv[i]);
+		else
+			export_mark(shell, argv[i]);
+		i++;
+	}
+	shell->last_status = status;
+	return (status);
+}

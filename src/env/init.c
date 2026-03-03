@@ -69,3 +69,34 @@ t_env	*env_init(char **envp)
 	}
 	return (env);
 }
+
+// SEB
+void	env_clear(t_env *env)
+{
+	t_env	*tmp;
+
+	while (env)
+	{
+		tmp = env->next;
+		free(env->key);
+		free(env->value);
+		free(env);
+		env = tmp;
+	}
+}
+
+// SEB
+void	env_set(t_env **env, char *key, char *value, int exported)
+{
+	t_env	*node;
+
+	node = env_find(*env, key);
+	if (node)
+	{
+		free(node->value);
+		node->value = ft_strdup(value);
+		node->exported = exported;
+		return ;
+	}
+	env_add_back(env, env_new(ft_strdup(key), ft_strdup(value), exported));
+}

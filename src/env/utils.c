@@ -12,16 +12,33 @@
 
 #include "minishell.h"
 
-char	*get_env_variable(char *var, t_env *env)
+char	*get_env_variable_value(char *var, t_env *env)
 {
 	int	var_len;
 
 	var_len = ft_strlen(var);
-	while (env && ft_strncmp(var, env->key, var_len + 1))
+	while (env)
+	{
+		if (!ft_strncmp(var, env->key, var_len + 1))
+			return (env->value);
 		env = env->next;
-	if (!env)
-		return (NULL);
-	return (env->value);
+	}
+	return (NULL);
+}
+
+// SEB (un peu redondante avec la precedente)
+t_env	*get_env_variable(char *var, t_env *env)
+{
+	int	var_len;
+
+	var_len = ft_strlen(var);
+	while (env)
+	{
+		if (!ft_strncmp(var, env->key, var_len))
+			return (env);
+		env = env->next;
+	}
+	return (NULL);
 }
 
 char	**env_list_to_array(t_env *env)
