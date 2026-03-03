@@ -17,7 +17,7 @@ void	set_prompt(t_shell *shell)
 {
 	char	*user;
 
-	user = get_env_variable("USER", shell->env);
+	user = get_env_variable_value("USER", shell->env);
 	if (!user)
 		user = "user";
 	shell->prompt = ft_strjoin("\033[1;30;41m", user);

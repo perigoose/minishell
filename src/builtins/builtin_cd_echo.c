@@ -26,13 +26,13 @@ static char	*get_cd_path(t_shell *shell, char **argv)
 
 	if (!argv[1] || !argv[1][0])
 	{
-		path = env_get(shell->env, "HOME");
+		path = get_env_variable_value("HOME", shell->env);
 		if (!path)
 			return (printf("cd: HOME not set\n"), NULL);
 	}
 	else if (argv[1][0] == '-' && !argv[1][1])
 	{
-		path = env_get(shell->env, "OLDPWD");
+		path = get_env_variable_value("OLDPWD", shell->env);
 		if (!path)
 			return (printf("cd: OLDPWD not set\n"), NULL);
 		printf("%s\n", path);
@@ -48,12 +48,12 @@ int	builtin_cd(t_shell *shell, char **argv)
 
 	path = get_cd_path(shell, argv);
 	if (!path)
-		return (shell->last_status = 1);
+		return (shell->exit_status = 1);
 	set_pwd(shell, "OLDPWD");
 	if (chdir(path) != 0)
-		return (perror("cd"), shell->last_status = 1);
+		return (perror("cd"), shell->exit_status = 1);
 	set_pwd(shell, "PWD");
-	return (shell->last_status = 0);
+	return (shell->exit_status = 0);
 }
 
 static int	is_n(char *arg)
@@ -93,6 +93,6 @@ int	builtin_echo(t_shell *shell, char **argv)
 	}
 	if (newline)
 		printf("\n");
-	shell->last_status = 0;
+	shell->exit_status = 0;
 	return (0);
 }

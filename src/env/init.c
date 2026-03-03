@@ -86,17 +86,17 @@ void	env_clear(t_env *env)
 }
 
 // SEB
-void	env_set(t_env **env, char *key, char *value, int exported)
+void	env_set(t_env **env, char *key, char *value, int is_exported)
 {
 	t_env	*node;
 
-	node = env_find(*env, key);
+	node = get_env_variable(key, *env);
 	if (node)
 	{
 		free(node->value);
 		node->value = ft_strdup(value);
-		node->exported = exported;
+		node->is_exported = is_exported;
 		return ;
 	}
-	env_add_back(env, env_new(ft_strdup(key), ft_strdup(value), exported));
+	env_add_back(env, env_new(ft_strdup(key), ft_strdup(value), is_exported));
 }

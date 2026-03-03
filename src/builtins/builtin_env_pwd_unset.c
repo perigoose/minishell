@@ -14,16 +14,16 @@
 
 int	builtin_env(t_shell *shell)
 {
-	t_env	*cur;
+	t_env	*current;
 
-	cur = shell->env;
-	while (cur)
+	current = shell->env;
+	while (current)
 	{
-		if (cur->exported)
-			printf("%s=%s\n", cur->key, cur->value);
-		cur = cur->next;
+		if (current->is_exported)
+			printf("%s=%s\n", current->key, current->value);
+		current = current->next;
 	}
-	shell->last_status = 0;
+	shell->exit_status = 0;
 	return (0);
 }
 
@@ -34,24 +34,26 @@ int	builtin_pwd(t_shell *shell)
 	if (getcwd(cwd, sizeof(cwd)) == NULL)
 	{
 		perror("pwd");
-		shell->last_status = 1;
+		shell->exit_status = 1;
 		return (1);
 	}
 	printf("%s\n", cwd);
-	shell->last_status = 0;
+	shell->exit_status = 0;
 	return (0);
 }
 
-static void	env_remove(t_env **env, char *key)
+static void	env_remove(t_env **env, char *var)
 {
 	t_env	*cur;
 	t_env	*prev;
+	int		var_len;
 
+	var_len = ft_strlen(var);
 	cur = *env;
 	prev = NULL;
 	while (cur)
 	{
-		if (ft_strcmp(cur->key, key) == 0)
+		if (ft_strncmp(cur->key, var, var_len) == 0)
 		{
 			if (prev)
 				prev->next = cur->next;
@@ -77,6 +79,6 @@ int	builtin_unset(t_shell *shell, char **argv)
 		env_remove(&shell->env, argv[i]);
 		i++;
 	}
-	shell->last_status = 0;
+	shell->exit_status = 0;
 	return (0);
 }

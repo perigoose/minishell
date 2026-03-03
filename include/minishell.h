@@ -17,7 +17,8 @@
 /*             SEB             */
 /* *************************** */
 
-# define LL_MAX 9223372036854775807LL
+# define LL_MAX		9223372036854775807LL
+# define PATH_MAX	4096	// from yy (check value)
 
 /* ********************************* */
 /*             LIBRARIES             */
@@ -129,7 +130,7 @@ typedef struct s_shell
 {
 	char		*prompt;
 	t_env		*env;			// linked list of environment variables
-	int			exit_status;	// for $?, updates after every command.
+	int			exit_status;	// for $?, updates after every command. // TODO: is it useful? rename to last_status?
 	int			running;		// basically a bool to exit
 	t_node		*ast_root;
 }	t_shell;
@@ -168,8 +169,11 @@ int			handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token);
 
 // env/init.c
 t_env		*env_init(char **envp);
+void		env_set(t_env **env, char *key, char *value, int exported);
 
 // env/utils.c
+t_env		*get_env_variable(char *var, t_env *env);
+char		*get_env_variable_value(char *var, t_env *env);
 char		**env_list_to_array(t_env *env);
 
 /* ******************************* */
@@ -177,13 +181,13 @@ char		**env_list_to_array(t_env *env);
 /* ******************************* */
 
 // builtin_functions.c
-int			builtin_echo(t_cmd *cmd, t_shell *shell);
-int			builtin_cd(t_cmd *cmd, t_shell *shell);
-int			builtin_pwd(t_cmd *cmd, t_shell *shell);
-int			builtin_export(t_cmd *cmd, t_shell *shell);
-int			builtin_unset(t_cmd *cmd, t_shell *shell);
-int			builtin_env(t_cmd *cmd, t_shell *shell);
-int			builtin_exit(void);
+int			builtin_echo(t_shell *shell, char **argv);
+int			builtin_cd(t_shell *shell, char **argv);
+int			builtin_pwd(t_shell *shell);
+int			builtin_export(t_shell *shell, char **argv);
+int			builtin_unset(t_shell *shell, char **argv);
+int			builtin_env(t_shell *shell);
+int			builtin_exit(t_cmd *cmd, t_shell *shell);
 
 // execute/dispatch.c
 int			exec_node(t_node *node, t_shell *shell);
@@ -205,6 +209,12 @@ int			exec_simple_command(t_cmd *cmd, t_shell *shell);
 
 // exectue/redirections.c
 int			handle_redirections(t_redir *redirs);
+
+/* ********************************* */
+/*             expansion             */
+/* ********************************* */
+
+char		is_var_char(char c);
 
 /* ***************************** */
 /*             lexer             */

@@ -12,6 +12,14 @@
 
 #include "minishell.h"
 
+// LUCAS
+// NOTE: exit() has to handle custom exit codes ("exit 42")
+// int	builtin_exit(void)
+// {
+// 	ft_putstr_fd("exit\n", 2);
+// 	exit(0);
+// }
+
 static int	parse_exit_status(char *str, long long *result)
 {
 	int			sign;

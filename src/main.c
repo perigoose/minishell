@@ -17,7 +17,8 @@ int	g_signal = 0;
 static void	init_minishell(t_shell *shell, char **envp)
 {
 	shell->env = env_init(envp);
-	// shell->last_status = 0;
+	// SEB
+	shell->exit_status = 0;
 	// shell->running = 1;
 	set_prompt(shell);
 }
@@ -72,5 +73,5 @@ int	main(int argc, char **argv, char **envp)
 	// free(prompt);
 	// env_clear(shell.env);
 	return (0);
-	// return (shell.last_status);
+	// return (shell.exit_status);
 }
