@@ -12,9 +12,10 @@
 
 #include "minishell.h"
 
-static void	heredoc_child(t_redir *redir, int write_fd)
+static void	heredoc_child(t_redir *redir, int write_fd, t_shell *shell)
 {
 	char	*line;
+	char	*line_expanded;
 
 	signal(SIGINT, SIG_DFL);
 	while (1)
@@ -25,6 +26,12 @@ static void	heredoc_child(t_redir *redir, int write_fd)
 			free(line);
 			break;
 		}
+		if (redir->expand_heredoc == 1)
+		{
+			line_expanded = expand_string(line, shell);
+			free(line);
+			line = line_expanded;
+		}
 		ft_putendl_fd(line, write_fd);
 		free(line);
 	}
@@ -32,7 +39,7 @@ static void	heredoc_child(t_redir *redir, int write_fd)
 	exit(0);
 }
 
-static int	handle_heredoc(t_redir *redir)
+static int	handle_heredoc(t_redir *redir, t_shell *shell)
 {
 	int		pipefd[2];
 	pid_t	pid;
@@ -43,11 +50,12 @@ static int	handle_heredoc(t_redir *redir)
 		perror("pipe");
 		return (FAILURE);
 	}
+	// NOTE: apparently, this fork prevents the pipe full buffer issue?
 	pid = fork();
 	if (pid == 0)
 	{
 		close(pipefd[0]);
-		heredoc_child(redir, pipefd[1]);
+		heredoc_child(redir, pipefd[1], shell);
 	}
 	// In order to prevent waiting indefinitely
 	close(pipefd[1]);
@@ -64,7 +72,7 @@ static int	handle_heredoc(t_redir *redir)
 	return (SUCCESS);
 }
 
-int	collect_heredocs(t_node *node)
+int	collect_heredocs(t_node *node, t_shell *shell)
 {
 	t_redir	*redir;
 
@@ -76,13 +84,13 @@ int	collect_heredocs(t_node *node)
 		while (redir)
 		{
 			if (redir->type == HEREDOC)
-				if (handle_heredoc(redir) == FAILURE)
+				if (handle_heredoc(redir, shell) == FAILURE)
 					return (FAILURE);
 			redir = redir->next;
 		}
 		return(SUCCESS);
 	}
-	if (collect_heredocs(node->left) == FAILURE)
+	if (collect_heredocs(node->left, shell) == FAILURE)
 		return (FAILURE);
-	return (collect_heredocs(node->right));
+	return (collect_heredocs(node->right, shell));
 }

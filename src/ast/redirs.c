@@ -23,6 +23,8 @@ static t_redir	*new_redir(t_token *token)
 	redir->type = token->type;
 	redir->next = NULL;
 	redir->heredoc_fd = -1;
+	// TODO: Update logic when I manage to parse quotes for "EOF"
+	redir->expand_heredoc = 1;
 	if (redir->type == REDIR_IN)
 		redir->fd_org = 0;
 	if (redir->type == REDIR_OUT || redir->type == APPEND)
@@ -59,7 +61,6 @@ static int	append_redir(t_cmd *cmd, t_token *token)
 	redir_add_back(cmd, redir);
 	return (1);
 }
-
 
 int	handle_redir_token(t_cmd *cmd, t_token **token)
 {

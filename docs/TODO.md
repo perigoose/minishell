@@ -1,19 +1,5 @@
 # TODO
 
-## Variable expansion
-
-- [ ] WORD → expand variable
-- [ ] DOUBLE_QUOTED → expand variable
-- [ ] SINGLE_QUOTED → literal, no expansion (e.g. touch `$file`)
-- [ ] /!\ Bash fait du word splitting (!= zsh) pour les WORD et les DOUBLE_QUOTED
-
-- Expansion des variables ($)
-- Word Splitting : espaces + pas de guillemets doubles => elle doit être séparée en plusieurs arguments
-- Expansion des wildcards (*) : On cherche les fichiers correspondants.
-- Quote Removal : On enlève les ' et " qui ont servi à protéger les chaînes, car execve ne doit pas les recevoir.
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
 ## High-level TODO
 
 - [x] Input loop
@@ -26,7 +12,7 @@
 - [x] Environment variables
 - [x] Builtins
 - [x] Heredocs
-- [ ] Variable expansion
+- [x] Variable expansion
 - [ ] Wildcard (bonus)
 - [ ] Error handling
 
@@ -34,14 +20,10 @@
 
 ## General TODO
 
-- [ ] Expansion should work within the heredoc (SAUF SI EOF EST DOUBLE OU SINGLE QUOTED)
-- [ ] Si delimiter = `$VAR`, meme comportement qu'au dessus et `$VAR` doit fonctionner comme eof
-- [ ] Test expansion ($CMD)
-- [ ] Test behavior of heredoc with signals
-- [ ] Test that the builtins are used and not system commands (e.g. `env`)
-- [ ] Fix exit builtin
-- [ ] Fix segfault on ctrl-D
+- [ ] Segfault on input `  `
+- [ ] Segfault on ctrl-D
 - [ ] Non-interactive mode
+- [ ] ⚠︎ Implement our own tester! (https://github.com/LucasKuhn/minishell_tester)
 - [ ] IMPORTANT: Build a strong error handling strategy, especially for failed mallocs (and syntax issues in lexer, parser?) and avoid leaks !
 - [ ] TESTS: implement an automated tester (instead of manual checking)
 - [ ] Syntax error: ignore or make it fail ?
@@ -49,10 +31,6 @@
 - [ ] ./<directory> gives an execve error, but bash displays a "is a directory" error
 - [ ] ./euh gives a "minishell: ./euh: command not found", but bash gives a "no such file or directory error"
 - [ ] Test redirections (when file does not exist, weird redirections e.g. 2<, etc.)
-- [ ] (BONUS) `*` (TODO with the variables expansion)
-- [ ] unset
-    -> should we put the shell variables somewhere in memory ?
-    -> or should unset only be used for environment variables ?
 - [ ] Experiment with file descriptors, especially the weird ones 1< (https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16)
 - [ ] Variables that are not exported (and being able to expand, unset them) -- They should not show in env...
       But are we actually supposed to make them work ? Because IDK if `a=1`. But yeah we kind of have to, right? To be able to `export a` for example, which doesn't work at the moment
@@ -60,6 +38,13 @@
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 ## Builtins
+
+- [ ] Fix exit builtin
+- [ ] Test that the builtins are used and not system commands (e.g. `env`)
+- [ ] Export: it seems we export empty variables but bash does not (`export a` should not work, but `export a=` should work!)
+- [ ] unset
+    -> should we put the shell variables somewhere in memory ?
+    -> or should unset only be used for environment variables ?
 
 ### Fix `cd -`
 
@@ -72,9 +57,26 @@ cd: No such file or directory
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
+## Test Variable expansion
+
+- [x] WORD and DQ -> expansion
+- [ ] ⚠︎ WORD and DQ -> bash splits words (!= zsh), `"$VAR"` to prevent it !
+- [ ] SQ → no expansion
+- [ ] In heredocs, Quoted EOF -> no expansion
+- [ ] ⚠︎ In heredocs, SQ ARE expanded !
+- [ ] Wildcard expansion
+- [ ] CHECK: Quote Removal -> execve should not receive them
+- [ ] Test expansion of `$CMD`
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
 ## Heredocs (not working or not tested yet)
 
-- Autres tests: https://claude.ai/chat/b77eb1e8-e311-48c4-9beb-f04284b97d16
+- [ ] Test behavior of heredocs with signals
+- [ ] Update signal functions to sigaction
+- [ ] Send warning when heredoc receives a ctrl-D instead of an EOF
+- [ ] Autres tests: https://claude.ai/chat/b77eb1e8-e311-48c4-9beb-f04284b97d16
+- [ ] Tester delimiter = `$VAR`
 
 ### Tout copier DIRECTEMENT Ne marche pas:
 

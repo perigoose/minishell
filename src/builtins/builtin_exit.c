@@ -48,6 +48,7 @@ static int	parse_exit_status(char *str, long long *result)
 	return (0);
 }
 
+// FIX: This segfaults on ctrl-D
 int	builtin_exit(t_shell *shell, char **argv)
 {
 	long long	status;

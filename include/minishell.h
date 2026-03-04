@@ -91,8 +91,9 @@ typedef struct s_redir
 {
 	t_token_type	type;
 	int				fd_org;
-	int				heredoc_fd;
 	char			*file;
+	int				heredoc_fd;
+	int				expand_heredoc;		// whether EOF was quoted (=> whether we need to expand variables within the heredoc)
 	struct s_redir	*next;
 }	t_redir;
 
@@ -130,8 +131,10 @@ typedef struct s_shell
 {
 	char		*prompt;
 	t_env		*env;			// linked list of environment variables
-	int			exit_status;	// for $?, updates after every command. // TODO: is it useful? rename to last_status?
-	int			running;		// basically a bool to exit
+	// TODO: is it really necessary ?
+	// TODO: rename to last_status ?
+	int			exit_status;	// for $?, updates after every command.
+	int			running;		// Boolean to set to 0 when we want to exit the shell REPL
 	t_node		*ast_root;
 }	t_shell;
 
@@ -227,7 +230,8 @@ int			handle_redirections(t_redir *redirs);
 /*             expansion             */
 /* ********************************* */
 
-char		is_var_char(char c);
+char		*expand_string(char *str, t_shell *shell);
+void		expand_argv(char **argv, t_shell *shell);
 
 /* ***************************** */
 /*             lexer             */
@@ -261,7 +265,7 @@ void		cmd_error(char **args);
 void		stub_error(void);
 
 // heredoc.c
-int			collect_heredocs(t_node *ast);
+int			collect_heredocs(t_node *ast, t_shell *shell);
 
 // prompt.c
 void		set_prompt(t_shell *shell);

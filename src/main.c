@@ -33,18 +33,17 @@ int	main(int argc, char **argv, char **envp)
 	char	*line;
 	t_token	*tokens;
 	t_node	*ast;
-	char	**fake_argv_to_delete = NULL;
 
 	(void)argv;
 	(void)argc;
 	set_up_parent_signals();
 	init_minishell(&shell, envp);
-	// while (shell.running)
-	while (1)
+	// TODO: Is this logic really necessary?
+	while (shell.running)
 	{
 		line = readline(shell.prompt);
 		if (!line)
-			builtin_exit(&shell, fake_argv_to_delete);
+			builtin_exit(&shell, NULL);
 		if (!*line)
 		{
 		  // Q: Is freeing actually necessary here?
@@ -61,7 +60,7 @@ int	main(int argc, char **argv, char **envp)
 		tokens = lexer(line);
 		free(line);
 		ast = parse_and_or(&tokens);
-		if (!ast || collect_heredocs(ast) == FAILURE)
+		if (!ast || collect_heredocs(ast, &shell) == FAILURE)
 		{
 			ft_putendl_fd("failure (main)", 2);
 			// TODO: free ast if needed

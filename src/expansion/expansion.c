@@ -12,6 +12,13 @@
 
 #include "minishell.h"
 
+static char	is_var_char(char c)
+{
+	if (ft_isalnum(c) || c == '_')
+		return (1);
+	return (0);
+}
+
 static char	*get_var_name(char *str, int *i)
 {
 	int	start;
@@ -106,13 +113,6 @@ char	*expand_string(char *str, t_shell *shell)
 	return (result);
 }
 
-char	is_var_char(char c)
-{
-	if (ft_isalnum(c) || c == '_')
-		return (1);
-	return (0);
-}
-
 void	expand_argv(char **argv, t_shell *shell)
 {
 	int		i;
@@ -127,14 +127,3 @@ void	expand_argv(char **argv, t_shell *shell)
 		i++;
 	}
 }
-
-void	expander(t_node	*node)
-{
-	while(node)
-	{
-		expand
-		node = node->
-	}
-}
-
-
