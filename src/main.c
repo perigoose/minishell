@@ -17,10 +17,10 @@ int	g_signal = 0;
 static void	init_minishell(t_shell *shell, char **envp)
 {
 	shell->env = env_init(envp);
-	// SEB
-	// TODO: inspect how much they're needed
+	// TODO: Implemented by SEB, inspect how much they're needed
 	shell->exit_status = 0;
 	shell->running = 1;
+	shell->is_interactive = isatty(STDIN_FILENO);
 }
 
 int	main(int argc, char **argv, char **envp)
@@ -32,14 +32,26 @@ int	main(int argc, char **argv, char **envp)
 
 	(void)argv;
 	(void)argc;
-	set_up_parent_signals();
+	if (shell.is_interactive)
+		set_up_parent_signals();
 	init_minishell(&shell, envp);
 	// TODO: Is this logic really necessary?
 	while (shell.running)
 	{
-		build_prompt(&shell);
-		line = readline(shell.prompt);
+		if (shell.is_interactive)
+		{
+			build_prompt(&shell);
+			line = readline(shell.prompt);
+			free(shell.prompt);
+		}
+		else
+			line = readline(NULL);
+		// EOF (ctrl+D) en interactif
+		// End of pipe / file en non-interactif
 		if (!line)
+			// Continuer interactif
+			// https://github.com/copilot/c/b63109f8-9182-4261-9b93-86c770779e49
+			// apparemment la il faudrait plutot break que faire exit
 			builtin_exit(&shell, NULL);
 		if (!*line)
 		{
@@ -64,7 +76,6 @@ int	main(int argc, char **argv, char **envp)
 			continue ;
 		}
 		shell.exit_status = exec_node(ast, &shell);
-		free(shell.prompt);
 	}
 	rl_clear_history();
 	// TODO: Free everything in shell
@@ -73,3 +84,4 @@ int	main(int argc, char **argv, char **envp)
 	return (0);
 	// return (shell.exit_status);
 }
+

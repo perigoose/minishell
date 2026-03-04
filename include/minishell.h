@@ -136,6 +136,7 @@ typedef struct s_shell
 	int			exit_status;	// for $?, updates after every command.
 	int			running;		// Boolean to set to 0 when we want to exit the shell REPL
 	t_node		*ast_root;
+	int			is_interactive;
 }	t_shell;
 
 /* ********************************************* */
