@@ -4,7 +4,7 @@
 
 - [x] Input loop
 - [x] Lexer
-- [x] Parser / AST (bonus)
+- [x] Parser / AST
 - [x] Pipes
 - [x] Executor
 - [x] Redirections
@@ -13,8 +13,11 @@
 - [x] Builtins
 - [x] Heredocs
 - [x] Variable expansion
-- [ ] Wildcard (bonus)
+- [ ] Display path
+- [ ] Wildcard
+- [ ] Non-interactive mode (very useful for testing)
 - [ ] Error handling
+- [ ] Tester
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -22,7 +25,6 @@
 
 - [ ] Segfault on input `  `
 - [ ] Segfault on ctrl-D
-- [ ] Non-interactive mode
 - [ ] ⚠︎ Implement our own tester! (https://github.com/LucasKuhn/minishell_tester)
 - [ ] IMPORTANT: Build a strong error handling strategy, especially for failed mallocs (and syntax issues in lexer, parser?) and avoid leaks !
 - [ ] TESTS: implement an automated tester (instead of manual checking)
@@ -32,8 +34,6 @@
 - [ ] ./euh gives a "minishell: ./euh: command not found", but bash gives a "no such file or directory error"
 - [ ] Test redirections (when file does not exist, weird redirections e.g. 2<, etc.)
 - [ ] Experiment with file descriptors, especially the weird ones 1< (https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16)
-- [ ] Variables that are not exported (and being able to expand, unset them) -- They should not show in env...
-      But are we actually supposed to make them work ? Because IDK if `a=1`. But yeah we kind of have to, right? To be able to `export a` for example, which doesn't work at the moment
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -42,6 +42,8 @@
 - [ ] Fix exit builtin
 - [ ] Test that the builtins are used and not system commands (e.g. `env`)
 - [ ] Export: it seems we export empty variables but bash does not (`export a` should not work, but `export a=` should work!)
+- [ ] Variables that are not exported (and being able to expand, unset them) -- They should not show in env...
+      But are we actually supposed to make them work ? Because IDK if `a=1`. But yeah we kind of have to, right? To be able to `export a` for example, which doesn't work at the moment
 - [ ] unset
     -> should we put the shell variables somewhere in memory ?
     -> or should unset only be used for environment variables ?
