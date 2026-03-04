@@ -14,10 +14,10 @@
 - [x] Heredocs
 - [x] Variable expansion
 - [x] Display path
-- [ ] Wildcard
-- [ ] Non-interactive mode (very useful for testing)
-- [ ] Error handling
-- [ ] Tester
+- [ ] Non-interactive mode
+- [ ] Tester (build our own?)
+- [ ] Error handling / clean the code
+- [ ] Wildcard (BONUS)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
