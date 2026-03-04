@@ -12,14 +12,41 @@
 
 #include "minishell.h"
 
+char	*get_display_path(t_shell *shell)
+{
+	char	cwd[PATH_MAX];
+	char	*home;
+	int		home_len;
+	char	*relative_path;
+
+	if (!getcwd(cwd, sizeof(cwd)))
+		ft_strlcpy(cwd, "(error when retrieving current working directory)", 50);
+	home = get_env_variable_value("HOME", shell->env);
+	if (!home)
+		return (ft_strdup(cwd));
+	home_len = ft_strlen(home);
+	if (!ft_strncmp(cwd, home, home_len))
+	{
+		relative_path = ft_strjoin("~", cwd + home_len);
+		return (relative_path);
+	}
+	// TODO: pourquoi ce chemin la? Il est pris dans quel cas ?
+	return (ft_strdup(cwd));
+}
+
 // OPTIONAL: Replace "minishell" by hostname
-void	set_prompt(t_shell *shell)
+void	build_prompt(t_shell *shell)
 {
 	char	*user;
+	char	*cwd;
 
 	user = get_env_variable_value("USER", shell->env);
 	if (!user)
 		user = "user";
+	cwd = get_display_path(shell);
+	// TODO: update to ft_strjoinfree?
 	shell->prompt = ft_strjoin("\033[1;30;41m", user);
-	shell->prompt = ft_strjoin(shell->prompt, "@minishell\033[m $ ");
+	shell->prompt = ft_strjoin(shell->prompt, "@minishell\033[22;33;49m ");
+	shell->prompt = ft_strjoin(shell->prompt, cwd);
+	shell->prompt = ft_strjoin(shell->prompt, "\033[m $ ");
 }

@@ -23,12 +23,13 @@ int	is_builtin(char *cmd_name)
 		|| !ft_strncmp("exit", cmd_name, 5));
 }
 
+// TODO: exit_status surement a mettre a jour pour tout le monde ?
 int	run_builtin_func(t_cmd *cmd, t_shell *shell)
 {
 	if (!ft_strncmp("echo", cmd->argv[0], 5))
 		builtin_echo(shell, cmd->argv);
 	else if (!ft_strncmp("cd", cmd->argv[0], 5))
-		builtin_cd(shell, cmd->argv);
+		shell->exit_status = builtin_cd(shell, cmd->argv);
 	else if (!ft_strncmp("pwd", cmd->argv[0], 5))
 		builtin_pwd(shell);
 	else if (!ft_strncmp("export", cmd->argv[0], 5))

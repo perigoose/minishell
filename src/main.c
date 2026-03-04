@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/03/02 15:11:09 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/02 15:11:09 by lrussier         ###   ########.fr       */
+/*   Created: 2026/03/04 13:51:33 by lrussier          #+#    #+#             */
+/*   Updated: 2026/03/04 13:51:33 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,15 +18,11 @@ static void	init_minishell(t_shell *shell, char **envp)
 {
 	shell->env = env_init(envp);
 	// SEB
+	// TODO: inspect how much they're needed
 	shell->exit_status = 0;
-	// shell->running = 1;
-	set_prompt(shell);
+	shell->running = 1;
 }
 
-// TODO: Implement the non-interactive mode ?
-//	- `echo 'ls' | ./minishell` somewhat works, but differs from bash
-//	- same for '< script.sh ./minishell'
-//	- apparently, `./minishell -c "ls"` is not expected
 int	main(int argc, char **argv, char **envp)
 {
 	t_shell	shell;
@@ -41,6 +37,7 @@ int	main(int argc, char **argv, char **envp)
 	// TODO: Is this logic really necessary?
 	while (shell.running)
 	{
+		build_prompt(&shell);
 		line = readline(shell.prompt);
 		if (!line)
 			builtin_exit(&shell, NULL);
@@ -67,10 +64,11 @@ int	main(int argc, char **argv, char **envp)
 			continue ;
 		}
 		shell.exit_status = exec_node(ast, &shell);
+		free(shell.prompt);
 	}
 	rl_clear_history();
 	// TODO: Free everything in shell
-	// free(prompt);
+	// free(shell.prompt);
 	// env_clear(shell.env);
 	return (0);
 	// return (shell.exit_status);

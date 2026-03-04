@@ -75,3 +75,30 @@ char	**env_list_to_array(t_env *env)
 	envp[i] = NULL;
 	return (envp);
 }
+
+void	env_remove(t_env **env, char *var)
+{
+	t_env	*cur;
+	t_env	*prev;
+	int		var_len;
+
+	var_len = ft_strlen(var);
+	cur = *env;
+	prev = NULL;
+	while (cur)
+	{
+		if (ft_strncmp(cur->key, var, var_len) == 0)
+		{
+			if (prev)
+				prev->next = cur->next;
+			else
+				*env = cur->next;
+			free(cur->key);
+			free(cur->value);
+			free(cur);
+			return ;
+		}
+		prev = cur;
+		cur = cur->next;
+	}
+}

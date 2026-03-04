@@ -70,7 +70,6 @@ t_env	*env_init(char **envp)
 	return (env);
 }
 
-// SEB
 void	env_clear(t_env *env)
 {
 	t_env	*tmp;
@@ -85,17 +84,18 @@ void	env_clear(t_env *env)
 	}
 }
 
-// SEB
+// TODO: last line is a bit uggly
+// TODO: error management ?
 void	env_set(t_env **env, char *key, char *value, int is_exported)
 {
-	t_env	*node;
+	t_env	*var;
 
-	node = get_env_variable(key, *env);
-	if (node)
+	var = get_env_variable(key, *env);
+	if (var)
 	{
-		free(node->value);
-		node->value = ft_strdup(value);
-		node->is_exported = is_exported;
+		free(var->value);
+		var->value = ft_strdup(value);
+		var->is_exported = is_exported;
 		return ;
 	}
 	env_add_back(env, env_new(ft_strdup(key), ft_strdup(value), is_exported));

@@ -18,7 +18,7 @@
 /* *************************** */
 
 # define LL_MAX		9223372036854775807LL
-# define PATH_MAX	4096	// from yy (check value)
+# define PATH_MAX	4096	// from yy (check if value makes sense)
 
 /* ********************************* */
 /*             LIBRARIES             */
@@ -170,20 +170,29 @@ int			handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token);
 /*             builtins             */
 /* ******************************** */
 
-// builtins/builtins_cd_echo.c
-int			builtin_echo(t_shell *shell, char **argv);
+// builtins/builtins_cd.c
 int			builtin_cd(t_shell *shell, char **argv);
 
+// builtins/builtins_echo.c
+int			builtin_echo(t_shell *shell, char **argv);
 
-// builtins/builtins_env_pwd_unset.c
-int			builtin_pwd(t_shell *shell);
-int			builtin_export(t_shell *shell, char **argv);
-int			builtin_unset(t_shell *shell, char **argv);
+// builtins/builtins_env.c
 int			builtin_env(t_shell *shell);
+
+// builtins/builtins_exit.c
 int			builtin_exit(t_shell *shell, char **argv);
 
-// builtins/print_export.c
-int	print_export(t_shell *shell);
+// builtins/builtins_export.c
+int			builtin_export(t_shell *shell, char **argv);
+
+// builtins/builtin_export_utils.c
+int			print_export(t_shell *shell);
+
+// builtins/builtins_pwd.c
+int			builtin_pwd(t_shell *shell);
+
+// builtins/builtins_unset.c
+int			builtin_unset(t_shell *shell, char **argv);
 
 /* *************************** */
 /*             env             */
@@ -200,6 +209,7 @@ void		env_set(t_env **env, char *key, char *value, int exported);
 t_env		*get_env_variable(char *var, t_env *env);
 char		*get_env_variable_value(char *var, t_env *env);
 char		**env_list_to_array(t_env *env);
+void		env_remove(t_env **env, char *var);
 
 /* ******************************* */
 /*             execute             */
@@ -268,7 +278,7 @@ void		stub_error(void);
 int			collect_heredocs(t_node *ast, t_shell *shell);
 
 // prompt.c
-void		set_prompt(t_shell *shell);
+void		build_prompt(t_shell *shell);
 
 // signals.c
 void		handle_sigint(int sig);

@@ -13,11 +13,19 @@
 - [x] Builtins
 - [x] Heredocs
 - [x] Variable expansion
-- [ ] Display path
+- [x] Display path
 - [ ] Wildcard
 - [ ] Non-interactive mode (very useful for testing)
 - [ ] Error handling
 - [ ] Tester
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+## Implement the non-interactive mode ?
+
+- `echo 'ls' | ./minishell` somewhat works, but differs from bash
+- same for '< script.sh ./minishell'
+- apparently, `./minishell -c "ls"` is not expected
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -47,15 +55,6 @@
 - [ ] unset
     -> should we put the shell variables somewhere in memory ?
     -> or should unset only be used for environment variables ?
-
-### Fix `cd -`
-
-```bash
-$ cd -
-/Users/evaristegalois/code/minishell
-cd: No such file or directory
-
-```
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -171,9 +170,9 @@ minishell: dup2: Bad file descriptor
 - IDK:
     - [ ] `-`, `.` (they also seem to work by themselves, when not coming after a command)
     - [ ] 'Normal' bash variables (e.g. a = 2)
-    - [ ] Properly open bash, vim, less ?
     - [ ] Redirections WITHOUT commands e.g. `1>&2` (but it is apparently executed in a subshell, so we should probably not do it!). Note: gives exite code 0
     - [ ] `export _` is not supposed to do anything?
+    - [ ] Bash goes to symlinks (`/etc`, using `$PWD` ?) but minishell goes to the symlinked directory (`/private/env`, using `getcwd()`)
 
 - Could be nice:
     - [ ] cd -

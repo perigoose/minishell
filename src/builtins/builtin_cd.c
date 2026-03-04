@@ -6,36 +6,39 @@
 /*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/02 15:00:40 by sthirry           #+#    #+#             */
-/*   Updated: 2026/03/03 13:09:13 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/03/04 15:29:07 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-static void	set_pwd(t_shell *shell, char *key)
-{
-	char	cwd[PATH_MAX];
-
-	if (getcwd(cwd, PATH_MAX))
-		env_set(&shell->env, key, cwd, 1);
-}
-
 static char	*get_cd_path(t_shell *shell, char **argv)
 {
 	char	*path;
-
-	if (!argv[1] || !argv[1][0])
+	if (!argv[1])
 	{
 		path = get_env_variable_value("HOME", shell->env);
 		if (!path)
-			return (printf("cd: HOME not set\n"), NULL);
+		{
+			ft_putendl_fd("msh: cd: HOME not set", 2);
+			return (NULL);
+		}
+	}
+	// NOTE: It works now! Check in the AST how we manage to keep a null string
+	else if (!*argv[1])
+	{
+			ft_putendl_fd("msh: cd: null directory", 2);
+			return (NULL);
 	}
 	else if (argv[1][0] == '-' && !argv[1][1])
 	{
 		path = get_env_variable_value("OLDPWD", shell->env);
 		if (!path)
-			return (printf("cd: OLDPWD not set\n"), NULL);
-		printf("%s\n", path);
+		{
+			ft_putendl_fd("msh: cd: OLDPWD not set", 2);
+			return (NULL);
+		}
+		ft_putendl_fd(path, 2);
 	}
 	else
 		path = argv[1];
@@ -45,54 +48,25 @@ static char	*get_cd_path(t_shell *shell, char **argv)
 int	builtin_cd(t_shell *shell, char **argv)
 {
 	char	*path;
+	char	cwd[PATH_MAX];
 
+	if (argv[1] && argv[2])
+	{
+		ft_putendl_fd("msh: cd: too many arguments", 2);
+		return (1);
+	}
 	path = get_cd_path(shell, argv);
 	if (!path)
-		return (shell->exit_status = 1);
-	set_pwd(shell, "OLDPWD");
-	if (chdir(path) != 0)
-		return (perror("cd"), shell->exit_status = 1);
-	set_pwd(shell, "PWD");
-	return (shell->exit_status = 0);
-}
-
-static int	is_n(char *arg)
-{
-	int	i;
-
-	if (!arg || arg[0] != '-')
-		return (0);
-	i = 1;
-	if (!arg[i])
-		return (0);
-	while (arg[i] == 'n')
-		i++;
-	if (arg[i] == '\0')
 		return (1);
-	return (0);
-}
-
-int	builtin_echo(t_shell *shell, char **argv)
-{
-	int	i;
-	int	newline;
-
-	i = 1;
-	newline = 1;
-	while (argv[i] && is_n(argv[i]))
+	getcwd(cwd, PATH_MAX);
+	if (chdir(path) == -1)
 	{
-		newline = 0;
-		i++;
+		ft_putstr_fd("msh: cd: ", 2);
+		perror(argv[1]);
+		return (1);
 	}
-	while (argv[i])
-	{
-		printf("%s", argv[i]);
-		if (argv[i + 1])
-			printf(" ");
-		i++;
-	}
-	if (newline)
-		printf("\n");
-	shell->exit_status = 0;
+	env_set(&shell->env, "OLDPWD", cwd, 1);
+	getcwd(cwd, PATH_MAX);
+	env_set(&shell->env, "PWD", cwd, 1);
 	return (0);
 }
