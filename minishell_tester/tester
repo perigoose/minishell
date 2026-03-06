@@ -24,6 +24,11 @@ fi
 
 chmod 000 $MSH_DIR/minishell_tester/test_files/invalid_permission
 
+reset_permissions() {
+    chmod 666 "$MSH_DIR/minishell_tester/test_files/invalid_permission"
+}
+trap reset_permissions EXIT
+
 dirs=("outfiles" "mini_outfiles" "bash_outfiles")
 for dir in "${dirs[@]}"; do
 	if [[ ! -d "$TESTER_DIR/$dir" ]]; then
@@ -74,15 +79,15 @@ for testfile in ${test_lists[*]}; do
 
 		echo -ne "\033[1;33mTest $total: "
 		if [[ "$MINI_OUTPUT" == "$BASH_OUTPUT" && "$MINI_EXIT_CODE" == "$BASH_EXIT_CODE" && -z "$OUTFILES_DIFF" ]]; then
-			echo -e ✅
+			echo -ne "\033[30;42m OK "
 			((++ok))
 			if [ "$MINI_ERROR_MSG" != "$BASH_ERROR_MSG" ]; then
-				echo -e "⚠️ "
+			echo -ne "\033[30;43m ERROR MSG "
 			fi
 		else
-			echo -ne ❌
+			echo -ne "\033[30;41m FAIL "
 		fi
-		echo -e "\033[22;38;5;244m $teste \033[m\n"
+		echo -e "\033[49;22;38;5;244m $teste \033[m\n"
 		if [ "$OUTFILES_DIFF" ]; then
 			echo -e "$OUTFILES_DIFF"
 			echo -e "\033[31mmsh  outfiles:"
@@ -105,7 +110,6 @@ for testfile in ${test_lists[*]}; do
 	done < $testfile
 done
 
-chmod 666 $TESTER_DIR/test_files/invalid_permission
 rm -rf $TESTER_DIR/outfiles
 rm -rf $TESTER_DIR/mini_outfiles
 rm -rf $TESTER_DIR/bash_outfiles

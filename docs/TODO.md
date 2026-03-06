@@ -15,33 +15,11 @@
 - [x] Variable expansion
 - [x] Display path
 - [x] Non-interactive mode
-- [ ] Tester (build our own?)
+- [x] Tester
 - [ ] Error handling / clean the code
+- [ ] Pass the tester
+- [ ] Valgrind
 - [ ] Wildcard (BONUS)
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-## Implement the non-interactive mode ?
-
-- `echo 'ls' | ./minishell` somewhat works, but differs from bash
-- same for '< script.sh ./minishell'
-- apparently, `./minishell -c "ls"` is not expected
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-## General TODO
-
-- [ ] Segfault on input `  `
-- [ ] Segfault on ctrl-D
-- [ ] ⚠︎ Implement our own tester! (https://github.com/LucasKuhn/minishell_tester)
-- [ ] IMPORTANT: Build a strong error handling strategy, especially for failed mallocs (and syntax issues in lexer, parser?) and avoid leaks !
-- [ ] TESTS: implement an automated tester (instead of manual checking)
-- [ ] Syntax error: ignore or make it fail ?
-- [ ] Failure if unclosed parentheses -> handle properly ?
-- [ ] ./<directory> gives an execve error, but bash displays a "is a directory" error
-- [ ] ./euh gives a "minishell: ./euh: command not found", but bash gives a "no such file or directory error"
-- [ ] Test redirections (when file does not exist, weird redirections e.g. 2<, etc.)
-- [ ] Experiment with file descriptors, especially the weird ones 1< (https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -55,6 +33,32 @@
 - [ ] unset
     -> should we put the shell variables somewhere in memory ?
     -> or should unset only be used for environment variables ?
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+## Error Handling
+
+Build a strong error handling strategy (malloc, libft, leaks...)
+
+- [ ] ./<dir> gives an execve error, but bash displays a "is a directory" error
+- [ ] ./euh gives a "minishell: ./euh: command not found", but bash gives a "no such file or directory error"
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+## Syntax errors
+
+How should we handle syntax errors (lexer & parser): ignore ? make it fail ?
+
+- [ ] Unclosed / orphan parentheses
+- [ ] Double parentheses
+- [ ] Quotes inside quotes
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+## Testing
+
+- [ ] Test redirections & fds (when file does not exist, weird ones 1<, 2<, ...)
+- [ ] https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -176,13 +180,14 @@ minishell: dup2: Bad file descriptor
 
 - Could be nice:
     - [ ] cd -
-    - [ ] Interactive mode with `-c`
+    - [ ] Interactive mode with `-c` (apparently, it is not expected)
     - [ ] Positional parameters (incl. $0)
     - [ ] `~` (WARN: it cannot be followed by anything)
     - [ ] noclobber redirections
     - [ ] Handle a .minishellrc that we could source from the root
     - [ ] Display current location
     - [ ] Update $SHLVL
+    - [ ] Handle aliases
     - [ ] Prevent ctrl-r (back-i-search) from glitching
 
 - Probably not necessary:
