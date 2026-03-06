@@ -14,7 +14,7 @@
 - [x] Heredocs
 - [x] Variable expansion
 - [x] Display path
-- [ ] Non-interactive mode
+- [x] Non-interactive mode
 - [ ] Tester (build our own?)
 - [ ] Error handling / clean the code
 - [ ] Wildcard (BONUS)
@@ -176,6 +176,7 @@ minishell: dup2: Bad file descriptor
 
 - Could be nice:
     - [ ] cd -
+    - [ ] Interactive mode with `-c`
     - [ ] Positional parameters (incl. $0)
     - [ ] `~` (WARN: it cannot be followed by anything)
     - [ ] noclobber redirections

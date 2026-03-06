@@ -29,12 +29,14 @@ int	main(int argc, char **argv, char **envp)
 	char	*line;
 	t_token	*tokens;
 	t_node	*ast;
+	// size_t or int?
+	size_t	non_interactive_line_len;
 
 	(void)argv;
 	(void)argc;
+	init_minishell(&shell, envp);
 	if (shell.is_interactive)
 		set_up_parent_signals();
-	init_minishell(&shell, envp);
 	// TODO: Is this logic really necessary?
 	while (shell.running)
 	{
@@ -45,21 +47,26 @@ int	main(int argc, char **argv, char **envp)
 			free(shell.prompt);
 		}
 		else
-			line = readline(NULL);
+		{
+			line = get_next_line(STDIN_FILENO);
+			if (line)
+			{
+				non_interactive_line_len = ft_strlen(line);
+				if (non_interactive_line_len > 0 && line[non_interactive_line_len - 1] == '\n')
+					line[non_interactive_line_len - 1] = '\0';
+			}
+		}
 		// EOF (ctrl+D) en interactif
 		// End of pipe / file en non-interactif
 		if (!line)
-			// Continuer interactif
-			// https://github.com/copilot/c/b63109f8-9182-4261-9b93-86c770779e49
-			// apparemment la il faudrait plutot break que faire exit
-			builtin_exit(&shell, NULL);
+			break ;
 		if (!*line)
 		{
-		  // Q: Is freeing actually necessary here?
+			// free is necessary here because because a malloc has been done even with ""
 			free(line);
 			continue ;
 		}
-		if (*line)
+		if (shell.is_interactive && *line)
 			add_history(line);
 		if (g_signal)
 		{
@@ -67,21 +74,26 @@ int	main(int argc, char **argv, char **envp)
 			g_signal = 0;
 		}
 		tokens = lexer(line);
+		// line not needed anymore once it has been tokenized
 		free(line);
 		ast = parse_and_or(&tokens);
 		if (!ast || collect_heredocs(ast, &shell) == FAILURE)
 		{
+			shell.exit_status = 2;
 			ft_putendl_fd("failure (main)", 2);
-			// TODO: free ast if needed
+			ft_putendl_fd("msh: syntax error", 2);
+			// TODO: free_ast(ast) if needed
 			continue ;
 		}
 		shell.exit_status = exec_node(ast, &shell);
 	}
-	rl_clear_history();
+	if (shell.is_interactive)
+	{
+		rl_clear_history();
+		printf("exit\n"); // or use the builtin?
+		// Should we return the exit status or 0 ?
+	}
 	// TODO: Free everything in shell
-	// free(shell.prompt);
 	// env_clear(shell.env);
-	return (0);
-	// return (shell.exit_status);
+	return (shell.exit_status);
 }
-

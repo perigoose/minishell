@@ -48,5 +48,11 @@ void	build_prompt(t_shell *shell)
 	shell->prompt = ft_strjoin("\033[1;30;41m", user);
 	shell->prompt = ft_strjoin(shell->prompt, "@minishell\033[22;33;49m ");
 	shell->prompt = ft_strjoin(shell->prompt, cwd);
+	if (shell->exit_status)
+	{
+		shell->prompt = ft_strjoin(shell->prompt, "\033[31m [");
+		shell->prompt = ft_strjoin(shell->prompt, ft_itoa(shell->exit_status));
+		shell->prompt = ft_strjoin(shell->prompt, "]");
+	}
 	shell->prompt = ft_strjoin(shell->prompt, "\033[m $ ");
 }
