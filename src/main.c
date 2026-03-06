@@ -85,7 +85,7 @@ int	main(int argc, char **argv, char **envp)
 			// TODO: free_ast(ast) if needed
 			continue ;
 		}
-		shell.exit_status = exec_node(ast, &shell);
+		exec_node(ast, &shell);
 	}
 	if (shell.is_interactive)
 	{

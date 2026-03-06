@@ -59,28 +59,28 @@ for testfile in ${test_lists[*]}; do
 	while read teste; do
 		((++total))
 
-		rm -rf $TESTER_DIR/outfiles/*
-		rm -rf $TESTER_DIR/mini_outfiles/*
+		rm -rf "$TESTER_DIR/outfiles/*"
+		rm -rf "$TESTER_DIR/mini_outfiles/*"
 		MINI_OUTPUT=$(echo -e "$teste" | $MSH 2> /dev/null | $REMOVE_COLORS | grep -vF "$PROMPT" | $REMOVE_EXIT )
-		MINI_OUTFILES=$(cp $TESTER_DIR/outfiles/* $TESTER_DIR/mini_outfiles &>/dev/null)
+		MINI_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/mini_outfiles" &>/dev/null)
 		MINI_EXIT_CODE=$(echo -e "$MSH\n$teste\necho \$?\nexit\n" | bash 2> /dev/null | $REMOVE_COLORS | grep -vF "$PROMPT" | $REMOVE_EXIT | tail -n 1)
 		MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MSH 2>&1 > /dev/null | grep -o '[^:]*$' )
 
-		rm -rf $TESTER_DIR/outfiles/*
-		rm -rf $TESTER_DIR/bash_outfiles/*
+		rm -rf "$TESTER_DIR/outfiles/*"
+		rm -rf "$TESTER_DIR/bash_outfiles/*"
 		BASH_OUTPUT=$(echo -e "$teste" | bash 2> /dev/null)
-		BASH_EXIT_CODE=$(echo $?)
-		BASH_OUTFILES=$(cp $TESTER_DIR/outfiles/* $TESTER_DIR/bash_outfiles &>/dev/null)
+		BASH_EXIT_CODE=$?
+		BASH_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/bash_outfiles" &>/dev/null)
 		BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | grep -o '[^:]*$' | head -n1)
 
-		OUTFILES_DIFF=$(diff --brief $TESTER_DIR/mini_outfiles $TESTER_DIR/bash_outfiles)
+		OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mini_outfiles" "$TESTER_DIR/bash_outfiles")
 
 		set -e
 
 		echo -ne "\033[1;33mTest $total: "
 		if [[ "$MINI_OUTPUT" == "$BASH_OUTPUT" && "$MINI_EXIT_CODE" == "$BASH_EXIT_CODE" && -z "$OUTFILES_DIFF" ]]; then
 			echo -ne "\033[30;42m OK "
-			((++ok))
+			((++passed))
 			if [ "$MINI_ERROR_MSG" != "$BASH_ERROR_MSG" ]; then
 			echo -ne "\033[30;43m ERROR MSG "
 			fi
@@ -91,9 +91,9 @@ for testfile in ${test_lists[*]}; do
 		if [ "$OUTFILES_DIFF" ]; then
 			echo -e "$OUTFILES_DIFF"
 			echo -e "\033[31mmsh  outfiles:"
-			cat $TESTER_DIR/mini_outfiles/*
+			cat "$TESTER_DIR/mini_outfiles/*"
 			echo -e "\033[32mbash outfiles:"
-			cat $TESTER_DIR/bash_outfiles/*
+			cat "$TESTER_DIR/bash_outfiles/*"
 		fi
 		# if [ "$MINI_OUTPUT" != "$BASH_OUTPUT" ]; then
 			echo -e "\033[31mmsh  output = \"$MINI_OUTPUT\""
@@ -107,12 +107,15 @@ for testfile in ${test_lists[*]}; do
 			echo -e "\033[31mmsh  error = \($MINI_ERROR_MSG\)"
 			echo -e "\033[32mbash error = \($BASH_ERROR_MSG\)"
 		fi
+
+		set +e
+
 	done < $testfile
 done
 
-rm -rf $TESTER_DIR/outfiles
-rm -rf $TESTER_DIR/mini_outfiles
-rm -rf $TESTER_DIR/bash_outfiles
+rm -rf "$TESTER_DIR/outfiles"
+rm -rf "$TESTER_DIR/mini_outfiles"
+rm -rf "$TESTER_DIR/bash_outfiles"
 
 echo -e "\033[1;35m$passed/$total\033[m"
 
