@@ -1,43 +1,28 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   minishell.c                                        :+:      :+:    :+:   */
+/*   builtin_pwd.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/01/13 17:05:54 by lrussier          #+#    #+#             */
-/*   Updated: 2026/01/15 16:42:58 by sthirry          ###   ########.fr       */
+/*   Created: 2026/03/04 15:30:02 by lrussier          #+#    #+#             */
+/*   Updated: 2026/03/04 15:30:02 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-
-int	main(int argc, char **argv, char **envp)
+int	builtin_pwd(t_shell *shell)
 {
-	char	*user;
-	char	*prompt;
-	char	*line;
-	t_env	*env;
+	char	cwd[4096];
 
-	env = env_init(envp);
-	user = getenv("USER");
-	if (!user)
-		user = "user";
-	prompt = ft_strjoin(user, "@minishell $ ");
-	while (1)
+	if (getcwd(cwd, sizeof(cwd)) == NULL)
 	{
-		line = readline(prompt);
-		if (!line)
-			return (1);
-		if (line && !*line)
-			continue ;
-		// if (line && *line)
-		// 	add_history(line);
-		free(line);
+		perror("pwd");
+		shell->exit_status = 1;
+		return (1);
 	}
-	// Prevent leaks:
-	// rl_clear_history();
-	// free(prompt);
+	printf("%s\n", cwd);
+	shell->exit_status = 0;
 	return (0);
 }

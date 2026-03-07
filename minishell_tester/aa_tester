@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+
+MSH_DIR="$HOME/code/minishell"
+MSH="$MSH_DIR/minishell"
+TESTER_DIR="$MSH_DIR/minishell_tester"
+
+
+# Run a specific test if the file name was specified
+if [[ $1 ]]; then
+	test_lists=($TESTER_DIR/$1)
+else
+	test_lists=(
+		"$TESTER_DIR/builtins"
+		"$TESTER_DIR/pipes"
+		"$TESTER_DIR/redirects"
+		"$TESTER_DIR/extras"
+	)
+fi
+
+if [[ $1 == "wildcards"  || $1 == "bonus" ]]; then
+	MSH="$MSH_DIR/minishell"
+fi
+
+chmod 000 $MSH_DIR/minishell_tester/test_files/invalid_permission
+
+reset_permissions() {
+    chmod 666 "$MSH_DIR/minishell_tester/test_files/invalid_permission"
+}
+trap reset_permissions EXIT
+
+dirs=("outfiles" "mini_outfiles" "bash_outfiles")
+for dir in "${dirs[@]}"; do
+	if [[ ! -d "$TESTER_DIR/$dir" ]]; then
+		mkdir "$TESTER_DIR/$dir"
+	fi
+done
+
+echo -e "\033[31m"
+echo ————————————————————————————————————————————————————————————————————
+echo " ███    ███ █████ ██   ██   ██████ █████ █████ ██████ █████ ██████ "
+echo " ████  ████ ██    ██   ██     ██   ██    ██      ██   ██    ██   ██"
+echo " ██ ████ ██ █████ ███████     ██   ████  █████   ██   ████  ██████ "
+echo " ██  ██  ██    ██ ██   ██     ██   ██       ██   ██   ██    ██   ██"
+echo " ██      ██ █████ ██   ██     ██   █████ █████   ██   █████ ██   ██"
+echo ————————————————————————————————————————————————————————————————————
+echo -e "\033[m"
+
+PROMPT=$(echo -e "\nexit\n" | $MSH | head -n 1 | sed "s/\x1B\[[0-9;]\{1,\}[A-Za-z]//g" )
+# Helper commands:
+REMOVE_COLORS="sed s/\x1B\[[0-9;]\{1,\}[A-Za-z]//g"
+REMOVE_EXIT="grep -v ^exit$"
+
+total_tests=0
+total_passed=0
+
+for testfile in ${test_lists[*]}; do
+
+	echo -e "\033[1;30;46m $(basename ${testfile^^}) \033[m\n"
+
+	while read teste; do
+		((++total_tests))
+
+		rm -rf "$TESTER_DIR/outfiles/*"
+		rm -rf "$TESTER_DIR/mini_outfiles/*"
+		MINI_OUTPUT=$(echo -e "$teste" | $MSH 2> /dev/null | $REMOVE_COLORS | grep -vF "$PROMPT" | $REMOVE_EXIT )
+		MINI_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/mini_outfiles" &>/dev/null)
+		MINI_EXIT_CODE=$(echo -e "$MSH\n$teste\necho \$?\nexit\n" | bash 2> /dev/null | $REMOVE_COLORS | grep -vF "$PROMPT" | $REMOVE_EXIT | tail -n 1)
+		MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MSH 2>&1 > /dev/null | grep -o '[^:]*$' )
+
+		rm -rf "$TESTER_DIR/outfiles/*"
+		rm -rf "$TESTER_DIR/bash_outfiles/*"
+		BASH_OUTPUT=$(echo -e "$teste" | bash 2> /dev/null)
+		BASH_EXIT_CODE=$?
+		BASH_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/bash_outfiles" &>/dev/null)
+		BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | grep -o '[^:]*$' | head -n1)
+
+		OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mini_outfiles" "$TESTER_DIR/bash_outfiles")
+
+		echo -ne "\033[1;33mTest $total_tests: \033[m"
+
+		if [[ "$MINI_OUTPUT" == "$BASH_OUTPUT" && "$MINI_EXIT_CODE" == "$BASH_EXIT_CODE" && -z "$OUTFILES_DIFF" ]]; then
+			echo -ne "\033[1;30;42m OK "
+			echo -e "\033[49;22;38;5;244m $teste \033[m\n"
+			((++total_passed))
+		else
+			echo -ne "\033[1;30;41m FAIL \033[m"
+			echo -e "\033[49;22;38;5;244m $teste \033[m"
+			if [[ "$OUTFILES_DIFF" ]]; then
+				echo -e "$OUTFILES_DIFF"
+				echo -e "\033[31mmsh  outfiles:"
+				cat "$TESTER_DIR/mini_outfiles/*"
+				echo -e "\033[32mbash outfiles:"
+				cat "$TESTER_DIR/bash_outfiles/*"
+			fi
+			if [[ "$MINI_OUTPUT" != "$BASH_OUTPUT" ]]; then
+				echo -e "\033[31mmsh  output = \"$MINI_OUTPUT\""
+				echo -e "\033[32mbash output = \"$BASH_OUTPUT\""
+			fi
+			if [[ "$MINI_EXIT_CODE" != "$BASH_EXIT_CODE" ]]; then
+				echo -e "\033[31mmsh  exit code = $MINI_EXIT_CODE"
+				echo -e "\033[32mbash exit code = $BASH_EXIT_CODE"
+			fi
+			if [[ "$MINI_ERROR_MSG" != "$BASH_ERROR_MSG" ]]; then
+				echo -e "\033[31mmsh  error = \($MINI_ERROR_MSG\)"
+				echo -e "\033[32mbash error = \($BASH_ERROR_MSG\)"
+			fi
+			exit 1
+		fi
+
+
+	done < $testfile
+done
+
+rm -rf "$TESTER_DIR/outfiles"
+rm -rf "$TESTER_DIR/mini_outfiles"
+rm -rf "$TESTER_DIR/bash_outfiles"
+
+echo -e "\033[1;35m$total_passed/$total_tests\033[m"
+
+if [[ "$total_passed" == "$total_tests" ]]; then
+	echo "\033[32mSUCCESS\033[m"
+	exit 0
+else
+	echo "\033[31mFAILURE\033[m"
+	exit 1
+fi
