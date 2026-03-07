@@ -23,6 +23,27 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
+## Probleme Lexer
+
+echo '$HOME' -> expand la variable
+echo "$HOME"text -> met un espace entre mon home et text
+echo 'hello'world -> met un espace entre hello et world
+
+```bash
+VAR="hello world"
+minishell: VAR="hello: command not found
+```
+
+```bash
+export VAR="hello world"
+minishell: export: 'world"': not a valid identifier
+
+```
+
+`printf '<%s>\n' $VAR` devrait imprimer sur plusieurs lignes si VAR="hello world" alors que moi ca n'imprime que sur une ligne
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
 ## Builtins
 
 - [ ] Fix exit builtin

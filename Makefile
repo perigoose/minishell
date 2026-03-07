@@ -46,8 +46,8 @@ OBJS := $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 DEPS := $(OBJS:%.o=%.d)
 
-PARSING_TEST_SRCS :=	$(filter-out $(SRC_DIR)/main.c $(SRC_DIR)/execute/%, $(SRCS)) \
-						$(wildcard $(TEST_DIR)/*.c)
+PARSING_TEST_SRCS :=	$(filter-out $(SRC_DIR)/main.c $(SRC_DIR)/signals.c $(SRC_DIR)/heredoc.c $(SRC_DIR)/execute/%, $(SRCS)) \
+						$(wildcard $(PARSING_TEST_DIR)/*.c)
 
 all: $(NAME)
 
