@@ -35,14 +35,6 @@ static char	*get_variable_value(char *key, t_shell *shell)
 	return (ft_strdup(value));
 }
 
-// static void	process_char(char c, int *in_s, int *in_d)
-// {
-// 	if (c == '\'' && !(*in_d))
-// 		*in_s = !(*in_s);
-// 	else if (c == '"' && !(*in_s))
-// 		*in_d = !(*in_d);
-// }
-
 static char	*process_dollar(char *str, int *i, t_shell *shell)
 {
 	char	*key;
@@ -63,7 +55,7 @@ static char	*process_dollar(char *str, int *i, t_shell *shell)
 }
 
 // Expand $VAR and $? in a string
-static char	*expand_raw(char *str, t_shell *shell)
+char	*expand_raw(char *str, t_shell *shell)
 {
 	int		i;
 	char	*result;
@@ -93,33 +85,42 @@ static char	*expand_raw(char *str, t_shell *shell)
 }
 
 // Expand a single segment based on its quote_type
-static char	*expand_segment(t_word_segment *segment, t_shell *shell)
+static char	*expand_segments(t_word_segment *segments, t_shell *shell)
 {
-	if (segment->quote_type == SINGLE_QUOTED)
-		return (ft_strdup(segment->str));
-	return(expand_raw(segment->str, shell));
-}
+	char	*result;
+	char	*expanded;
+	char	*tmp;
 
-// Expand all segments of a WORD token, concatenate
-char	*expand_token(t_token *token, t_shell *shell)
-{
-	t_word_segment	*segment;
-	char			*result;
-	char			*expanded;
-	char			*tmp;
-
-	if (!token->segments)
-		return (expand_raw(token->content, shell));
 	result = ft_strdup("");
-	segment = token->segments;
-	while (segment)
+	while (segments)
 	{
-		expanded = expand_segment(segment, shell);
+		if (segments->quote_type == SINGLE_QUOTED)
+			expanded = ft_strdup(segments->str);
+		else
+			expanded = expand_raw(segments->str, shell);
 		tmp = ft_strjoin(result, expanded);
 		free(result);
 		free(expanded);
 		result = tmp;
-		segment = segment->next;
+		segments = segments->next;
 	}
 	return (result);
+}
+
+void	expand_argv(t_cmd *cmd, t_shell *shell)
+{
+	int		i;
+	char	*expanded;
+
+	i = 0;
+	while (cmd->argv && cmd->argv[i])
+	{
+		if (cmd->arg_segments && cmd->arg_segments[i])
+			expanded = expand_segments(cmd->arg_segments[i], shell);
+		else
+			expanded = expand_raw(cmd->argv[i], shell);
+		free(cmd->argv[i]);
+		cmd->argv[i] = expanded;
+		i++;
+	}
 }

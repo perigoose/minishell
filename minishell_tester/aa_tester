@@ -79,12 +79,16 @@ for testfile in ${test_lists[*]}; do
 		echo -ne "\033[1;33mTest $total_tests: \033[m"
 
 		if [[ "$MINI_OUTPUT" == "$BASH_OUTPUT" && "$MINI_EXIT_CODE" == "$BASH_EXIT_CODE" && -z "$OUTFILES_DIFF" ]]; then
-			echo -ne "\033[1;30;42m OK "
+			echo -ne "\033[1;30;102m OK "
 			echo -e "\033[49;22;38;5;244m $teste \033[m\n"
+			echo -e "\033[31mmsh  output = \"$MINI_OUTPUT\""
+			echo -e "\033[32mbash output = \"$BASH_OUTPUT\"\n"
 			((++total_passed))
 		else
-			echo -ne "\033[1;30;41m FAIL \033[m"
-			echo -e "\033[49;22;38;5;244m $teste \033[m"
+			echo -ne "\033[1;30;101m FAIL \033[m"
+			echo -e "\033[49;22;38;5;244m $teste \033[m\n"
+			echo -e "\033[31mmsh  output = \"$MINI_OUTPUT\""
+			echo -e "\033[32mbash output = \"$BASH_OUTPUT\"\n"
 			if [[ "$OUTFILES_DIFF" ]]; then
 				echo -e "$OUTFILES_DIFF"
 				echo -e "\033[31mmsh  outfiles:"
@@ -92,20 +96,17 @@ for testfile in ${test_lists[*]}; do
 				echo -e "\033[32mbash outfiles:"
 				cat "$TESTER_DIR/bash_outfiles/*"
 			fi
-			if [[ "$MINI_OUTPUT" != "$BASH_OUTPUT" ]]; then
-				echo -e "\033[31mmsh  output = \"$MINI_OUTPUT\""
-				echo -e "\033[32mbash output = \"$BASH_OUTPUT\""
-			fi
 			if [[ "$MINI_EXIT_CODE" != "$BASH_EXIT_CODE" ]]; then
 				echo -e "\033[31mmsh  exit code = $MINI_EXIT_CODE"
-				echo -e "\033[32mbash exit code = $BASH_EXIT_CODE"
+				echo -e "\033[32mbash exit code = $BASH_EXIT_CODE\n"
 			fi
 			if [[ "$MINI_ERROR_MSG" != "$BASH_ERROR_MSG" ]]; then
 				echo -e "\033[31mmsh  error = \($MINI_ERROR_MSG\)"
-				echo -e "\033[32mbash error = \($BASH_ERROR_MSG\)"
+				echo -e "\033[32mbash error = \($BASH_ERROR_MSG\)\n"
 			fi
 			exit 1
 		fi
+		echo -e "\033[m——————————————————————————————————————————————"
 
 
 	done < $testfile
@@ -115,12 +116,14 @@ rm -rf "$TESTER_DIR/outfiles"
 rm -rf "$TESTER_DIR/mini_outfiles"
 rm -rf "$TESTER_DIR/bash_outfiles"
 
-echo -e "\033[1;35m$total_passed/$total_tests\033[m"
-
 if [[ "$total_passed" == "$total_tests" ]]; then
-	echo "\033[32mSUCCESS\033[m"
+	echo -e "\n\033[39;102m SUCCESS \033[m"
+	echo -e "  \033[1;35m$total_passed/$total_tests\033[m"
 	exit 0
 else
-	echo "\033[31mFAILURE\033[m"
+	echo -e "\n\033[39;101m FAILURE \033[m"
+	echo -e "  \033[1;35m$total_passed/$total_tests\033[m"
 	exit 1
 fi
+
+

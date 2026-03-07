@@ -17,7 +17,7 @@ static int	exec_single_cmd_node(t_node *node, t_shell *shell)
 	pid_t	pid;
 	int		status;
 
-	expand_argv(node->cmd->argv, shell);
+	expand_argv(node->cmd, shell);
 	// If command is empty after expansion, bash should do nothing and send back 0 (are we sure?)
 	if (!node->cmd->argv || !node->cmd->argv[0])
 		return (0);
