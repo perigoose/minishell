@@ -1,36 +1,287 @@
 #ifndef MINISHELL_H
 # define MINISHELL_H
 
+/* *************************** */
+/*             SEB             */
+/* *************************** */
+
+# define LL_MAX		9223372036854775807LL
+# define PATH_MAX	4096	// from yy (check if value makes sense)
+
+/* ********************************* */
+/*             LIBRARIES             */
+/* ********************************* */
+
 # include "libft.h"
-
-# include "stdio.h"
-// macro FILE needed by brew readline on macOS
-
+# include <fcntl.h>
+# include <signal.h>
+# include <stdio.h> // macro FILE needed by brew readline on macOS
 # include <stdlib.h>
-// get_env
+# include <unistd.h>
+# include <readline/readline.h>
+# include <readline/history.h>
 
-# include "readline/readline.h"
-// readline
+/* ****************************** */
+/*             MACROS             */
+/* ****************************** */
 
-# include "readline/history.h"
-// add_history
+# define FAILURE		0
+# define SUCCESS		1
+# define MAX_TOKEN_SIZE	1024
+# define NUMBER			127		// Random num for exit codes, to remove later !
+
+/* ******************************************** */
+/*             SIGNAL INTERRUPTIONS             */
+/* ******************************************** */
+
+extern int	g_signal;
+
+/* *************************************** */
+/*             STRUCTS (LEXER)             */
+/* *************************************** */
+
+typedef enum e_token_type
+{
+	WORD,			// ls, -la, file.txt
+	SINGLE_QUOTED,	// 'single-quoted word'
+	DOUBLE_QUOTED,	// "double-quoted word"
+	PIPE,			// |
+	AND,			// &&
+	OR,				// ||
+	LEFT_PAREN,		// (
+	RIGHT_PAREN,	// )
+	REDIR_IN,		// <
+	REDIR_OUT,		// >
+	HEREDOC,		// <<
+	APPEND,			// >>
+}	t_token_type;
+
+typedef struct s_token
+{
+	t_token_type	type;
+	char			*content;
+	struct s_token	*next;
+}	t_token;
+
+/* ************************************* */
+/*             STRUCTS (AST)             */
+/* ************************************* */
+
+typedef enum e_node_type
+{
+	NODE_CMD,
+	NODE_PIPE,
+	NODE_AND,
+	NODE_OR,
+}	t_node_type;
+
+typedef struct s_redir
+{
+	t_token_type	type;
+	int				fd_org;
+	char			*file;
+	int				heredoc_fd;
+	int				expand_heredoc;		// whether EOF was quoted (=> whether we need to expand variables within the heredoc)
+	struct s_redir	*next;
+}	t_redir;
+
+// Commands (= leaves)
+typedef struct s_cmd
+{
+	char	**argv;	// ['echo', '-n', NULL]
+	t_redir	*redirs;
+	// char			*path;	// '/bin/ls'
+}	t_cmd;
+
+// Nodes are operators
+// They need to have 2 children in the AST (LHS and RHS)
+typedef struct s_node
+{
+	t_node_type		type;
+	struct s_node	*left;
+	struct s_node	*right;
+	t_cmd			*cmd;
+}	t_node;
+
+/* *************************************** */
+/*             STRUCTS (SHELL)             */
+/* *************************************** */
 
 typedef struct s_env
 {
-	char			*key;		//variable name(PATH, HOME)
-	char			*value;		//value (/usr/bin)
-	int				exported;		//whether execve considers it
+	char			*key;			// variable name(PATH, HOME)
+	char			*value;			// value (/usr/bin)
+	int				is_exported;	// whether execve considers it
 	struct s_env	*next;
 }	t_env;
 
 typedef struct s_shell
 {
-	t_env	*env;		//linked list of environment variables
-	int		last_status;		//for $?, updates after every command
-	int		running;		//basically a bool to exit
+	char		*prompt;
+	t_env		*env;			// linked list of environment variables
+	// TODO: is it really necessary ?
+	// TODO: rename to last_status ?
+	int			exit_status;	// for $?, updates after every command.
+	int			running;		// Boolean to set to 0 when we want to exit the shell REPL
+	t_node		*ast_root;
+	int			is_interactive;
 }	t_shell;
 
-void	parse_line(char *line);
-t_env	*env_init(char **envp);
+/* ********************************************* */
+/*             FUNCTION DECLARATIONS             */
+/* ********************************************* */
+
+/* *************************** */
+/*             ast             */
+/* *************************** */
+
+// ast/branches.c
+t_node		*parse_and_or(t_token **token);
+t_node		*parse_parentheses(t_token **token);
+t_node		*parse_pipeline(t_token **token);
+
+// ast/leaves.c
+t_node		*parse_simple_cmd(t_token **token);
+
+// ast/redirs.c
+int			handle_redir_token(t_cmd *cmd, t_token **token);
+
+// ast/utils.c
+int			is_control_operator_token(int type);
+int			is_redir_token(int type);
+int			is_word_or_quoted_token(int type);
+t_node		*new_node(t_node_type type);
+
+// ast/words.c
+int			handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token);
+
+/* ******************************** */
+/*             builtins             */
+/* ******************************** */
+
+// builtins/builtins_cd.c
+int			builtin_cd(t_shell *shell, char **argv);
+
+// builtins/builtins_echo.c
+int			builtin_echo(t_shell *shell, char **argv);
+
+// builtins/builtins_env.c
+int			builtin_env(t_shell *shell);
+
+// builtins/builtins_exit.c
+int			builtin_exit(t_shell *shell, char **argv);
+
+// builtins/builtins_export.c
+int			builtin_export(t_shell *shell, char **argv);
+
+// builtins/builtin_export_utils.c
+int			print_export(t_shell *shell);
+
+// builtins/builtins_pwd.c
+int			builtin_pwd(t_shell *shell);
+
+// builtins/builtins_unset.c
+int			builtin_unset(t_shell *shell, char **argv);
+
+/* *************************** */
+/*             env             */
+/* *************************** */
+
+// env/init.c
+t_env		*env_new(char *key, char *value, int is_exported);
+void		env_add_back(t_env **env, t_env *new);
+t_env		*env_init(char **envp);
+void		env_clear(t_env *env);
+void		env_set(t_env **env, char *key, char *value, int exported);
+
+// env/utils.c
+t_env		*get_env_variable(char *var, t_env *env);
+char		*get_env_variable_value(char *var, t_env *env);
+char		**env_list_to_array(t_env *env);
+void		env_remove(t_env **env, char *var);
+
+/* ******************************* */
+/*             execute             */
+/* ******************************* */
+
+// execute/dispatch.c
+int			exec_node(t_node *node, t_shell *shell);
+
+// execute/exec_and_or.c
+int			exec_and(t_node *node, t_shell *shell);
+int			exec_or(t_node *node, t_shell *shell);
+
+// execute/exec_builtins.c
+int			is_builtin(char *cmd_name);
+int			run_builtin_func(t_cmd *cmd, t_shell *shell);
+int			exec_builtin_parent(t_cmd *cmd, t_shell *shell);
+
+// execute/exec_pipeline.c
+int			exec_pipeline(t_node *node, t_shell *shell);
+
+// execute/executor.c
+int			exec_simple_command(t_cmd *cmd, t_shell *shell);
+
+// exectue/redirections.c
+int			handle_redirections(t_redir *redirs);
+
+/* ********************************* */
+/*             expansion             */
+/* ********************************* */
+
+char		*expand_string(char *str, t_shell *shell);
+void		expand_argv(char **argv, t_shell *shell);
+
+/* ***************************** */
+/*             lexer             */
+/* ***************************** */
+
+// lexer/lexer.c
+t_token		*lexer(char *line);
+
+// lexer/utils_basic.c
+void		is_pipe(char **line, t_token *new);
+void		is_or(char **line, t_token *new);
+void		is_and(char **line, t_token *new);
+void		is_paren(char **line, t_token *new);
+
+// lexer/utils_redirs.c
+void		is_redir_in(char **line, t_token *new);
+void		is_heredoc(char **line, t_token *new);
+void		is_redir_out(char **line, t_token *new);
+void		is_append(char **line, t_token *new);
+
+// lexer/utils_words.c
+void		is_quoted(char **line, t_token *new);
+void		is_word(char **line, t_token *new);
+
+/* ***************************** */
+/*             Other             */
+/* ***************************** */
+
+// errors.c
+void		cmd_error(char **args);
+void		stub_error(void);
+
+// heredoc.c
+int			collect_heredocs(t_node *ast, t_shell *shell);
+
+// prompt.c
+void		build_prompt(t_shell *shell);
+
+// signals.c
+void		handle_sigint(int sig);
+int			handle_child_status(int status);
+void		set_up_child_signals(void);
+void		set_up_parent_signals(void);
+
+// test_utils.c
+void		print_tokens(t_token *tokens);
+const char	*get_token_name(int type);
+const char	*get_node_name(int type);
+
+// utils.c
+char		*ft_char_to_str(char c);
+void		free_array(char **array);
 
 #endif
