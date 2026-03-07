@@ -6,7 +6,6 @@ TESTER_DIR="$MSH_DIR/minishell_tester"
 
 
 # Run a specific test if the file name was specified
-# Il faut peut etre mettre le directory ici
 if [[ $1 ]]; then
 	test_lists=($TESTER_DIR/$1)
 else
@@ -19,7 +18,7 @@ else
 fi
 
 if [[ $1 == "wildcards"  || $1 == "bonus" ]]; then
-	MSH="$MSH_DIR/minishell_bonus"
+	MSH="$MSH_DIR/minishell"
 fi
 
 chmod 000 $MSH_DIR/minishell_tester/test_files/invalid_permission
@@ -81,9 +80,11 @@ for testfile in ${test_lists[*]}; do
 
 		if [[ "$MINI_OUTPUT" == "$BASH_OUTPUT" && "$MINI_EXIT_CODE" == "$BASH_EXIT_CODE" && -z "$OUTFILES_DIFF" ]]; then
 			echo -ne "\033[1;30;42m OK "
+			echo -e "\033[49;22;38;5;244m $teste \033[m\n"
 			((++total_passed))
 		else
-			echo -ne "\033[1;30;41m FAIL \033[m\n"
+			echo -ne "\033[1;30;41m FAIL \033[m"
+			echo -e "\033[49;22;38;5;244m $teste \033[m"
 			if [[ "$OUTFILES_DIFF" ]]; then
 				echo -e "$OUTFILES_DIFF"
 				echo -e "\033[31mmsh  outfiles:"
@@ -106,7 +107,6 @@ for testfile in ${test_lists[*]}; do
 			exit 1
 		fi
 
-		echo -e "\033[49;22;38;5;244m $teste \033[m\n"
 
 	done < $testfile
 done

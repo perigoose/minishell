@@ -36,7 +36,7 @@ endif
 
 SRC_DIR := src
 OBJ_DIR := obj
-TEST_DIR := test
+PARSING_TEST_DIR := parsing_test
 
 # TODO: Update before submission
 # SRC_FILES := $(notdir $(wildcard $(SRC_DIR)/*.c))
@@ -46,8 +46,8 @@ OBJS := $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 DEPS := $(OBJS:%.o=%.d)
 
-TEST_SRCS :=	$(filter-out $(SRC_DIR)/main.c $(SRC_DIR)/execute/%, $(SRCS)) \
-				$(wildcard $(TEST_DIR)/*.c)
+PARSING_TEST_SRCS :=	$(filter-out $(SRC_DIR)/main.c $(SRC_DIR)/execute/%, $(SRCS)) \
+						$(wildcard $(TEST_DIR)/*.c)
 
 all: $(NAME)
 
@@ -67,7 +67,7 @@ opti:
 	@echo "\033[1;7;36m-> [OPTIMIZED MODE] <-\033[m"
 	$(MAKE) OPTIMIZED=1
 
-debug_opti:
+debugopti:
 	@echo "\033[1;7;36m-> [DEBUG OPTIMIZED MODE] <-\033[m"
 	$(MAKE) DEBUG_OPTIMIZED=1
 
@@ -95,21 +95,21 @@ re: fclean all
 
 reopti: fclean opti
 
-redebug_opti: fclean debug_opti
+redebugopti: fclean debugopti
 
 redebug: fclean debug
 
 resan: fclean san
 
-test: $(LIBFT) $(TEST_SRCS)
-	@echo "\033[1;7;36m[TEST] Test lexer and AST :\033[m"
-	$(CC) $(CFLAGS) -g $(INCLUDES) $(TEST_SRCS) $(LDFLAGS) $(LIBS) -o parsing_test
+parsingtest: $(LIBFT) $(PARSING_TEST_SRCS)
+	@echo "\033[1;7;36m[PARSING TEST] Test lexer and AST :\033[m"
+	$(CC) $(CFLAGS) -g $(INCLUDES) $(PARSING_TEST_SRCS) $(LDFLAGS) $(LIBS) -o parsingtest
 
-testclean:
-	rm -rf parsing_test parsing_test.dSYM
+parsingtestclean:
+	rm -rf parsingtest parsingtest.dSYM
 
-retest: testclean test
+reparsingtest: parsingtestclean parsingtest
 
 -include $(DEPS)
 
-.PHONY:	all opti debug_opti debug san clean fclean re reopti redebug_opti redebug resan test testclean retest
+.PHONY:	all opti debugopti debug san clean fclean re reopti redebugopti redebug resan parsingtest parsingtestclean reparsingtest
