@@ -55,8 +55,6 @@ extern int	g_signal;
 typedef enum e_token_type
 {
 	WORD,			// ls, -la, file.txt
-	SINGLE_QUOTED,	// 'single-quoted word'
-	DOUBLE_QUOTED,	// "double-quoted word"
 	PIPE,			// |
 	AND,			// &&
 	OR,				// ||
@@ -68,11 +66,27 @@ typedef enum e_token_type
 	APPEND,			// >>
 }	t_token_type;
 
+typedef enum e_quote_type
+{
+	UNQUOTED,
+	SINGLE_QUOTED,
+	DOUBLE_QUOTED,
+}	t_quote_type;
+
+typedef struct s_word_segment
+{
+	char					*str;
+	t_quote_type			quote_type;
+	struct s_word_segment	*next;
+
+}	t_word_segment;
+
 typedef struct s_token
 {
-	t_token_type	type;
-	char			*content;
-	struct s_token	*next;
+	t_token_type		type;
+	char				*content;
+	t_word_segment		*segments;
+	struct s_token		*next;
 }	t_token;
 
 /* ************************************* */
@@ -100,8 +114,9 @@ typedef struct s_redir
 // Commands (= leaves)
 typedef struct s_cmd
 {
-	char	**argv;	// ['echo', '-n', NULL]
-	t_redir	*redirs;
+	char			**argv;	// ['echo', '-n', NULL]
+	t_redir			*redirs;
+	t_word_segment	**arg_segments;
 	// char			*path;	// '/bin/ls'
 }	t_cmd;
 
@@ -258,14 +273,19 @@ void		is_and(char **line, t_token *new);
 void		is_paren(char **line, t_token *new);
 
 // lexer/utils_redirs.c
-void		is_redir_in(char **line, t_token *new);
-void		is_heredoc(char **line, t_token *new);
-void		is_redir_out(char **line, t_token *new);
-void		is_append(char **line, t_token *new);
+void			is_redir_in(char **line, t_token *new);
+void			is_heredoc(char **line, t_token *new);
+void			is_redir_out(char **line, t_token *new);
+void			is_append(char **line, t_token *new);
 
 // lexer/utils_words.c
-void		is_quoted(char **line, t_token *new);
-void		is_word(char **line, t_token *new);
+void			read_word_token(char **line, t_token *new);
+
+// lexer/word_segments.c
+char			*join_word_segments(t_word_segment *segments);
+void			free_word_segments(t_word_segment *segments);
+void			add_word_segment_back(t_word_segment **segments, t_word_segment *new);
+t_word_segment	*new_word_segment(char *str, t_quote_type quote_type);
 
 /* ***************************** */
 /*             Other             */

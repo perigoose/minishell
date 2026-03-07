@@ -21,6 +21,7 @@ static t_token	*new_token(void)
 		return (NULL);
 	new->type = 0;
 	new->content = NULL;
+	new->segments = NULL;
 	new->next = NULL;
 	return (new);
 }
@@ -62,8 +63,7 @@ t_token	*lexer(char *line)
 		is_redir_out(&line, new);
 		is_append(&line, new);
 		is_paren(&line, new);
-		is_quoted(&line, new);
-		is_word(&line, new);
+		read_word_token(&line, new);
 		add_token_back(&tokens, new);
 	}
 	return (tokens);

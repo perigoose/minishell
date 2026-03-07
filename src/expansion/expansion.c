@@ -12,24 +12,20 @@
 
 #include "minishell.h"
 
-static char	is_var_char(char c)
-{
-	if (ft_isalnum(c) || c == '_')
-		return (1);
-	return (0);
-}
+// TODO: In entire file, handle all the many potential errors (strdup, strjoin, ft_char_to_str...)
+// TODO: Review and understand this file
 
-static char	*get_var_name(char *str, int *i)
+static char	*get_variable_name(char *str, int *i)
 {
 	int	start;
 
 	start = *i;
-	while (str[*i] && is_var_char(str[*i]))
+	while (str[*i] && (ft_isalnum(str[*i]) || str[*i] == '_'))
 		(*i)++;
 	return (ft_substr(str, start, *i - start));
 }
 
-static char	*get_var_value(char *key, t_shell *shell)
+static char	*get_variable_value(char *key, t_shell *shell)
 {
 	char	*value;
 
@@ -39,13 +35,13 @@ static char	*get_var_value(char *key, t_shell *shell)
 	return (ft_strdup(value));
 }
 
-static void	process_char(char c, int *in_s, int *in_d)
-{
-	if (c == '\'' && !(*in_d))
-		*in_s = !(*in_s);
-	else if (c == '"' && !(*in_s))
-		*in_d = !(*in_d);
-}
+// static void	process_char(char c, int *in_s, int *in_d)
+// {
+// 	if (c == '\'' && !(*in_d))
+// 		*in_s = !(*in_s);
+// 	else if (c == '"' && !(*in_s))
+// 		*in_d = !(*in_d);
+// }
 
 static char	*process_dollar(char *str, int *i, t_shell *shell)
 {
@@ -58,72 +54,72 @@ static char	*process_dollar(char *str, int *i, t_shell *shell)
 		(*i)++;
 		return (ft_itoa(shell->exit_status));
 	}
-	if (!is_var_char(str[*i]))
+	if (!ft_isalnum(str[*i]) && str[*i] != '_')
 		return (ft_strdup("$"));
-	key = get_var_name(str, i);
-	value = get_var_value(key, shell);
+	key = get_variable_name(str, i);
+	value = get_variable_value(key, shell);
 	free(key);
 	return (value);
 }
 
-// TODO: Handle all the many potential errors (strdup, strjoin, ft_char_to_str...)
-char	*expand_string(char *str, t_shell *shell)
+// Expand $VAR and $? in a string
+static char	*expand_raw(char *str, t_shell *shell)
 {
 	int		i;
-	int		in_s;
-	int		in_d;
 	char	*result;
 	char	*tmp;
-	char	*tmp_2;
-	char	*tmp_3;
-	char	*tmp_4;
+	char	*chunk;
 
 	i = 0;
-	in_s = 0;
-	in_d = 0;
 	result = ft_strdup("");
-	if (!result)
-		return (NULL);
 	while (str[i])
 	{
-		process_char(str[i], &in_s, &in_d);
-		if (str[i] == '$' && !in_s)
+		if (str[i] == '$')
 		{
 			tmp = process_dollar(str, &i, shell);
-			tmp_2 = ft_strjoin(result, tmp);
+			chunk = ft_strjoin(result, tmp);
+			free(result);
 			free(tmp);
-			if (!tmp_2)
-			{
-				free(result);
-				return (NULL);
-			}
-			result = tmp_2;
+			result = chunk;
 			continue ;
 		}
-		tmp_3 = ft_char_to_str(str[i]);
-		if (!tmp_3)
-			return (NULL);
-		tmp_4 = ft_strjoin(result, tmp_3);
-		free(tmp_3);
-		if (!tmp_4)
-			return (NULL);
-		result = tmp_4;
-		i++;
+		tmp = ft_char_to_str(str[i++]);
+		chunk = ft_strjoin(result, tmp);
+		free(result);
+		free(tmp);
+		result = chunk;
 	}
 	return (result);
 }
 
-void	expand_argv(char **argv, t_shell *shell)
+// Expand a single segment based on its quote_type
+static char	*expand_segment(t_word_segment *segment, t_shell *shell)
 {
-	int		i;
-	char	*expanded;
+	if (segment->quote_type == SINGLE_QUOTED)
+		return (ft_strdup(segment->str));
+	return(expand_raw(segment->str, shell));
+}
 
-	i = 0;
-	while (argv && argv[i])
+// Expand all segments of a WORD token, concatenate
+char	*expand_token(t_token *token, t_shell *shell)
+{
+	t_word_segment	*segment;
+	char			*result;
+	char			*expanded;
+	char			*tmp;
+
+	if (!token->segments)
+		return (expand_raw(token->content, shell));
+	result = ft_strdup("");
+	segment = token->segments;
+	while (segment)
 	{
-		expanded = expand_string(argv[i], shell);
-		free(argv[i]);
-		argv[i] = expanded;
-		i++;
+		expanded = expand_segment(segment, shell);
+		tmp = ft_strjoin(result, expanded);
+		free(result);
+		free(expanded);
+		result = tmp;
+		segment = segment->next;
 	}
+	return (result);
 }

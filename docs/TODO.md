@@ -16,10 +16,13 @@
 - [x] Display path
 - [x] Non-interactive mode
 - [x] Tester
-- [ ] Error handling / clean the code
-- [ ] Pass the tester
+- [ ] Word Splitting (https://github.com/copilot/c/965d9262-d283-4ca9-a266-48da6bc13bda)
+- [ ] Pass our tester
+- [ ] Test edge cases (link in README)
+- [ ] Error handling / clean the code / Norminette
 - [ ] Valgrind
 - [ ] Wildcard (BONUS)
+- [ ] Verifier commentaires PR + ma TODO sur la PR
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -17,27 +17,25 @@ int	g_signal = 0;
 static void	init_minishell(t_shell *shell, char **envp)
 {
 	shell->env = env_init(envp);
-	// TODO: Implemented by SEB, inspect how much they're needed
 	shell->exit_status = 0;
 	shell->running = 1;
 	shell->is_interactive = isatty(STDIN_FILENO);
 }
 
+// Q: Is shell.running really necessary ?
 int	main(int argc, char **argv, char **envp)
 {
 	t_shell	shell;
 	char	*line;
 	t_token	*tokens;
 	t_node	*ast;
-	// size_t or int?
-	size_t	non_interactive_line_len;
+	int		non_interactive_line_len;
 
 	(void)argv;
 	(void)argc;
 	init_minishell(&shell, envp);
 	if (shell.is_interactive)
 		set_up_parent_signals();
-	// TODO: Is this logic really necessary?
 	while (shell.running)
 	{
 		if (shell.is_interactive)
@@ -74,7 +72,6 @@ int	main(int argc, char **argv, char **envp)
 			g_signal = 0;
 		}
 		tokens = lexer(line);
-		// line not needed anymore once it has been tokenized
 		free(line);
 		ast = parse_and_or(&tokens);
 		if (!ast || collect_heredocs(ast, &shell) == FAILURE)
