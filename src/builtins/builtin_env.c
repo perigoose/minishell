@@ -20,7 +20,7 @@ int	builtin_env(t_shell *shell)
 	while (current)
 	{
 		if (current->is_exported)
-			printf("%s=%s\n", current->key, current->value);
+			ft_printf("%s=%s\n", current->key, current->value);
 		current = current->next;
 	}
 	shell->exit_status = 0;

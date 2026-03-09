@@ -53,7 +53,7 @@ int	builtin_exit(t_shell *shell, char **argv)
 {
 	long long	status;
 
-	printf("exit\n");
+	ft_printf("exit\n");
 	if (!argv[1])
 	{
 		shell->running = 0;
@@ -61,7 +61,7 @@ int	builtin_exit(t_shell *shell, char **argv)
 	}
 	if (parse_exit_status(argv[1], &status))
 	{
-		printf("minishell: exit: %s: numeric argument required\n", \
+		ft_printf("minishell: exit: %s: numeric argument required\n", \
 				argv[1]);
 		shell->running = 0;
 		shell->exit_status = 255;
@@ -69,7 +69,7 @@ int	builtin_exit(t_shell *shell, char **argv)
 	}
 	if (argv[2])
 	{
-		printf("minishell: exit: too many arguments\n");
+		ft_printf("minishell: exit: too many arguments\n");
 		shell->exit_status = 1;
 		return (1);
 	}
