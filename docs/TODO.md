@@ -18,6 +18,7 @@
 - [x] Tester
 - [ ] Word Splitting (https://github.com/copilot/c/965d9262-d283-4ca9-a266-48da6bc13bda)
 - [ ] Pass our tester
+- [ ] Verifier que toutes nos erreurs vont sur /dev/null comme bash
 - [ ] Test edge cases (link in README)
 - [ ] Error handling / clean the code / Norminette
 - [ ] Valgrind
@@ -215,15 +216,16 @@ minishell: dup2: Bad file descriptor
     - [ ] Prevent ctrl-r (back-i-search) from glitching
 
 - Probably not necessary:
-    - [ ] Complicated paremeter expansions (e.g. `${parameter-word}`)
+    - [ ] Some errors give line indicators in non-interactive mode (export, cd)
     - [ ] Pipefail
     - [ ] Dollar-SQ: $'' (probably not because uses a backlash)
     - [ ] `!`
     - [ ] Update `_` env variable with the last executed command
-    - [ ] In env, bash shows `\E` and msh shows `^[` in variables like LESSTERMCAP
+    - [ ] In env, bash shows `\E` and mish shows `^[` in variables like LESSTERMCAP
 
 - Not necessary:
     - [ ] IFS
+    - [ ] Complicated paremeter expansions (e.g. `${parameter-word}`)
     - [ ] {1..3}, {1,2,3}
     - [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
 

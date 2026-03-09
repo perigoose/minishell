@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
-MSH_DIR="$HOME/code/minishell"
-MSH="$MSH_DIR/minishell"
-TESTER_DIR="$MSH_DIR/minishell_tester"
+MISH_DIR="$HOME/code/minishell"
+MISH="$MISH_DIR/minishell"
+TESTER_DIR="$MISH_DIR/minishell_tester"
 
 
 # Run a specific test if the file name was specified
@@ -18,13 +18,13 @@ else
 fi
 
 if [[ $1 == "wildcards"  || $1 == "bonus" ]]; then
-	MSH="$MSH_DIR/minishell"
+	MISH="$MISH_DIR/minishell"
 fi
 
-chmod 000 $MSH_DIR/minishell_tester/test_files/invalid_permission
+chmod 000 $MISH_DIR/minishell_tester/test_files/invalid_permission
 
 reset_permissions() {
-    chmod 666 "$MSH_DIR/minishell_tester/test_files/invalid_permission"
+    chmod 666 "$MISH_DIR/minishell_tester/test_files/invalid_permission"
 }
 trap reset_permissions EXIT
 
@@ -36,19 +36,14 @@ for dir in "${dirs[@]}"; do
 done
 
 echo -e "\033[31m"
-echo ————————————————————————————————————————————————————————————————————
-echo " ███    ███ █████ ██   ██   ██████ █████ █████ ██████ █████ ██████ "
-echo " ████  ████ ██    ██   ██     ██   ██    ██      ██   ██    ██   ██"
-echo " ██ ████ ██ █████ ███████     ██   ████  █████   ██   ████  ██████ "
-echo " ██  ██  ██    ██ ██   ██     ██   ██       ██   ██   ██    ██   ██"
-echo " ██      ██ █████ ██   ██     ██   █████ █████   ██   █████ ██   ██"
-echo ————————————————————————————————————————————————————————————————————
+echo "───────────────────────────────────────────────────────────────────────┐"
+echo " ███    ███ ██ █████ ██   ██   ██████ █████ █████ ██████ █████ ██████  │"
+echo " ████  ████ ██ ██    ██   ██     ██   ██    ██      ██   ██    ██   ██ │"
+echo " ██ ████ ██ ██ █████ ███████     ██   ████  █████   ██   ████  ██████  │"
+echo " ██  ██  ██ ██    ██ ██   ██     ██   ██       ██   ██   ██    ██   ██ │"
+echo " ██      ██ ██ █████ ██   ██     ██   █████ █████   ██   █████ ██   ██ │"
+echo "───────────────────────────────────────────────────────────────────────┘"
 echo -e "\033[m"
-
-PROMPT=$(echo -e "\nexit\n" | $MSH | head -n 1 | sed "s/\x1B\[[0-9;]\{1,\}[A-Za-z]//g" )
-# Helper commands:
-REMOVE_COLORS="sed s/\x1B\[[0-9;]\{1,\}[A-Za-z]//g"
-REMOVE_EXIT="grep -v ^exit$"
 
 total_tests=0
 total_passed=0
@@ -62,14 +57,14 @@ for testfile in ${test_lists[*]}; do
 
 		rm -rf "$TESTER_DIR/outfiles/*"
 		rm -rf "$TESTER_DIR/mini_outfiles/*"
-		MINI_OUTPUT=$(echo -e "$teste" | $MSH 2> /dev/null | $REMOVE_COLORS | grep -vF "$PROMPT" | $REMOVE_EXIT )
+		MINI_OUTPUT=$(echo -e "$teste" | $MISH)
+		MINI_EXIT_CODE=$?
 		MINI_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/mini_outfiles" &>/dev/null)
-		MINI_EXIT_CODE=$(echo -e "$MSH\n$teste\necho \$?\nexit\n" | bash 2> /dev/null | $REMOVE_COLORS | grep -vF "$PROMPT" | $REMOVE_EXIT | tail -n 1)
-		MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MSH 2>&1 > /dev/null | grep -o '[^:]*$' )
+		MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MISH 2>&1 > /dev/null | grep -o '[^:]*$' )
 
 		rm -rf "$TESTER_DIR/outfiles/*"
 		rm -rf "$TESTER_DIR/bash_outfiles/*"
-		BASH_OUTPUT=$(echo -e "$teste" | bash 2> /dev/null)
+		BASH_OUTPUT=$(echo -e "$teste" | bash)
 		BASH_EXIT_CODE=$?
 		BASH_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/bash_outfiles" &>/dev/null)
 		BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | grep -o '[^:]*$' | head -n1)
@@ -78,36 +73,43 @@ for testfile in ${test_lists[*]}; do
 
 		echo -ne "\033[1;33mTest $total_tests: \033[m"
 
-		if [[ "$MINI_OUTPUT" == "$BASH_OUTPUT" && "$MINI_EXIT_CODE" == "$BASH_EXIT_CODE" && -z "$OUTFILES_DIFF" ]]; then
-			echo -ne "\033[1;30;102m OK "
-			echo -e "\033[49;22;38;5;244m $teste \033[m\n"
-			echo -e "\033[31mmsh  output = \"$MINI_OUTPUT\""
-			echo -e "\033[32mbash output = \"$BASH_OUTPUT\"\n"
+		! [[
+			"$MINI_OUTPUT" == "$BASH_OUTPUT"
+			&& "$MINI_EXIT_CODE" == "$BASH_EXIT_CODE"
+			&& "$MINI_ERROR_MSG" == "$BASH_ERROR_MSG"
+			&& -z "$OUTFILES_DIFF"
+		]]
+		is_test_ok=$?
+
+		if [[ $is_test_ok -eq 1 ]]; then
+			echo -ne "\033[1;30;102m OK \033[m"
 			((++total_passed))
 		else
 			echo -ne "\033[1;30;101m FAIL \033[m"
-			echo -e "\033[49;22;38;5;244m $teste \033[m\n"
-			echo -e "\033[31mmsh  output = \"$MINI_OUTPUT\""
-			echo -e "\033[32mbash output = \"$BASH_OUTPUT\"\n"
-			if [[ "$OUTFILES_DIFF" ]]; then
-				echo -e "$OUTFILES_DIFF"
-				echo -e "\033[31mmsh  outfiles:"
-				cat "$TESTER_DIR/mini_outfiles/*"
-				echo -e "\033[32mbash outfiles:"
-				cat "$TESTER_DIR/bash_outfiles/*"
-			fi
-			if [[ "$MINI_EXIT_CODE" != "$BASH_EXIT_CODE" ]]; then
-				echo -e "\033[31mmsh  exit code = $MINI_EXIT_CODE"
-				echo -e "\033[32mbash exit code = $BASH_EXIT_CODE\n"
-			fi
-			if [[ "$MINI_ERROR_MSG" != "$BASH_ERROR_MSG" ]]; then
-				echo -e "\033[31mmsh  error = \($MINI_ERROR_MSG\)"
-				echo -e "\033[32mbash error = \($BASH_ERROR_MSG\)\n"
-			fi
+		fi
+
+		echo -e "\033[2;3m $teste \033[m\n"
+		echo -e "\033[31mMISH [$MINI_EXIT_CODE] = \033[m|$MINI_OUTPUT|"
+		echo -e "\033[32mBASH [$BASH_EXIT_CODE] = \033[m|$BASH_OUTPUT|\n"
+
+		if [[ "$OUTFILES_DIFF" ]]; then
+			echo -e "$OUTFILES_DIFF"
+			echo -e "\033[31mMISH outfiles:"
+			cat "$TESTER_DIR/mini_outfiles/*"
+			echo -e "\033[32mBASH outfiles:"
+			cat "$TESTER_DIR/bash_outfiles/*"
+		fi
+
+		if [[ "$MINI_ERROR_MSG" != "$BASH_ERROR_MSG" ]]; then
+			echo -e "\033[31mMISH error = |$MINI_ERROR_MSG|"
+			echo -e "\033[32mbash error = |$BASH_ERROR_MSG|\n"
+		fi
+
+		if [[ $is_test_ok -eq 0 ]]; then
 			exit 1
 		fi
-		echo -e "\033[m——————————————————————————————————————————————"
 
+		echo -e "\033[2m──────────────────────────────────────────────────────\033[m"
 
 	done < $testfile
 done
@@ -125,5 +127,3 @@ else
 	echo -e "  \033[1;35m$total_passed/$total_tests\033[m"
 	exit 1
 fi
-
-

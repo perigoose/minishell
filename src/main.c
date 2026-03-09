@@ -78,7 +78,7 @@ int	main(int argc, char **argv, char **envp)
 		{
 			shell.exit_status = 2;
 			ft_putendl_fd("failure (main)", 2);
-			ft_putendl_fd("msh: syntax error", 2);
+			ft_putendl_fd("mish: syntax error", 2);
 			// TODO: free_ast(ast) if needed
 			continue ;
 		}
@@ -87,7 +87,7 @@ int	main(int argc, char **argv, char **envp)
 	if (shell.is_interactive)
 	{
 		rl_clear_history();
-		printf("exit\n"); // or use the builtin?
+		ft_printf("exit\n"); // or use the builtin?
 		// Should we return the exit status or 0 ?
 	}
 	// TODO: Free everything in shell
