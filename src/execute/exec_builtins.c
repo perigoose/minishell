@@ -38,7 +38,7 @@ int	run_builtin_func(t_cmd *cmd, t_shell *shell)
 	else if (!ft_strncmp("env", cmd->argv[0], 5))
 		builtin_env(shell);
 	else if (!ft_strncmp("exit", cmd->argv[0], 5))
-		builtin_exit(shell, cmd->argv);
+		shell->exit_status = builtin_exit(shell, cmd->argv);
 	return (1);
 }
 

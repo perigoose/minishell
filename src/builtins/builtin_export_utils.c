@@ -91,8 +91,7 @@ int	print_export(t_shell *shell)
 		if (cur->is_exported)
 		{
 			if (cur->value)
-				ft_printf("declare -x %s=\"%s\"\n", \
-						cur->key, cur->value);
+				ft_printf("declare -x %s=\"%s\"\n", cur->key, cur->value);
 			else
 				ft_printf("declare -x %s\n", cur->key);
 		}

@@ -22,7 +22,7 @@ int	builtin_pwd(t_shell *shell)
 		shell->exit_status = 1;
 		return (1);
 	}
-	ft_printf("%s\n", cwd);
+	ft_putendl_fd(cwd, 1);
 	shell->exit_status = 0;
 	return (0);
 }

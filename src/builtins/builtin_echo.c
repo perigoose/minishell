@@ -42,13 +42,13 @@ int	builtin_echo(t_shell *shell, char **argv)
 	}
 	while (argv[i])
 	{
-		ft_printf("%s", argv[i]);
+		ft_putstr_fd(argv[i], 1);
 		if (argv[i + 1])
-			ft_printf(" ");
+			ft_putstr_fd(" ", 1);
 		i++;
 	}
 	if (newline)
-		ft_printf("\n");
+		ft_putstr_fd("\n", 1);
 	shell->exit_status = 0;
 	return (0);
 }
