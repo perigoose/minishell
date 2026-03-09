@@ -16,23 +16,28 @@
 - [x] Display path
 - [x] Non-interactive mode
 - [x] Tester
-- [ ] Word Splitting (https://github.com/copilot/c/965d9262-d283-4ca9-a266-48da6bc13bda)
-- [ ] Pass our tester
-- [ ] Verifier que toutes nos erreurs vont sur /dev/null comme bash
+- [x] Word Splitting
+- [ ] Unexported variables
+- [ ] Check that all errors go to stderr
+- [ ] Pass tester
 - [ ] Test edge cases (link in README)
-- [ ] Error handling / clean the code / Norminette
-- [ ] Valgrind
+- [ ] Solve all issues in this document
+- [ ] Error handling / Prevent leaks / Valgrind
+- [ ] Clean the code / Norminette
 - [ ] Wildcard (BONUS)
 - [ ] Verifier commentaires PR + ma TODO sur la PR
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
+## Problemes
+
+1. echo '' | ls -> word splitting (also with "")
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
 ## Probleme Lexer
 
-echo '$HOME' -> expand la variable
-echo "$HOME"text -> met un espace entre mon home et text
-echo 'hello'world -> met un espace entre hello et world
-
+2. Unexported variables
 ```bash
 VAR="hello world"
 minishell: VAR="hello: command not found
@@ -41,7 +46,6 @@ minishell: VAR="hello: command not found
 ```bash
 export VAR="hello world"
 minishell: export: 'world"': not a valid identifier
-
 ```
 
 `printf '<%s>\n' $VAR` devrait imprimer sur plusieurs lignes si VAR="hello world" alors que moi ca n'imprime que sur une ligne

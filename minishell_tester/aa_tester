@@ -4,7 +4,6 @@ MISH_DIR="$HOME/code/minishell"
 MISH="$MISH_DIR/minishell"
 TESTER_DIR="$MISH_DIR/minishell_tester"
 
-
 # Run a specific test if the file name was specified
 if [[ $1 ]]; then
 	test_lists=($TESTER_DIR/$1)
@@ -109,7 +108,7 @@ for testfile in ${test_lists[*]}; do
 			exit 1
 		fi
 
-		echo -e "\033[2m──────────────────────────────────────────────────────\033[m"
+		echo -e "\033[0;2m───────────────────────────────────────────────────────────────────────────────────\033[m"
 
 	done < $testfile
 done
