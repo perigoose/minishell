@@ -26,19 +26,19 @@ int	is_builtin(char *cmd_name)
 int	run_builtin_func(t_cmd *cmd, t_shell *shell)
 {
 	if (!ft_strncmp("echo", cmd->argv[0], 5))
-		builtin_echo(shell, cmd->argv);
+		return (builtin_echo(cmd->argv));
 	else if (!ft_strncmp("cd", cmd->argv[0], 5))
-		shell->exit_status = builtin_cd(shell, cmd->argv);
+		return (builtin_cd(shell, cmd->argv));
 	else if (!ft_strncmp("pwd", cmd->argv[0], 5))
-		builtin_pwd(shell);
+		return (builtin_pwd());
 	else if (!ft_strncmp("export", cmd->argv[0], 5))
-		builtin_export(shell, cmd->argv);
+		return (builtin_export(shell, cmd->argv));
 	else if (!ft_strncmp("unset", cmd->argv[0], 5))
-		builtin_unset(shell, cmd->argv);
+		return (builtin_unset(shell, cmd->argv));
 	else if (!ft_strncmp("env", cmd->argv[0], 5))
-		builtin_env(shell);
+		return (builtin_env(shell));
 	else if (!ft_strncmp("exit", cmd->argv[0], 5))
-		shell->exit_status = builtin_exit(shell, cmd->argv);
+		return (builtin_exit(shell, cmd->argv));
 	return (1);
 }
 

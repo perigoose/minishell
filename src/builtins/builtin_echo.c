@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/04 15:28:44 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/04 15:28:44 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/03/10 15:47:27 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ static int	is_n(char *arg)
 	return (0);
 }
 
-int	builtin_echo(t_shell *shell, char **argv)
+int	builtin_echo(char **argv)
 {
 	int	i;
 	int	newline;
@@ -49,6 +49,5 @@ int	builtin_echo(t_shell *shell, char **argv)
 	}
 	if (newline)
 		ft_putstr_fd("\n", 1);
-	shell->exit_status = 0;
 	return (0);
 }

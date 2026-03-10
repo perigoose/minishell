@@ -6,23 +6,21 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/04 15:30:02 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/04 15:30:02 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/03/10 15:48:06 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	builtin_pwd(t_shell *shell)
+int	builtin_pwd(void)
 {
 	char	cwd[4096];
 
 	if (getcwd(cwd, sizeof(cwd)) == NULL)
 	{
 		perror("pwd");
-		shell->exit_status = 1;
 		return (1);
 	}
 	ft_putendl_fd(cwd, 1);
-	shell->exit_status = 0;
 	return (0);
 }

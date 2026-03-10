@@ -23,15 +23,9 @@
 - [ ] Test edge cases (link in README)
 - [ ] Solve all issues in this document
 - [ ] Error handling / Prevent leaks / Valgrind
-- [ ] Clean the code / Norminette
+- [ ] Clean the code (including exit statuses) / Norminette
 - [ ] Wildcard (BONUS)
 - [ ] Verifier commentaires PR + ma TODO sur la PR
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-## Problemes
-
-1. echo '' | ls -> word splitting (also with "")
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -54,8 +48,6 @@ minishell: export: 'world"': not a valid identifier
 
 ## Builtins
 
-- [ ] Fix exit builtin
-- [ ] Test that the builtins are used and not system commands (e.g. `env`)
 - [ ] Export: it seems we export empty variables but bash does not (`export a` should not work, but `export a=` should work!)
 - [ ] Variables that are not exported (and being able to expand, unset them) -- They should not show in env...
       But are we actually supposed to make them work ? Because IDK if `a=1`. But yeah we kind of have to, right? To be able to `export a` for example, which doesn't work at the moment
@@ -180,6 +172,7 @@ minishell: dup2: Bad file descriptor
 
 ## TESTS
 
+- [ ] Nettoyer toute la logique (i.e exit statuses)
 - [ ] Command + redir + end of command (e.g. `echo Hello > file World`)
 - [ ] Multiple redirections (e.g. `echo lucas > 1 > 2`)
 - [ ] All flavors of cd

@@ -6,7 +6,7 @@
 /*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/20 11:34:08 by sthirry           #+#    #+#             */
-/*   Updated: 2026/03/03 13:09:23 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/03/10 15:47:53 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,6 +51,7 @@ int	builtin_exit(t_shell *shell, char **argv)
 	if (!argv || !argv[1])
 	{
 		shell->running = 0;
+		// est-ce vraiment l'exit status qu'il faut renvoyer ici?
 		return (shell->exit_status);
 	}
 	if (parse_exit_status(argv[1], &status))
@@ -67,7 +68,5 @@ int	builtin_exit(t_shell *shell, char **argv)
 		return (2);
 	}
 	shell->running = 0;
-	// Un peu clumsy car je reassigne shell->exit_status dans le frame appelant
-	shell->exit_status = (unsigned char)status;
-	return (shell->exit_status);
+	return ((unsigned char)status);
 }

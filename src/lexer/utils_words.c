@@ -12,18 +12,10 @@
 
 #include "minishell.h"
 
-// TODO: Peut-on simplifier cette fonction comme la suivante ?
-static int	is_operator(char c)
-{
-	if (c == '<' || c == '>' || c == '|' || c == '&' || c == '(' || c == ')')
-		return (1);
-	return (0);
-}
-
 // TODO: A-t-on besoin de la premiere condition 'c' ?
 static int	is_word_char(char c)
 {
-	return (c && c != ' ' && !is_operator(c) && c != '\'' && c != '"');
+	return (!ft_strchr("<>|&()", c) && c != ' '  && c != '\'' && c != '"');
 }
 
 // TODO: Handle SQ inside DQ (and the opposite)
@@ -44,6 +36,8 @@ static void	read_quoted_segment(char **line, t_token *new)
 	i = 0;
 	while (**line && **line != quote && i < MAX_TOKEN_SIZE - 1)
 		buf[i++] = *(*line)++;
+	if (**line == quote)
+		(*line)++;
 	buf[i] = '\0';
 	add_word_segment_back(&new->segments, new_word_segment(ft_strdup(buf), quote_type));
 }
@@ -54,7 +48,7 @@ static void	read_unquoted_segment(char **line, t_token *new)
 	char	buf[MAX_TOKEN_SIZE];
 
 	i = 0;
-	while (is_word_char(**line) && i < MAX_TOKEN_SIZE - 1)
+	while (**line && is_word_char(**line) && i < MAX_TOKEN_SIZE - 1)
 		buf[i++] = *(*line)++;
 	buf[i] = '\0';
 	add_word_segment_back(&new->segments, new_word_segment(ft_strdup(buf), UNQUOTED));
@@ -66,10 +60,11 @@ void	read_word_token(char **line, t_token *new)
 	if (new->type)
 		return ;
 	// Peut-etre pas necessaire ?
-	if (!**line || **line == ' ' || is_operator(**line))
+	// Il va y avoir un probleme si on commence l'input par une parenthese non?
+	if (!**line || **line == ' ' || ft_strchr("<>|&()", **line))
 		return ;
 	new->type = WORD;
-	while (**line && **line != ' ' && !is_operator(**line))
+	while (**line && **line != ' ' && !ft_strchr("<>|&()", **line))
 	{
 		if (**line == '\'' || **line == '"')
 			read_quoted_segment(line, new);

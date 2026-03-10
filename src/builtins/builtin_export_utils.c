@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   print_export.c                                     :+:      :+:    :+:   */
+/*   builtin_export_utils.c                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 13:04:49 by sthirry           #+#    #+#             */
-/*   Updated: 2026/03/03 13:09:28 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/03/10 15:48:01 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -98,6 +98,5 @@ int	print_export(t_shell *shell)
 		cur = cur->next;
 	}
 	env_clear(cpy);
-	shell->exit_status = 0;
 	return (0);
 }

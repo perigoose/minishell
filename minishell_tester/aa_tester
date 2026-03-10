@@ -2,7 +2,7 @@
 
 MISH_DIR="$HOME/code/minishell"
 MISH="$MISH_DIR/minishell"
-TESTER_DIR="$MISH_DIR/minishell_tester"
+export TESTER_DIR="$MISH_DIR/minishell_tester"
 
 # Run a specific test if the file name was specified
 if [[ $1 ]]; then

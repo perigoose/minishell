@@ -6,7 +6,7 @@
 /*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/20 14:47:25 by sthirry           #+#    #+#             */
-/*   Updated: 2026/03/03 13:09:26 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/03/10 15:47:58 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,6 +84,5 @@ int	builtin_export(t_shell *shell, char **argv)
 			export_mark(shell, argv[i]);
 		i++;
 	}
-	shell->exit_status = status;
 	return (status);
 }

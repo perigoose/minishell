@@ -82,13 +82,10 @@ int	main(int argc, char **argv, char **envp)
 			// TODO: free_ast(ast) if needed
 			continue ;
 		}
-		exec_node(ast, &shell);
+		shell.exit_status = exec_node(ast, &shell);
 	}
 	if (shell.is_interactive)
-	{
 		rl_clear_history();
-		builtin_exit(&shell, NULL);
-	}
 	// Q: When we exit, do we return the exit status or 0 to the next shell?
 	// TODO: Free everything in shell
 	// env_clear(shell.env);
