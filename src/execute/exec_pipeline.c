@@ -45,7 +45,7 @@ static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd
 	}
 	cmd_to_execute = (t_cmd *)cmd_list->content;
 	expand_argv(cmd_to_execute, shell);
-	if (handle_redirections(cmd_to_execute->redirs) == FAILURE)
+	if (handle_redirections(cmd_to_execute->redirs, shell) == FAILURE)
 		exit(1);
 	if (is_builtin(cmd_to_execute->argv[0]))
 		exit(run_builtin_func(cmd_to_execute, shell));

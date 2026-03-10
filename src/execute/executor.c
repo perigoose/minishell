@@ -68,7 +68,7 @@ int	exec_simple_command(t_cmd *cmd, t_shell *shell)
 
 	// TODO: expansion
 	set_up_child_signals();
-	if (handle_redirections(cmd->redirs) == FAILURE)
+	if (handle_redirections(cmd->redirs, shell) == FAILURE)
 		exit(1);
 	if (ft_strchr(cmd->argv[0], '/'))
 		path = cmd->argv[0];

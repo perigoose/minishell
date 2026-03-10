@@ -20,6 +20,8 @@
 - [ ] Unexported variables
 - [ ] Check that all errors go to stderr
 - [ ] Pass tester
+- [ ] Verifier cas avec les outfiles
+- [ ] Repasser tout le tester sans $TESTER_DIR dans mon environnement
 - [ ] Test edge cases (link in README)
 - [ ] Solve all issues in this document
 - [ ] Error handling / Prevent leaks / Valgrind

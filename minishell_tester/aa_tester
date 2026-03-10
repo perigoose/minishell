@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
-MISH_DIR="$HOME/code/minishell"
-MISH="$MISH_DIR/minishell"
+export MISH_DIR="$HOME/code/minishell"
 export TESTER_DIR="$MISH_DIR/minishell_tester"
+MISH="$MISH_DIR/minishell"
 
 # Run a specific test if the file name was specified
 if [[ $1 ]]; then
@@ -22,10 +22,14 @@ fi
 
 chmod 000 $MISH_DIR/minishell_tester/test_files/invalid_permission
 
-reset_permissions() {
+cleanup() {
     chmod 666 "$MISH_DIR/minishell_tester/test_files/invalid_permission"
+	rm -rf "$TESTER_DIR/outfiles"
+	rm -rf "$TESTER_DIR/mini_outfiles"
+	rm -rf "$TESTER_DIR/bash_outfiles"
 }
-trap reset_permissions EXIT
+
+trap cleanup EXIT
 
 dirs=("outfiles" "mini_outfiles" "bash_outfiles")
 for dir in "${dirs[@]}"; do
@@ -112,10 +116,6 @@ for testfile in ${test_lists[*]}; do
 
 	done < $testfile
 done
-
-rm -rf "$TESTER_DIR/outfiles"
-rm -rf "$TESTER_DIR/mini_outfiles"
-rm -rf "$TESTER_DIR/bash_outfiles"
 
 if [[ "$total_passed" == "$total_tests" ]]; then
 	echo -e "\n\033[39;102m SUCCESS \033[m"

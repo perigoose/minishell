@@ -250,7 +250,7 @@ int				exec_pipeline(t_node *node, t_shell *shell);
 int				exec_simple_command(t_cmd *cmd, t_shell *shell);
 
 // exectue/redirections.c
-int				handle_redirections(t_redir *redirs);
+int				handle_redirections(t_redir *redirs, t_shell *shell);
 
 /* ********************************* */
 /*             expansion             */

@@ -51,7 +51,7 @@ int	exec_builtin_parent(t_cmd *cmd, t_shell *shell)
 	saved_stdin = dup(STDIN_FILENO);
 	saved_stdout = dup(STDOUT_FILENO);
 	// Q: Are we sure this won't alter the existing fds in case of failure?
-	if (!handle_redirections(cmd->redirs))
+	if (!handle_redirections(cmd->redirs, shell))
 		status = 1;
 	else
 		status = run_builtin_func(cmd, shell);
