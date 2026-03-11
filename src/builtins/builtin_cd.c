@@ -15,7 +15,8 @@
 static char	*get_cd_path(t_shell *shell, char **argv)
 {
 	char	*path;
-	if (!argv[1])
+
+	if (!argv[1] || (argv[1][0] == '~' && !argv[1][1]))
 	{
 		path = get_env_variable_value("HOME", shell->env);
 		if (!path)
@@ -27,8 +28,8 @@ static char	*get_cd_path(t_shell *shell, char **argv)
 	// NOTE: It works now! Check in the AST how we manage to keep a null string
 	else if (!*argv[1])
 	{
-			ft_putendl_fd("mish: cd: null directory", 2);
-			return (NULL);
+		ft_putendl_fd("mish: cd: null directory", 2);
+		return (NULL);
 	}
 	else if (argv[1][0] == '-' && !argv[1][1])
 	{

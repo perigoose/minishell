@@ -13,6 +13,7 @@ else
 		"$TESTER_DIR/pipes"
 		"$TESTER_DIR/redirects"
 		"$TESTER_DIR/extras"
+		"$TESTER_DIR/quotes"
 	)
 fi
 
@@ -56,6 +57,9 @@ for testfile in ${test_lists[*]}; do
 	echo -e "\033[1;30;46m $(basename ${testfile^^}) \033[m\n"
 
 	while read teste; do
+
+		[[ "$teste" =~ ^$ ]] || [[ "$teste" =~ ^# ]] && continue
+
 		((++total_tests))
 
 		rm -rf "$TESTER_DIR/outfiles/*"
