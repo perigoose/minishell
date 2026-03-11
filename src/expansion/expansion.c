@@ -107,6 +107,34 @@ static char	*expand_segments(t_word_segment *segments, t_shell *shell)
 	return (result);
 }
 
+static void remove_argv_at(t_cmd *cmd, int i)
+{
+	while (cmd->argv[i + 1])
+	{
+		cmd->argv[i] = cmd->argv[i + 1];
+		cmd->arg_segments[i] = cmd->arg_segments[i + 1];
+		i++;
+	}
+	cmd->argv[i] = NULL;
+	cmd->arg_segments[i] = NULL;
+}
+
+static int was_quoted(t_cmd *cmd, int i)
+{
+    t_word_segment *seg;
+
+    if (!cmd->arg_segments || !cmd->arg_segments[i])
+        return (0);
+    seg = cmd->arg_segments[i];
+    while (seg)
+    {
+        if (seg->quote_type != UNQUOTED)
+            return (1);
+        seg = seg->next;
+    }
+    return (0);
+}
+
 void	expand_argv(t_cmd *cmd, t_shell *shell)
 {
 	int		i;
@@ -120,7 +148,16 @@ void	expand_argv(t_cmd *cmd, t_shell *shell)
 		else
 			expanded = expand_raw(cmd->argv[i], shell);
 		free(cmd->argv[i]);
-		cmd->argv[i] = expanded;
-		i++;
+		// TOCHECK: was_quoted(cmd, i) : car "$lol" doit rester "" dans argv (bash conserve les mots quotés vides), alors que $lol sans quotes doit disparaître
+		if (!*expanded && !was_quoted(cmd, i))
+		{
+			free(expanded);
+			remove_argv_at(cmd, i);
+		}
+		else
+		{
+			cmd->argv[i] = expanded;
+			i++;
+		}
 	}
 }

@@ -82,6 +82,7 @@ How should we handle syntax errors (lexer & parser): ignore ? make it fail ?
 
 - [ ] Test redirections & fds (when file does not exist, weird ones 1<, 2<, ...)
 - [ ] https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
+- [ ] Symbolic links (cf. lstat)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -96,6 +97,20 @@ How should we handle syntax errors (lexer & parser): ignore ? make it fail ?
 - [ ] CHECK: Quote Removal -> execve should not receive them
 - [ ] Test expansion of `$CMD`
 
+## Refactor arg segments ?
+
+typedef struct s_arg
+{
+    char            *value;
+    t_word_segment  *segments;
+}   t_arg;
+
+Et cmd->args serait un t_arg ** (tableau NULL-terminated).
+
+Mais — ça casse execve(path, cmd->argv, envp) qui attend un char **.
+Tu devrais construire un char ** juste avant execve. C'est un trade-off.
+
+Vu que t'es en minishell et que ça marche déjà, je toucherais pas à cette archi. Le vrai gain serait minime pour le refactor que ça implique.
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 ## Heredocs (not working or not tested yet)
@@ -174,6 +189,8 @@ minishell: dup2: Bad file descriptor
 
 ## TESTS
 
+- [ ] `| ls` does not give a syntax error (but it should)
+- [ ] Prevent ctrl-r (back-i-search) from glitching
 - [ ] Nettoyer toute la logique (i.e exit statuses)
 - [ ] Command + redir + end of command (e.g. `echo Hello > file World`)
 - [ ] Multiple redirections (e.g. `echo lucas > 1 > 2`)
@@ -212,7 +229,7 @@ minishell: dup2: Bad file descriptor
     - [ ] Display current location
     - [ ] Update $SHLVL
     - [ ] Handle aliases
-    - [ ] Prevent ctrl-r (back-i-search) from glitching
+    - [ ] Change printf to fprintf
 
 - Probably not necessary:
     - [ ] Some errors give line indicators in non-interactive mode (export, cd)

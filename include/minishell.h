@@ -30,6 +30,7 @@
 # include <stdio.h> // macro FILE needed by brew readline on macOS
 # include <stdlib.h>
 # include <unistd.h>
+# include <sys/stat.h>
 # include <readline/readline.h>
 # include <readline/history.h>
 
@@ -117,7 +118,6 @@ typedef struct s_cmd
 	char			**argv;	// ['echo', '-n', NULL]
 	t_redir			*redirs;
 	t_word_segment	**arg_segments;
-	// char			*path;	// '/bin/ls'
 }	t_cmd;
 
 // Nodes are operators
@@ -247,6 +247,7 @@ int				exec_builtin_parent(t_cmd *cmd, t_shell *shell);
 int				exec_pipeline(t_node *node, t_shell *shell);
 
 // execute/executor.c
+// NOTE: Rename exec_child ?
 int				exec_simple_command(t_cmd *cmd, t_shell *shell);
 
 // exectue/redirections.c
@@ -290,10 +291,6 @@ t_word_segment	*new_word_segment(char *str, t_quote_type quote_type);
 /* ***************************** */
 /*             Other             */
 /* ***************************** */
-
-// errors.c
-void			cmd_error(char **args);
-void			stub_error(void);
 
 // heredoc.c
 int				collect_heredocs(t_node *ast, t_shell *shell);

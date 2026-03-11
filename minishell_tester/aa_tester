@@ -63,14 +63,14 @@ for testfile in ${test_lists[*]}; do
 		MINI_OUTPUT=$(echo -e "$teste" | $MISH)
 		MINI_EXIT_CODE=$?
 		MINI_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/mini_outfiles" &>/dev/null)
-		MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MISH 2>&1 > /dev/null | grep -o '[^:]*$' )
+		MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mish: //' )
 
 		rm -rf "$TESTER_DIR/outfiles/*"
 		rm -rf "$TESTER_DIR/bash_outfiles/*"
 		BASH_OUTPUT=$(echo -e "$teste" | bash)
 		BASH_EXIT_CODE=$?
 		BASH_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/bash_outfiles" &>/dev/null)
-		BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | grep -o '[^:]*$' | head -n1)
+BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | sed -E 's/^(bash: line [0-9]+: |bash: )//')
 
 		OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mini_outfiles" "$TESTER_DIR/bash_outfiles")
 
@@ -105,7 +105,7 @@ for testfile in ${test_lists[*]}; do
 
 		if [[ "$MINI_ERROR_MSG" != "$BASH_ERROR_MSG" ]]; then
 			echo -e "\033[31mMISH error = |$MINI_ERROR_MSG|"
-			echo -e "\033[32mbash error = |$BASH_ERROR_MSG|\n"
+			echo -e "\033[32mBASH error = |$BASH_ERROR_MSG|\n"
 		fi
 
 		if [[ $is_test_ok -eq 0 ]]; then
