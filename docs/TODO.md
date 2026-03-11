@@ -17,17 +17,25 @@
 - [x] Non-interactive mode
 - [x] Tester
 - [x] Word Splitting
-- [ ] Unexported variables
-- [ ] Check that all errors go to stderr
-- [ ] Pass tester
+- [x] Repasser tout le tester sans $TESTER_DIR dans mon environnement
+- [x] Pass tester (automatic tests)
+- [x] Check that all errors go to stderr
+- [ ] Handle unexported variables
 - [ ] Verifier cas avec les outfiles
-- [ ] Repasser tout le tester sans $TESTER_DIR dans mon environnement
+- [ ] Pass tester (manual tests)
 - [ ] Test edge cases (link in README)
 - [ ] Solve all issues in this document
 - [ ] Error handling / Prevent leaks / Valgrind
 - [ ] Clean the code (including exit statuses) / Norminette
 - [ ] Wildcard (BONUS)
 - [ ] Verifier commentaires PR + ma TODO sur la PR
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+## My tests
+
+- [x] `exit >/dev/null`
+- [x] `exit 2>/dev/null`
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -220,6 +228,8 @@ minishell: dup2: Bad file descriptor
     - [ ] Bash goes to symlinks (`/etc`, using `$PWD` ?) but minishell goes to the symlinked directory (`/private/env`, using `getcwd()`)
 
 - Could be nice:
+    - [ ] $$
+    - [ ] Weird redirect shell
     - [ ] cd -
     - [ ] Interactive mode with `-c` (apparently, it is not expected)
     - [ ] Positional parameters (incl. $0)

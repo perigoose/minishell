@@ -79,6 +79,14 @@ void	err_cmd_is_dir(t_cmd *cmd)
 	exit(126);
 }
 
+void	err_cmd_no_such_file(t_cmd *cmd)
+{
+	ft_putstr_fd("mish: ", 2);
+	ft_putstr_fd(cmd->argv[0], 2);
+	ft_putendl_fd(": No such file or directory", 2);
+	exit(127);
+}
+
 void	err_cmd_no_permission(t_cmd *cmd)
 {
 	ft_putstr_fd("mish: ", 2);
@@ -103,6 +111,8 @@ int	exec_simple_command(t_cmd *cmd, t_shell *shell)
 		err_cmd_not_found(cmd);
 	if (is_directory(path))
 		err_cmd_is_dir(cmd);
+	if (access(path, F_OK) == -1)
+		err_cmd_no_such_file(cmd);
 	if (access(path, X_OK) == -1)
 		err_cmd_no_permission(cmd);
 	envp = env_list_to_array(shell->env);

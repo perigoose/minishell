@@ -46,7 +46,7 @@ int	builtin_exit(t_shell *shell, char **argv)
 	long long	status;
 
 	if (shell->is_interactive)
-		ft_putendl_fd("exit", 1);
+		ft_putendl_fd("exit", 2);
 	// Dans quels cas a-t-on !argv[1] ?
 	if (!argv || !argv[1])
 	{
