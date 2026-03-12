@@ -18,7 +18,7 @@
 - [x] Repasser tout le tester sans $TESTER_DIR dans mon environnement
 - [x] Pass tester (automatic tests)
 - [x] Check that all errors go to stderr
-- [ ] Heredocs
+- [ ] Test and fix Heredocs
 - [ ] Unexported variables
 - [ ] Cleaning and leaks
 - [ ] Prio
@@ -28,7 +28,7 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Heredocs
+# Test and fix Heredocs
 
 -> Not working or not tested yet
 
