@@ -1,13 +1,6 @@
 #include "minishell.h"
 
-// peri
-// NOTE: exit() has to handle custom exit codes ("exit 42")
-// int	builtin_exit(void)
-// {
-// 	ft_putstr_fd("exit\n", 2);
-// 	exit(0);
-// }
-
+// c'est pas juste un genre de ft_atoll ? Si oui, prendre dans ma libft (ou push_swap)
 static int	parse_exit_status(char *str, long long *result)
 {
 	int			sign;
@@ -36,32 +29,32 @@ static int	parse_exit_status(char *str, long long *result)
 	return (0);
 }
 
-// FIX: This segfaults on ctrl-D
 int	builtin_exit(t_shell *shell, char **argv)
 {
 	long long	status;
 
-	printf("exit\n");
-	if (!argv[1])
+	if (shell->is_interactive)
+		ft_putendl_fd("exit", 2);
+	// Dans quels cas a-t-on !argv[1] ?
+	if (!argv || !argv[1])
 	{
 		shell->running = 0;
+		// est-ce vraiment l'exit status qu'il faut renvoyer ici?
 		return (shell->exit_status);
 	}
 	if (parse_exit_status(argv[1], &status))
 	{
-		printf("minishell: exit: %s: numeric argument required\n", \
-				argv[1]);
+		ft_putstr_fd("mish: exit: ", 2);
+		ft_putstr_fd(argv[1], 2);
+		ft_putendl_fd(": numeric argument required", 2);
 		shell->running = 0;
-		shell->exit_status = 255;
-		return (255);
+		return (2);
 	}
 	if (argv[2])
 	{
-		printf("minishell: exit: too many arguments\n");
-		shell->exit_status = 1;
-		return (1);
+		ft_putendl_fd("mish: exit: too many arguments", 2);
+		return (2);
 	}
 	shell->running = 0;
-	shell->exit_status = (unsigned char)status;
-	return (shell->exit_status);
+	return ((unsigned char)status);
 }

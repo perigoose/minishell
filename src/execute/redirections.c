@@ -4,7 +4,7 @@ static int	apply_heredoc_redir(t_redir *redir)
 {
 	if (dup2(redir->heredoc_fd, STDIN_FILENO) == -1)
 	{
-		perror("minishell: dup2");
+		perror("mish: dup2");
 		return (FAILURE);
 	}
 	close(redir->heredoc_fd);
@@ -24,7 +24,7 @@ static int	apply_fd_redir(t_redir *redir)
 	target_fd = ft_atoi(redir->file + 1);
 	if (dup2(target_fd, redir->fd_org) == -1)
 	{
-		perror("minishell: dup2");
+		perror("mish: dup2");
 		return (FAILURE);
 	}
 	return (SUCCESS);
@@ -42,49 +42,44 @@ static int	apply_file_redir(t_redir *redir)
 	else if (redir->type == APPEND)
 		fd = open(redir->file, O_WRONLY | O_CREAT | O_APPEND, 0644);
 	if (fd == -1)
-		return (perror(redir->file), 0);
+	{
+		ft_putstr_fd("mish: ", 2);
+		perror(redir->file);
+		return (0);
+	}
 	if (dup2(fd, redir->fd_org) == -1)
 	{
 		close(fd);
-		perror("minishell: dup2");
+		perror("mish: dup2");
 		return (0);
 	}
 	close(fd);
 	return (SUCCESS);
 }
 
-// TODO: so many edge cases
-int	apply_single_redir(t_redir *redir)
+// TODO: Many edge cases
+int	handle_redirections(t_redir *redirs, t_shell *shell)
 {
-		if (redir->type == HEREDOC)
-			return (apply_heredoc_redir(redir));
-		// TEST: If a file is called '&sthg', it should be fine because the shell will go fd mode except if the filename is quoted !
-		// FIX: A heredoc could also meet this condition
-		if (redir->file[0] == '&')
-			return (apply_fd_redir(redir));
-		return (apply_file_redir(redir));
-}
+ 	char	*expanded;
+	int		ret;
 
-int	handle_redirections(t_redir *redirs)
-{
 	while (redirs)
 	{
 		if (redirs->type == HEREDOC)
-		{
-			if (apply_heredoc_redir(redirs) == FAILURE)
-				return (FAILURE);
-		}
-		// TEST: If a file is called '&sthg', it should be fine because the shell will go fd mode except if the filename is quoted !
-		else if (redirs->file[0] == '&')
-		{
-			if (apply_fd_redir(redirs) == FAILURE)
-				return (FAILURE);
-		}
+			return (apply_heredoc_redir(redirs));
+		expanded = expand_raw(redirs->file, shell);
+		if (!expanded)
+			return (FAILURE);
+		free(redirs->file);
+		redirs->file = expanded;
+		// TEST: If a file is called '&sthg', it should be fine because the shell will go with fd mode except if the filename is quoted !
+		// FIX: A heredoc could also meet this condition
+		if (redirs->file[0] == '&')
+			ret = apply_fd_redir(redirs);
 		else
-		{
-			if (apply_file_redir(redirs) == FAILURE)
-				return (FAILURE);
-		}
+			ret = apply_file_redir(redirs);
+		if (ret != SUCCESS)
+			return (FAILURE);
 		redirs = redirs->next;
 	}
 	return (SUCCESS);

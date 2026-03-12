@@ -1,51 +1,60 @@
 #include "minishell.h"
 
-static char	**update_argv(char **argv, int len, char *word)
+static int	count_argv(char **argv)
 {
-	char	**new_argv;
-	int		i;
-
-	new_argv = malloc((len + 2) * sizeof(char *));
-	i = 0;
-	while (i < len)
-	{
-		new_argv[i] = argv[i];
-		i++;
-	}
-	new_argv[i] = ft_strdup(word);
-	if (!new_argv[i++])
-	{
-		free(new_argv);
-		return (NULL);
-	}
-	new_argv[i] = NULL;
-	return (new_argv);
-}
-
-// NOTE: Maybe the "proper" way would be to use a linked list, and put into a char** at the very end
-static char	**append_arg(char **argv, char *word)
-{
-	char	**new_argv;
-	int		len;
+	int	len;
 
 	len = 0;
 	while (argv && argv[len])
 		len++;
-	new_argv = update_argv(argv, len, word);
-	if (!new_argv)
-		return (NULL);
-	free(argv);
-	return (new_argv);
+	return (len);
+}
+
+static t_word_segment	*dup_segments(t_word_segment *segments)
+{
+	t_word_segment	*head;
+
+	head = NULL;
+	while (segments)
+	{
+		add_word_segment_back(&head, new_word_segment(ft_strdup(segments->str), segments->quote_type));
+		segments = segments->next;
+	}
+	return (head);
+}
+
+static int	grow_arrays(t_cmd *cmd, int len, t_token *token)
+{
+	char			**nargv;
+	t_word_segment	**nsegments;
+
+	nargv = malloc((len + 2) * sizeof(char *));
+	nsegments = malloc((len + 2) * sizeof(t_word_segment *));
+	if (!nargv || !nsegments)
+		return (0);
+	if (len > 0)
+	{
+		ft_memcpy(nargv, cmd->argv, len * sizeof(char *));
+		ft_memcpy(nsegments, cmd->arg_segments, len * sizeof(t_word_segment *));
+	}
+	nargv[len] = ft_strdup(token->content);
+	nargv[len + 1] = NULL;
+	nsegments[len] = dup_segments(token->segments);
+	nsegments[len + 1] = NULL;
+	free(cmd->argv);
+	free(cmd->arg_segments);
+	cmd->argv = nargv;
+	cmd->arg_segments = nsegments;
+	return (1);
 }
 
 int	handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token)
 {
-	char	**tmp;
+	int	len;
 
-	tmp = append_arg(cmd->argv, (*token)->content);
-	if (!tmp)
+	len = count_argv(cmd->argv);
+	if (!grow_arrays(cmd, len, *token))
 		return (0);
-	cmd->argv = tmp;
 	*token = (*token)->next;
 	return (1);
 }

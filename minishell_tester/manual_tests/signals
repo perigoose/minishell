@@ -4,33 +4,33 @@ CTRL+\
 CTRL+C, CTRL+C, CTRL+C, exit
 CTRL+C, CTRL+C, CTRL+C, Ctrl+D
 
-cat | ls # testar dando depois:
+cat | ls # test with these:
 #- Enter
 #- Ctrl+D
 #- Ctrl+\
 #- Ctrl+C
 
-grep oi | ls # testar dando depois:
+grep hi | ls # test with these:
 #- Enter + Ctrl+D
 #- Ctrl+D
-#- "oi" + Enter + Ctrl+D
+#- "hi" + Enter + Ctrl+D
 #- Ctrl+\
 #- Ctrl+C
-#- "oi" + Enter + Ctrl+\
+#- "hi" + Enter + Ctrl+\
 
-./test_files/loop.out # finalizar com:
+./test_files/loop.out # End with:
 #- Ctrl+C
 #- Ctrl+\  -> workspaces: ^\Quit\n
 #- Ctrl+D  -> não faz nada
 
 ./test_files/loop.out | ls
-# finalizar com:
+# End with:
 #- Ctrl+C
 #- Ctrl+\
 #- Ctrl+D
 
 ls | ./test_files/loop.out
-# finalizar com:
+# End with:
 #- Ctrl+C
 #- Ctrl+\
 #- Ctrl+D

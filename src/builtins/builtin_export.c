@@ -20,7 +20,9 @@ static int	is_valid_id(char *str)
 
 static void	export_err(char *arg)
 {
-	printf("minishell: export: '%s': not a valid identifier\n", arg);
+	ft_putstr_fd("mish: export: `", 2);
+	ft_putstr_fd(arg, 2);
+	ft_putendl_fd("': not a valid identifier", 2);
 }
 
 static void	export_assign(t_shell *shell, char *arg)
@@ -70,6 +72,5 @@ int	builtin_export(t_shell *shell, char **argv)
 			export_mark(shell, argv[i]);
 		i++;
 	}
-	shell->exit_status = status;
 	return (status);
 }

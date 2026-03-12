@@ -10,6 +10,5 @@ int	builtin_unset(t_shell *shell, char **argv)
 		env_remove(&shell->env, argv[i]);
 		i++;
 	}
-	shell->exit_status = 0;
 	return (0);
 }

@@ -16,7 +16,7 @@ static void	heredoc_child(t_redir *redir, int write_fd, t_shell *shell)
 		}
 		if (redir->expand_heredoc == 1)
 		{
-			line_expanded = expand_string(line, shell);
+			line_expanded = expand_raw(line, shell);
 			free(line);
 			line = line_expanded;
 		}
