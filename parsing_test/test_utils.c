@@ -45,7 +45,7 @@ const char	*get_node_name(int type)
 void	print_tokens(t_token *tokens)
 {
 	if (!tokens)
-		ft_printf("No tokens!\n");
+		ft_putendl_fd("No tokens!", 1);
 	while (tokens)
 	{
 		if (tokens->content && !is_redir_token(tokens->type))
