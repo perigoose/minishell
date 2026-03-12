@@ -136,22 +136,21 @@ typedef struct s_node
 
 typedef struct s_env
 {
-	char			*key;			// variable name(PATH, HOME)
-	char			*value;			// value (/usr/bin)
-	int				is_exported;	// whether execve considers it
+	char			*key;
+	char			*value;
+	int				is_exported;
 	struct s_env	*next;
 }	t_env;
 
 typedef struct s_shell
 {
 	char		*prompt;
-	t_env		*env;			// linked list of environment variables
-	// TODO: is it really necessary ?
-	// TODO: rename to last_status ?
-	int			exit_status;	// for $?, updates after every command.
-	int			running;		// Boolean to set to 0 when we want to exit the shell REPL
+	t_env		*env;
+	int			exit_status;
+	int			running;
 	t_node		*ast_root;
 	int			is_interactive;
+	int			line_number;
 }	t_shell;
 
 /* ********************************************* */

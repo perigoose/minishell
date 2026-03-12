@@ -57,7 +57,10 @@ int	main(int argc, char **argv, char **envp)
 		// EOF (ctrl+D) en interactif
 		// End of pipe / file en non-interactif
 		if (!line)
+		{
+			builtin_exit(&shell, NULL);
 			break ;
+		}
 		if (!*line)
 		{
 			// free is necessary here because because a malloc has been done even with ""

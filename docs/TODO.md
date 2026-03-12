@@ -28,76 +28,42 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
+- [ ] Heredoc: quoted EOF prevent expansion
+- [ ] Heredocs: SQ are expanded
+- [ ] Herodocs: delimiters `$a` and `'$a'`
+- [ ] $? dans le heredoc doit être évalué au moment de la lecture:
+    ```bash
+    false
+    cat << EOF
+    exit code: $?
+    EOF
+    ```
+
 # Test and fix Heredocs
 
--> Not working or not tested yet
-
-- [ ] Fix the signal issue
-- [ ] In heredocs, Quoted EOF -> no expansion
-- [ ] ⚠︎ In heredocs, SQ ARE expanded !
-- [ ] Test behavior of heredocs with signals
-- [ ] Update signal functions to sigaction
+- [ ] Quoted EOF should prevent expansion
+- [ ] Add line numbers
 - [ ] Send warning when heredoc receives a ctrl-D instead of an EOF
-- [ ] Autres tests: https://claude.ai/chat/b77eb1e8-e311-48c4-9beb-f04284b97d16
-- [ ] Tester delimiter = `$VAR`
-- [ ] Check that we comply with global variable requirement
+        bash: warning: here-document at line 29 delimited by end-of-file (wanted `eof')
+- [ ] Test signals (there are issues, signal should use sigaction, check that we comply with global var requirement)
+- [ ] Test: https://claude.ai/chat/b77eb1e8-e311-48c4-9beb-f04284b97d16
+- [ ] Tester (manual, implement auto)
+- [ ] Be able to paste full heredoc ?
+- [ ] Heredoc + pipe
+    ```bash
+    cat << eof | tr a-z A-Z
+    > hello world
+    > eof
+    minishell: dup2: Bad file descriptor
+    ```
+- [ ] Taille du pipe buffer du pipe
+    Le pipe a une taille max (65536 octets = 64 Ko sous linux).
+    En collant un heredoc enorme, on remplit le pipe (write(fd[1], line, len)).
+    Une fois plein, write() va se bloquer (block) en attendant que l'autre cote soit lu...
+    Mais la commande n'etant pas lance, le minishell va freeze (deadlock).
+    Parade 1: Tout garder en mémoire (gros char *, liste chaînée) au debut et ne creer et remplir le pipe qu'au moment du fork() juste avant l'exécution
+    Parade 2: Faire un fork() pendant la collecte du heredoc : l'enfant lit le prompt et écrit dans le pipe, et le parent attend (pas compris)
 
-## Tout copier DIRECTEMENT Ne marche pas:
-
-```bash
-cat << EOF
-hello
-world
-EOF
-```
-
-## A essayer avec l'expansion de variables
-
-```bash
-NAME="toto"
-cat << EOF
-Hello $NAME
-EOF
-```
-
-## PAS d'expansion si le délimiteur est quoté
-
-```bash
-cat << 'EOF'
-Hello $NAME
-$?
-EOF
-```
-
-## $? dans le heredoc doit être évalué au moment de la lecture
-
-```bash
-false
-cat << EOF
-exit code: $?
-EOF
-# Attendu: exit code: 1  (bash évalue $? au moment du readline, pas de l'exec)
-```
-
-## heredoc + pipe
-
-```bash
-cat << eof | tr a-z A-Z
-> hello world
-> eof
-minishell: dup2: Bad file descriptor
-```
-
-## Probleme: taille du buffer du pipe
-
-- Le pipe a une taille max (65536 octets = 64 Ko sous linux)
-
-- En collant un heredoc enorme, on remplit le pipe (write(fd[1], line, len))
-  Une fois plein, write() va se bloquer (block) en attendant que l'autre cote soit lu...
-  Mais la commande n'etant pas lance, le minishell va freeze (deadlock).
-
-- Parade 1: Tout garder en mémoire (gros char *, liste chaînée) au debut et ne creer et remplir le pipe qu'au moment du fork() juste avant l'exécution
-- Parade 2: Faire un fork() pendant la collecte du heredoc : l'enfant lit le prompt et écrit dans le pipe, et le parent attend (pas compris)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -146,6 +112,7 @@ Eviter de toucher: gain minime, gros refactor.
 
 # Prio
 
+- [ ] Add line numbers to all errors
 - [ ] Mish `exports` empty variables but bash does not (`export a` should not work, but `export a=` should work!)
 - [ ] Variables that are not exported (and being able to expand, unset them) -- They should not show in env...
       But are we actually supposed to make them work ? Because IDK if `a=1`. But yeah we kind of have to, right? To be able to `export a` for example, which doesn't work at the moment
@@ -153,7 +120,6 @@ Eviter de toucher: gain minime, gros refactor.
     -> should we put the shell variables somewhere in memory ?
     -> or should unset only be used for environment variables ?
 - [ ] Mish does not print on several line: `printf '<%s>\n' $A` (except with `"$A"`)
-- [ ] Exit prints nothing on ctrl-D
 - [ ] `1>&2` makes our minishell crash
 - [ ] Closed fds (the command can fail or have an unexpected behavior)
 - [ ] Assignment & command on a same line (w/ and w/o export)
@@ -203,6 +169,7 @@ How should we handle syntax errors ?
 - [ ] Change printf to fprintf
 - [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
 - [ ] In env, bash shows `\E` and mish shows `^[` in variables like LESSTERMCAP
+- [ ] Other execution modes (`bash -c`, `bash script`)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
