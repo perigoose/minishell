@@ -35,6 +35,7 @@ char	*get_display_path(t_shell *shell)
 }
 
 // OPTIONAL: Replace "minishell" by hostname
+// TODO: Utiliser un ft_strjoinfree a la place
 void	build_prompt(t_shell *shell)
 {
 	char	*user;
@@ -45,13 +46,13 @@ void	build_prompt(t_shell *shell)
 		user = "user";
 	cwd = get_display_path(shell);
 	// TODO: update to ft_strjoinfree?
-	shell->prompt = ft_strjoin("\033[1;30;41m", user);
-	shell->prompt = ft_strjoin(shell->prompt, "@minishell\033[22;33;49m ");
+	shell->prompt = ft_strjoin("\001\033[1;30;41m\002", user);
+	shell->prompt = ft_strjoin(shell->prompt, "@minishell\001\033[22;33;49m\002 ");
 	shell->prompt = ft_strjoin(shell->prompt, cwd);
 	if (shell->exit_status)
 	{
-		shell->prompt = ft_strjoin(shell->prompt, "\033[31m ");
+		shell->prompt = ft_strjoin(shell->prompt, "\001\033[31m\002 ");
 		shell->prompt = ft_strjoin(shell->prompt, ft_itoa(shell->exit_status));
 	}
-	shell->prompt = ft_strjoin(shell->prompt, "\033[m $ ");
+	shell->prompt = ft_strjoin(shell->prompt, "\001\033[m\002 $ ");
 }

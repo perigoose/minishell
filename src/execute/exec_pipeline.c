@@ -40,11 +40,15 @@ static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd
 	{
 		close(pipefd[0]);
 		if (dup2(pipefd[1], STDOUT_FILENO) == -1)
-			stub_error();
+			perror("dup2");
 		close(pipefd[1]);
 	}
 	cmd_to_execute = (t_cmd *)cmd_list->content;
-	if (handle_redirections(cmd_to_execute->redirs) == FAILURE)
+	expand_argv(cmd_to_execute, shell);
+	// la aussi, comme pour les commandes simples, des checks sont surement redondants
+	if (!cmd_to_execute->argv || !cmd_to_execute->argv[0] || !*cmd_to_execute->argv[0])
+		exit(0);
+	if (handle_redirections(cmd_to_execute->redirs, shell) == FAILURE)
 		exit(1);
 	if (is_builtin(cmd_to_execute->argv[0]))
 		exit(run_builtin_func(cmd_to_execute, shell));

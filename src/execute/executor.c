@@ -35,12 +35,14 @@ static char	*select_first_valid_path(char *cmd, char **paths)
 	return (NULL);
 }
 
-static char	*find_path(char *cmd, t_env *env)
+static char	*resolve_path(char *cmd, t_env *env)
 {
 	char	*path_var;
 	char	**paths;
 	char	*path;
 
+	if (ft_strchr(cmd, '/'))
+		return (cmd);
 	path_var = get_env_variable_value("PATH", env);
 	if (!path_var)
 		return (NULL);
@@ -52,32 +54,70 @@ static char	*find_path(char *cmd, t_env *env)
 	return (path);
 }
 
-// TODO: Errors (command not found, permissions...)
-// TODO: Relative paths
-// TODO: Redirections
-// TODO: Add checks for cmd->argv not NULL?
-// TODO: Do we really need to recheck the path in this function?
-// TODO: We might need to remove builtin logic from here and directly add it to the path
-// NOTE: Alternative_name: exec_child?
-// CHECK: access OK + execve FAIL => often a 126 (permission errors)
-// TEST: 126 ? 127 ? sthg else ?
+static int	is_directory(const char *path)
+{
+	struct stat	buf;
+
+	if (stat(path, &buf) == -1)
+		return (0);
+	return (S_ISDIR(buf.st_mode));
+}
+
+void	err_cmd_not_found(t_cmd *cmd)
+{
+	ft_putstr_fd("mish: ", 2);
+	ft_putstr_fd(cmd->argv[0], 2);
+	ft_putendl_fd(": command not found", 2);
+	exit(127);
+}
+
+void	err_cmd_is_dir(t_cmd *cmd)
+{
+	ft_putstr_fd("mish: ", 2);
+	ft_putstr_fd(cmd->argv[0], 2);
+	ft_putendl_fd(": Is a directory", 2);
+	exit(126);
+}
+
+void	err_cmd_no_such_file(t_cmd *cmd)
+{
+	ft_putstr_fd("mish: ", 2);
+	ft_putstr_fd(cmd->argv[0], 2);
+	ft_putendl_fd(": No such file or directory", 2);
+	exit(127);
+}
+
+void	err_cmd_no_permission(t_cmd *cmd)
+{
+	ft_putstr_fd("mish: ", 2);
+	ft_putstr_fd(cmd->argv[0], 2);
+	ft_putendl_fd(": Permission denied", 2);
+	exit(126);
+}
+
+// CHECK: Check nulls, empty... (cmd->argv, cmd->argv[0]) ?
+// CHECK: Do we really need to recheck the path in this function?
+// TODO: many leaks? Do we care as we are in a child process and the OS will free everything at exit ?
 int	exec_simple_command(t_cmd *cmd, t_shell *shell)
 {
 	char	*path;
 	char	**envp;
 
-	// TODO: expansion
 	set_up_child_signals();
-	if (handle_redirections(cmd->redirs) == FAILURE)
+	if (handle_redirections(cmd->redirs, shell) == FAILURE)
 		exit(1);
-	if (ft_strchr(cmd->argv[0], '/'))
-		path = cmd->argv[0];
-	else
-		path = find_path(cmd->argv[0], shell->env);
-	if (!path || access(path, X_OK))
-		cmd_error(cmd->argv);
+	path = resolve_path(cmd->argv[0], shell->env);
+	if (!path)
+		err_cmd_not_found(cmd);
+	if (is_directory(path))
+		err_cmd_is_dir(cmd);
+	if (access(path, F_OK) == -1)
+		err_cmd_no_such_file(cmd);
+	if (access(path, X_OK) == -1)
+		err_cmd_no_permission(cmd);
 	envp = env_list_to_array(shell->env);
 	execve(path, cmd->argv, envp);
+	// CHECK: When do we enter here ? Is it a 126 ?
 	perror("execve");
 	free_array(envp);
 	if (path != cmd->argv[0])

@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 14:24:44 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/24 11:48:11 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/03/11 11:07:53 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,9 +17,11 @@ static int	exec_single_cmd_node(t_node *node, t_shell *shell)
 	pid_t	pid;
 	int		status;
 
-	expand_argv(node->cmd->argv, shell);
-	// If command is empty after expansion, bash should do nothing and send back 0 (are we sure?)
-	if (!node->cmd->argv || !node->cmd->argv[0])
+	expand_argv(node->cmd, shell);
+	// If command is empty after expansion, bash should do nothing and send back 0
+	// Actually, the check doesn't seem to work, I also need to check for "" because argv is not emptied
+	// I think I need to only keep a few cases here depending on the behavior of expand_argv
+	if (!node->cmd->argv || !node->cmd->argv[0] || !*node->cmd->argv[0])
 		return (0);
 	if (is_builtin(node->cmd->argv[0]))
 		return (exec_builtin_parent(node->cmd, shell));

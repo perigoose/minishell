@@ -6,10 +6,10 @@ echo hello""world
 echo ''
 echo "$PWD"
 echo '$PWD'
-echo "aspas ->'"
-echo "aspas -> ' "
-echo 'aspas ->"'
-echo 'aspas -> " '
+echo "quote ->'"
+echo "quote -> ' "
+echo 'quote ->"'
+echo 'quote -> " '
 echo "> >> < * ? [ ] | ; [ ] || && ( ) & # $ \ <<"
 echo '> >> < * ? [ ] | ; [ ] || && ( ) & # $ \ <<'
 echo "exit_code ->$? user ->$USER home -> $HOME"
@@ -37,7 +37,7 @@ unset HOME
 unset PATH
 unset SHELL
 cd $PWD
-cd $PWD hi 
+cd $PWD hi
 cd 123123
 exit 123
 exit 298
@@ -49,4 +49,3 @@ exit "-100"
 exit -"100"
 exit hello
 exit 42 world
-

@@ -13,9 +13,11 @@
 - [Abstract Syntax Tree](https://keleshev.com/abstract-syntax-tree-an-example-in-c/)
 - [Simple but Powerful Pratt Parsing](https://matklad.github.io/2020/04/13/simple-but-powerful-pratt-parsing#From-Precedence-to-Binding-Power)
 - [POSIX: shell command language](https://pubs.opengroup.org/onlinepubs/9799919799/)
+- [Bash features](https://www.gnu.org/software/bash/manual/html_node/index.html#SEC_Contents)
 
 ### Testing
 - [Edge cases](https://swift-healer-09e.notion.site/Minishell-Edge-Cases-WIP-19070ced3da3808ca44ec22ec5e41436)
+- [Minishell tester](https://github.com/LucasKuhn/minishell_tester?tab=readme-ov-file) (we use a tweaked version of this tester)
 
 ### Videos
 - [AST (Core Dumped)](https://www.youtube.com/watch?v=0c8b7YfsBKs)
