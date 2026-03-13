@@ -63,33 +63,41 @@ static int	is_directory(const char *path)
 	return (S_ISDIR(buf.st_mode));
 }
 
-void	err_cmd_not_found(t_cmd *cmd)
+void	err_cmd_not_found(t_cmd *cmd, t_shell *shell)
 {
-	ft_putstr_fd("mish: ", 2);
+	ft_putstr_fd("mish: line ", 2);
+	ft_putstr_fd(ft_itoa(shell->line_number), 2);
+	ft_putstr_fd(": ", 2);
 	ft_putstr_fd(cmd->argv[0], 2);
 	ft_putendl_fd(": command not found", 2);
 	exit(127);
 }
 
-void	err_cmd_is_dir(t_cmd *cmd)
+void	err_cmd_is_dir(t_cmd *cmd, t_shell *shell)
 {
-	ft_putstr_fd("mish: ", 2);
+	ft_putstr_fd("mish: line ", 2);
+	ft_putstr_fd(ft_itoa(shell->line_number), 2);
+	ft_putstr_fd(": ", 2);
 	ft_putstr_fd(cmd->argv[0], 2);
 	ft_putendl_fd(": Is a directory", 2);
 	exit(126);
 }
 
-void	err_cmd_no_such_file(t_cmd *cmd)
+void	err_cmd_no_such_file(t_cmd *cmd, t_shell *shell)
 {
-	ft_putstr_fd("mish: ", 2);
+	ft_putstr_fd("mish: line ", 2);
+	ft_putstr_fd(ft_itoa(shell->line_number), 2);
+	ft_putstr_fd(": ", 2);
 	ft_putstr_fd(cmd->argv[0], 2);
 	ft_putendl_fd(": No such file or directory", 2);
 	exit(127);
 }
 
-void	err_cmd_no_permission(t_cmd *cmd)
+void	err_cmd_no_permission(t_cmd *cmd, t_shell *shell)
 {
-	ft_putstr_fd("mish: ", 2);
+	ft_putstr_fd("mish: line ", 2);
+	ft_putstr_fd(ft_itoa(shell->line_number), 2);
+	ft_putstr_fd(": ", 2);
 	ft_putstr_fd(cmd->argv[0], 2);
 	ft_putendl_fd(": Permission denied", 2);
 	exit(126);
@@ -108,13 +116,13 @@ int	exec_simple_command(t_cmd *cmd, t_shell *shell)
 		exit(1);
 	path = resolve_path(cmd->argv[0], shell->env);
 	if (!path)
-		err_cmd_not_found(cmd);
+		err_cmd_not_found(cmd, shell);
 	if (is_directory(path))
-		err_cmd_is_dir(cmd);
+		err_cmd_is_dir(cmd, shell);
 	if (access(path, F_OK) == -1)
-		err_cmd_no_such_file(cmd);
+		err_cmd_no_such_file(cmd, shell);
 	if (access(path, X_OK) == -1)
-		err_cmd_no_permission(cmd);
+		err_cmd_no_permission(cmd, shell);
 	envp = env_list_to_array(shell->env);
 	execve(path, cmd->argv, envp);
 	// CHECK: When do we enter here ? Is it a 126 ?

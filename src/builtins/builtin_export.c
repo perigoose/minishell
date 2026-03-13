@@ -30,9 +30,11 @@ static int	is_valid_id(char *str)
 	return (1);
 }
 
-static void	export_err(char *arg)
+static void	export_err(char *arg, t_shell *shell)
 {
-	ft_putstr_fd("mish: export: `", 2);
+	ft_putstr_fd("mish: line ", 2);
+	ft_putstr_fd(ft_itoa(shell->line_number), 2);
+	ft_putstr_fd(": export: `", 2);
 	ft_putstr_fd(arg, 2);
 	ft_putendl_fd("': not a valid identifier", 2);
 }
@@ -75,7 +77,7 @@ int	builtin_export(t_shell *shell, char **argv)
 	{
 		if (!is_valid_id(argv[i]))
 		{
-			export_err(argv[i]);
+			export_err(argv[i], shell);
 			status = 1;
 		}
 		else if (ft_strchr(argv[i], '='))

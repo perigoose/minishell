@@ -20,9 +20,9 @@ static void	init_minishell(t_shell *shell, char **envp)
 	shell->exit_status = 0;
 	shell->running = 1;
 	shell->is_interactive = isatty(STDIN_FILENO);
+	shell->line_number = 0;
 }
 
-// Q: Is shell.running really necessary ?
 int	main(int argc, char **argv, char **envp)
 {
 	t_shell	shell;
@@ -42,6 +42,7 @@ int	main(int argc, char **argv, char **envp)
 		{
 			build_prompt(&shell);
 			line = readline(shell.prompt);
+			shell.line_number++;
 			free(shell.prompt);
 		}
 		else
@@ -52,6 +53,7 @@ int	main(int argc, char **argv, char **envp)
 				non_interactive_line_len = ft_strlen(line);
 				if (non_interactive_line_len > 0 && line[non_interactive_line_len - 1] == '\n')
 					line[non_interactive_line_len - 1] = '\0';
+				shell.line_number++;
 			}
 		}
 		// EOF (ctrl+D) en interactif
@@ -89,7 +91,7 @@ int	main(int argc, char **argv, char **envp)
 	}
 	if (shell.is_interactive)
 		rl_clear_history();
-	// Q: When we exit, do we return the exit status or 0 to the next shell?
+	// QU: When we exit, do we return the exit status or 0 to the next shell?
 	// TODO: Free everything in shell
 	// env_clear(shell.env);
 	return (shell.exit_status);

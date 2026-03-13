@@ -53,7 +53,9 @@ int	builtin_cd(t_shell *shell, char **argv)
 
 	if (argv[1] && argv[2])
 	{
-		ft_putendl_fd("mish: cd: too many arguments", 2);
+		ft_putstr_fd("mish: line ", 2);
+		ft_putstr_fd(ft_itoa(shell->line_number), 2);
+		ft_putendl_fd(": cd: too many arguments", 2);
 		return (2);
 	}
 	path = get_cd_path(shell, argv);
@@ -62,7 +64,9 @@ int	builtin_cd(t_shell *shell, char **argv)
 	getcwd(cwd, PATH_MAX);
 	if (chdir(path) == -1)
 	{
-		ft_putstr_fd("mish: cd: ", 2);
+		ft_putstr_fd("mish: line ", 2);
+		ft_putstr_fd(ft_itoa(shell->line_number), 2);
+		ft_putstr_fd(": cd: ", 2);
 		perror(argv[1]);
 		return (1);
 	}

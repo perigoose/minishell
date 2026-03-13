@@ -42,7 +42,7 @@ static int	apply_fd_redir(t_redir *redir)
 	return (SUCCESS);
 }
 
-static int	apply_file_redir(t_redir *redir)
+static int	apply_file_redir(t_redir *redir, t_shell *shell)
 {
 	int	fd;
 
@@ -55,7 +55,9 @@ static int	apply_file_redir(t_redir *redir)
 		fd = open(redir->file, O_WRONLY | O_CREAT | O_APPEND, 0644);
 	if (fd == -1)
 	{
-		ft_putstr_fd("mish: ", 2);
+		ft_putstr_fd("mish: line ", 2);
+		ft_putstr_fd(ft_itoa(shell->line_number), 2);
+		ft_putstr_fd(": ", 2);
 		perror(redir->file);
 		return (0);
 	}
@@ -89,7 +91,7 @@ int	handle_redirections(t_redir *redirs, t_shell *shell)
 		if (redirs->file[0] == '&')
 			ret = apply_fd_redir(redirs);
 		else
-			ret = apply_file_redir(redirs);
+			ret = apply_file_redir(redirs, shell);
 		if (ret != SUCCESS)
 			return (FAILURE);
 		redirs = redirs->next;

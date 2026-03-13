@@ -12,11 +12,13 @@
 
 #include "minishell.h"
 
-static void	heredoc_child(t_redir *redir, int write_fd, t_shell *shell)
+static void	heredoc_child(t_redir *redir, int write_fd, int count_fd, t_shell *shell)
 {
 	char	*line;
 	char	*line_expanded;
+	int		line_count;
 
+	line_count = 0;
 	signal(SIGINT, SIG_DFL);
 	while (1)
 	{
@@ -34,7 +36,9 @@ static void	heredoc_child(t_redir *redir, int write_fd, t_shell *shell)
 		}
 		ft_putendl_fd(line, write_fd);
 		free(line);
+		line_count++;
 	}
+	write(count_fd, &line_count, sizeof(int));
 	close(write_fd);
 	exit(0);
 }
@@ -42,10 +46,12 @@ static void	heredoc_child(t_redir *redir, int write_fd, t_shell *shell)
 static int	handle_heredoc(t_redir *redir, t_shell *shell)
 {
 	int		pipefd[2];
+	int		countfd[2];
 	pid_t	pid;
 	int		status;
+	int		lines_read;
 
-	if (pipe(pipefd) == -1)
+	if (pipe(pipefd) == -1 || pipe(countfd) == -1)
 	{
 		perror("pipe");
 		return (FAILURE);
@@ -55,13 +61,18 @@ static int	handle_heredoc(t_redir *redir, t_shell *shell)
 	if (pid == 0)
 	{
 		close(pipefd[0]);
-		heredoc_child(redir, pipefd[1], shell);
+		close(countfd[0]);
+		heredoc_child(redir, pipefd[1], countfd[1], shell);
 	}
 	// In order to prevent waiting indefinitely
 	close(pipefd[1]);
+	close(countfd[1]);
 	signal(SIGINT, SIG_IGN);
 	waitpid(pid, &status, 0);
 	signal(SIGINT, handle_sigint);
+	if (read(countfd[0], &lines_read, sizeof(int)) > 0)
+		shell->line_number += lines_read + 1;
+	close(countfd[0]);
 	if (WIFSIGNALED(status))
 	{
 		close(pipefd[0]);

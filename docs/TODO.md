@@ -41,8 +41,8 @@
 
 # Test and fix Heredocs
 
+- [x] Fix line numbers
 - [ ] Quoted EOF should prevent expansion
-- [ ] Add line numbers
 - [ ] Send warning when heredoc receives a ctrl-D instead of an EOF
         bash: warning: here-document at line 29 delimited by end-of-file (wanted `eof')
 - [ ] Test signals (there are issues, signal should use sigaction, check that we comply with global var requirement)
@@ -145,6 +145,7 @@ How should we handle syntax errors ?
 - [ ] Test redirections & fds (file does not exist, weird ones like 1<, ...)
 - [ ] https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
 - [ ] Tester (recheck outfiles)
+- [ ] Tester (all bonus tests)
 - [ ] Tester (manual tests)
 - [ ] Test edge cases (link in README)
 - [ ] Command + redir + end of command (e.g. `echo Hello > file World`)
@@ -164,9 +165,10 @@ How should we handle syntax errors ?
 
 # Could do
 
+- [ ] Change printf to fprintf
 - [ ] Weird redirections
 - [ ] Update $SHLVL
-- [ ] Change printf to fprintf
+- [ ] Multiline commands
 - [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
 - [ ] In env, bash shows `\E` and mish shows `^[` in variables like LESSTERMCAP
 - [ ] Other execution modes (`bash -c`, `bash script`)

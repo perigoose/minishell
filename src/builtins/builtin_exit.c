@@ -56,7 +56,9 @@ int	builtin_exit(t_shell *shell, char **argv)
 	}
 	if (parse_exit_status(argv[1], &status))
 	{
-		ft_putstr_fd("mish: exit: ", 2);
+		ft_putstr_fd("mish: line ", 2);
+		ft_putstr_fd(ft_itoa(shell->line_number), 2);
+		ft_putstr_fd(": exit: ", 2);
 		ft_putstr_fd(argv[1], 2);
 		ft_putendl_fd(": numeric argument required", 2);
 		shell->running = 0;
@@ -64,7 +66,9 @@ int	builtin_exit(t_shell *shell, char **argv)
 	}
 	if (argv[2])
 	{
-		ft_putendl_fd("mish: exit: too many arguments", 2);
+		ft_putstr_fd("mish: line ", 2);
+		ft_putstr_fd(ft_itoa(shell->line_number), 2);
+		ft_putstr_fd(": exit: too many arguments", 2);
 		return (2);
 	}
 	shell->running = 0;
