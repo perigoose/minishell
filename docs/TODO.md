@@ -33,12 +33,10 @@
 
 - [x] Fix line numbers
 - [x] Quoted EOF should prevent expansion
-- [ ] Send warning when heredoc receives a ctrl-D instead of an EOF (right now it is just a bug)
-        bash: warning: here-document at line 29 delimited by end-of-file (wanted `eof')
+- [x] Send warning when heredoc receives a ctrl-D
+- [ ] Tests: https://claude.ai/chat/b77eb1e8-e311-48c4-9beb-f04284b97d16 (1. Finish bracketed space, 2. do the rest)
 - [ ] Test other signals (there are issues, signal should use sigaction, check that we comply with global var requirement)
-- [ ] Tests: https://claude.ai/chat/b77eb1e8-e311-48c4-9beb-f04284b97d16
-- [ ] Tester (manual, implement auto)
-- [ ] Be able to paste full heredoc ?
+- [ ] Tester (manual + implement auto ?)
 - [ ] Heredoc + pipe
     ```bash
     cat << eof | tr a-z A-Z
@@ -83,26 +81,12 @@ export VAR="hello world"
 - [ ] Prefer SUCCESS/FAILURE or 1/0 ?
 - [ ] `if (function(arg) == FAILURE)` or `if (!function(arg))`
 
-### Refactor arg segments ?
-
-```C
-typedef struct s_arg
-{
-    char            *value;
-    t_word_segment  *segments;
-}   t_arg;
-```
-
-Et cmd->args serait un t_arg ** (tableau NULL-terminated).
-Mais — ça casse execve(path, cmd->argv, envp) qui attend un char **.
-Tu devrais construire un char ** juste avant execve. C'est un trade-off.
-Eviter de toucher: gain minime, gros refactor.
-
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Prio
 
-- [ ] Add line numbers to all errors
+- [x] Add line numbers to errors (passing for the ones in tester)
+- [ ] Handle tabulations in lexer ?
 - [ ] Mish `exports` empty variables but bash does not (`export a` should not work, but `export a=` should work!)
 - [ ] Variables that are not exported (and being able to expand, unset them) -- They should not show in env...
       But are we actually supposed to make them work ? Because IDK if `a=1`. But yeah we kind of have to, right? To be able to `export a` for example, which doesn't work at the moment
@@ -144,16 +128,10 @@ How should we handle syntax errors ?
 - [ ] `export a======4` is allowed
 - [ ] `_` shows up when we do `export` but it does not in bash
 - [ ] Verifier vieille PR (commentaires + todo)
-- [ ] Heredoc: quoted EOF prevent expansion
-- [ ] Heredocs: SQ are expanded
+- [x] Heredoc: quoted EOF prevent expansion
+- [x] Heredocs: SQ are expanded
+- [x] Heredoc: $?
 - [ ] Herodocs: delimiters `$a` and `'$a'`
-- [ ] $? dans le heredoc doit être évalué au moment de la lecture:
-    ```bash
-    false
-    cat << EOF
-    exit code: $?
-    EOF
-    ```
 
 ## To add
 
@@ -177,7 +155,7 @@ How should we handle syntax errors ?
 
 # Won't do
 
-- Commands with line jumps (and some don't work in bash as well)
+- Commands w/ line jumps (-> bracketed space) -> `set enable-bracketed-paste off`
 - Error message for `.`
 - `bash -c`
 - Positional parameters ($0, $1...)
