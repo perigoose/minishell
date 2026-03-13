@@ -46,7 +46,12 @@ OBJS := $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 DEPS := $(OBJS:%.o=%.d)
 
-PARSING_TEST_SRCS :=	$(filter-out $(SRC_DIR)/main.c $(SRC_DIR)/signals.c $(SRC_DIR)/heredoc.c $(SRC_DIR)/execute/%, $(SRCS)) \
+PARSING_TEST_SRCS :=	$(filter-out 	$(SRC_DIR)/main.c \
+										$(SRC_DIR)/signals.c \
+										$(SRC_DIR)/heredoc.c \
+										$(SRC_DIR)/execute/% \
+										$(SRC_DIR)/test_utils.c \
+						, $(SRCS)) \
 						$(wildcard $(PARSING_TEST_DIR)/*.c)
 
 all: $(NAME)
@@ -101,15 +106,15 @@ redebug: fclean debug
 
 resan: fclean san
 
-parsingtest: $(LIBFT) $(PARSING_TEST_SRCS)
+ptest: $(LIBFT) $(PARSING_TEST_SRCS)
 	@echo "\033[1;7;36m[PARSING TEST] Test lexer and AST :\033[m"
-	$(CC) $(CFLAGS) -g $(INCLUDES) $(PARSING_TEST_SRCS) $(LDFLAGS) $(LIBS) -o parsingtest
+	$(CC) $(CFLAGS) -g $(INCLUDES) $(PARSING_TEST_SRCS) $(LDFLAGS) $(LIBS) -o ptest
 
-parsingtestclean:
-	rm -rf parsingtest parsingtest.dSYM
+ptestclean:
+	rm -rf ptest ptest.dSYM
 
-reparsingtest: parsingtestclean parsingtest
+reptest: ptestclean ptest
 
 -include $(DEPS)
 
-.PHONY:	all opti debugopti debug san clean fclean re reopti redebugopti redebug resan parsingtest parsingtestclean reparsingtest
+.PHONY:	all opti debugopti debug san clean fclean re reopti redebugopti redebug resan ptest ptestclean reptest

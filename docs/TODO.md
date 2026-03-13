@@ -28,25 +28,15 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-- [ ] Heredoc: quoted EOF prevent expansion
-- [ ] Heredocs: SQ are expanded
-- [ ] Herodocs: delimiters `$a` and `'$a'`
-- [ ] $? dans le heredoc doit être évalué au moment de la lecture:
-    ```bash
-    false
-    cat << EOF
-    exit code: $?
-    EOF
-    ```
 
 # Test and fix Heredocs
 
 - [x] Fix line numbers
-- [ ] Quoted EOF should prevent expansion
-- [ ] Send warning when heredoc receives a ctrl-D instead of an EOF
+- [x] Quoted EOF should prevent expansion
+- [ ] Send warning when heredoc receives a ctrl-D instead of an EOF (right now it is just a bug)
         bash: warning: here-document at line 29 delimited by end-of-file (wanted `eof')
-- [ ] Test signals (there are issues, signal should use sigaction, check that we comply with global var requirement)
-- [ ] Test: https://claude.ai/chat/b77eb1e8-e311-48c4-9beb-f04284b97d16
+- [ ] Test other signals (there are issues, signal should use sigaction, check that we comply with global var requirement)
+- [ ] Tests: https://claude.ai/chat/b77eb1e8-e311-48c4-9beb-f04284b97d16
 - [ ] Tester (manual, implement auto)
 - [ ] Be able to paste full heredoc ?
 - [ ] Heredoc + pipe
@@ -154,6 +144,16 @@ How should we handle syntax errors ?
 - [ ] `export a======4` is allowed
 - [ ] `_` shows up when we do `export` but it does not in bash
 - [ ] Verifier vieille PR (commentaires + todo)
+- [ ] Heredoc: quoted EOF prevent expansion
+- [ ] Heredocs: SQ are expanded
+- [ ] Herodocs: delimiters `$a` and `'$a'`
+- [ ] $? dans le heredoc doit être évalué au moment de la lecture:
+    ```bash
+    false
+    cat << EOF
+    exit code: $?
+    EOF
+    ```
 
 ## To add
 

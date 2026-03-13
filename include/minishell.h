@@ -109,7 +109,7 @@ typedef struct s_redir
 	int				fd_org;
 	char			*file;
 	int				heredoc_fd;
-	int				expand_heredoc;		// whether EOF was quoted (=> whether we need to expand variables within the heredoc)
+	int				is_eof_quoted;
 	struct s_redir	*next;
 }	t_redir;
 

@@ -26,9 +26,9 @@ static void	heredoc_child(t_redir *redir, int write_fd, int count_fd, t_shell *s
 		if (!line || !ft_strncmp(line, redir->file, ft_strlen(redir->file) + 1))
 		{
 			free(line);
-			break;
+			break ;
 		}
-		if (redir->expand_heredoc == 1)
+		if (redir->is_eof_quoted == 0)
 		{
 			line_expanded = expand_raw(line, shell);
 			free(line);
@@ -64,7 +64,7 @@ static int	handle_heredoc(t_redir *redir, t_shell *shell)
 		close(countfd[0]);
 		heredoc_child(redir, pipefd[1], countfd[1], shell);
 	}
-	// In order to prevent waiting indefinitely
+	// Prevent infinite waiting
 	close(pipefd[1]);
 	close(countfd[1]);
 	signal(SIGINT, SIG_IGN);
@@ -76,10 +76,10 @@ static int	handle_heredoc(t_redir *redir, t_shell *shell)
 	if (WIFSIGNALED(status))
 	{
 		close(pipefd[0]);
-		return(FAILURE);
+		return (FAILURE);
 	}
 	// On sauvegarde ici pour lire le heredoc plus tard
-	redir->heredoc_fd = pipefd [0];
+	redir->heredoc_fd = pipefd[0];
 	return (SUCCESS);
 }
 
@@ -94,12 +94,11 @@ int	collect_heredocs(t_node *node, t_shell *shell)
 		redir = node->cmd->redirs;
 		while (redir)
 		{
-			if (redir->type == HEREDOC)
-				if (handle_heredoc(redir, shell) == FAILURE)
+			if (redir->type == HEREDOC && handle_heredoc(redir, shell) == FAILURE)
 					return (FAILURE);
 			redir = redir->next;
 		}
-		return(SUCCESS);
+		return (SUCCESS);
 	}
 	if (collect_heredocs(node->left, shell) == FAILURE)
 		return (FAILURE);
