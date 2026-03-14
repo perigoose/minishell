@@ -19,6 +19,7 @@
 - [x] Pass tester (automatic tests)
 - [x] Check that all errors go to stderr
 - [x] Multiline commands (enabled by deactivating bracketed paste)
+- [ ] Etre sur qu'on utilise bien ft_strchr(=)
 - [ ] Unexported variables
 - [ ] Test and fix Heredocs
 - [ ] Prio
@@ -139,6 +140,7 @@ How should we handle syntax errors ?
 - [x] Heredocs: SQ are expanded
 - [x] Heredoc: $?
 - [ ] Herodocs: delimiters `$a` and `'$a'`
+- [ ] Add autotests that check `exit` exit statuses ?
 
 ## To add
 
