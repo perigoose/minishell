@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-static int	is_valid_id(char *str)
+int	is_valid_identifier(char *str)
 {
 	int	i;
 
@@ -30,11 +30,16 @@ static int	is_valid_id(char *str)
 	return (1);
 }
 
-static void	export_err(char *arg, t_shell *shell)
+static void	err_export(char *arg, t_shell *shell)
 {
-	ft_putstr_fd("mish: line ", 2);
-	ft_putstr_fd(ft_itoa(shell->line_number), 2);
-	ft_putstr_fd(": export: `", 2);
+	ft_putstr_fd("mish: ", 2);
+	if (!shell->is_interactive)
+	{
+		ft_putstr_fd("line ", 2);
+		ft_putstr_fd(ft_itoa(shell->line_number), 2);
+		ft_putstr_fd(": ", 2);
+	}
+	ft_putstr_fd("export: `", 2);
 	ft_putstr_fd(arg, 2);
 	ft_putendl_fd("': not a valid identifier", 2);
 }
@@ -75,9 +80,9 @@ int	builtin_export(t_shell *shell, char **argv)
 	status = 0;
 	while (argv[i])
 	{
-		if (!is_valid_id(argv[i]))
+		if (!is_valid_identifier(argv[i]))
 		{
-			export_err(argv[i], shell);
+			err_export(argv[i], shell);
 			status = 1;
 		}
 		else if (ft_strchr(argv[i], '='))

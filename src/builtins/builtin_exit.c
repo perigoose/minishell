@@ -41,36 +41,51 @@ static int	parse_exit_status(char *str, long long *result)
 	return (0);
 }
 
+static int	err_exit_numeric_argument(char *arg, t_shell *shell)
+{
+	ft_putstr_fd("mish: ", 2);
+	if (!shell->is_interactive)
+	{
+		ft_putstr_fd("line ", 2);
+		ft_putstr_fd(ft_itoa(shell->line_number), 2);
+		ft_putstr_fd(": ", 2);
+	}
+	ft_putstr_fd("exit: ", 2);
+	ft_putstr_fd(arg, 2);
+	ft_putendl_fd(": numeric argument required", 2);
+	return (2);
+}
+
+static int	err_exit_too_many_arguments(t_shell *shell)
+{
+	ft_putstr_fd("mish: ", 2);
+	if (!shell->is_interactive)
+	{
+		ft_putstr_fd("line ", 2);
+		ft_putstr_fd(ft_itoa(shell->line_number), 2);
+		ft_putstr_fd(": ", 2);
+	}
+	ft_putstr_fd("exit: too many arguments", 2);
+	return (2);
+}
+
 int	builtin_exit(t_shell *shell, char **argv)
 {
 	long long	status;
 
 	if (shell->is_interactive)
 		ft_putendl_fd("exit", 2);
-	// Dans quels cas a-t-on !argv[1] ?
+	// CHECK: Dans quels cas a-t-on !argv[1] ?
 	if (!argv || !argv[1])
 	{
 		shell->running = 0;
-		// est-ce vraiment l'exit status qu'il faut renvoyer ici?
+		// CHECK: est-ce vraiment l'exit status qu'il faut renvoyer ici?
 		return (shell->exit_status);
 	}
 	if (parse_exit_status(argv[1], &status))
-	{
-		ft_putstr_fd("mish: line ", 2);
-		ft_putstr_fd(ft_itoa(shell->line_number), 2);
-		ft_putstr_fd(": exit: ", 2);
-		ft_putstr_fd(argv[1], 2);
-		ft_putendl_fd(": numeric argument required", 2);
-		shell->running = 0;
-		return (2);
-	}
+		err_exit_numeric_argument(argv[1], shell);
 	if (argv[2])
-	{
-		ft_putstr_fd("mish: line ", 2);
-		ft_putstr_fd(ft_itoa(shell->line_number), 2);
-		ft_putstr_fd(": exit: too many arguments", 2);
-		return (2);
-	}
+		err_exit_too_many_arguments(shell);
 	shell->running = 0;
 	return ((unsigned char)status);
 }

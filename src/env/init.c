@@ -12,6 +12,7 @@
 
 #include "minishell.h"
 
+// On pourrait peut-etre remplacer par une logique avec ft_strchr ici?
 static int	find_equal(char *str)
 {
 	int	i;
