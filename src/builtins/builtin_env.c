@@ -18,6 +18,7 @@ int	builtin_env(t_shell *shell)
 	current = shell->env;
 	while (current)
 	{
+		// a-t-on besoin du filtre if (tmp->value) comme dans env_list_to_array ?
 		if (current->is_exported)
 		{
 			ft_putstr_fd(current->key, 1);

@@ -41,6 +41,7 @@ char	*get_env_variable_value(char *var, t_env *env)
 	return (NULL);
 }
 
+// pourquoi on passe pasr un tmp ?
 char	**env_list_to_array(t_env *env)
 {
 	t_env	*tmp;
@@ -62,8 +63,8 @@ char	**env_list_to_array(t_env *env)
 	tmp = env;
 	while (tmp)
 	{
-		// TEST: T don't think we'll face the case of no tmp->value, right?
-		if (tmp->value)
+		// CHECK: Variables without tmp->value?
+		if (tmp->value && env->is_exported)
 		{
 			joined = ft_strjoin(tmp->key, "=");
 			envp[i] = ft_strjoin(joined, tmp->value);

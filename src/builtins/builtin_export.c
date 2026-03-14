@@ -27,6 +27,10 @@ int	is_valid_identifier(char *str)
 			return (0);
 		i++;
 	}
+	// si on integrait le cas `export a`
+    // if (str[i] == '=')
+    //     return (1);
+    // return (0);
 	return (1);
 }
 
@@ -69,6 +73,8 @@ static void	export_mark(t_shell *shell, char *arg)
 		env_add_back(&shell->env, env_new(ft_strdup(arg), ft_strdup(""), 1));
 }
 
+// TODO: investiguer le cas sans = (`export a`)
+// Car il n'est pas verifie par is_valid_identifier
 int	builtin_export(t_shell *shell, char **argv)
 {
 	int	i;

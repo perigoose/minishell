@@ -254,6 +254,10 @@ int				exec_simple_command(t_cmd *cmd, t_shell *shell);
 // exectue/redirections.c
 int				handle_redirections(t_redir *redirs, t_shell *shell);
 
+// execute/assign.c
+void			exec_pure_assignements(t_cmd *cmd, t_shell *shell);
+int				is_pure_assignement(t_cmd *cmd);
+
 /* ********************************* */
 /*             expansion             */
 /* ********************************* */
@@ -315,9 +319,6 @@ void			set_up_parent_signals(void);
 void			print_tokens(t_token *tokens);
 const char		*get_token_name(int type);
 const char		*get_node_name(int type);
-
-// unexported_variables.c
-int				handle_unexported_variable(char **argv, t_shell *shell);
 
 // utils.c
 char			*ft_char_to_str(char c);

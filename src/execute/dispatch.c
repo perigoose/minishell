@@ -23,9 +23,13 @@ static int	exec_single_cmd_node(t_node *node, t_shell *shell)
 	// I think I need to only keep a few cases here depending on the behavior of expand_argv
 	if (!node->cmd->argv || !node->cmd->argv[0] || !*node->cmd->argv[0])
 		return (0);
+	if (is_pure_assignement(node->cmd))
+	{
+		exec_pure_assignements(node->cmd, shell);
+		return (0);
+	}
 	if (is_builtin(node->cmd->argv[0]))
 		return (exec_builtin_parent(node->cmd, shell));
-	handle_unexported_variable(node->cmd->argv, shell);
 	pid = fork();
 	if (pid == -1)
 	{

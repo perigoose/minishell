@@ -32,17 +32,133 @@
 
 # Unexported variables
 
+- `https://github.com/copilot/c/9455a23b-3384-4689-98d1-1c5837174f59`
+
 - a=1 b=2 cmd -> IN cmd environment, disappear after, but are not expanded (it's done before)!
 - a=1 b=2 -> In parent environment (but not yet exported)
 
-- errors:
+-> Les tests passaient bien jusqu'au probleme de ma variable qui est dans l'env de l'enfant alors que je ne l'ai pas exporteee...
 
 ```bash
-VAR="hello world"
-# minishell: VAR="hello: command not found
+# Minishell — Tests Variables Non Exportées
 
-export VAR="hello world"
-# minishell: export: 'world"': not a valid identifier
+# Test 1 — Variable simple
+# Description: Vérifie qu'une variable définie localement est accessible dans le shell courant
+var=hello
+echo $var
+# Attendu: hello
+
+# Test 2 — Variable non exportée invisible pour env
+# Description: Une variable non exportée ne doit pas apparaître dans env
+var=hello
+env | grep var
+# Attendu: (rien)
+
+# Test 3 — Export après création
+# Description: Vérifie qu'une variable devient visible dans env après export
+var=hello
+export var
+env | grep var
+# Attendu: var=hello
+
+# Test 4 — Export direct
+# Description: Création et export en même temps
+export test=42
+echo $test
+# Attendu: 42
+
+# Test 5 — Variable non exportée dans un enfant
+# Description: Une variable non exportée n’est pas visible dans un processus enfant
+var=hello
+bash -c 'echo $var'
+# Attendu: (vide)
+
+# Test 6 — Variable exportée dans un enfant
+# Description: Une variable exportée doit être accessible dans un processus enfant
+export var=hello
+bash -c 'echo $var'
+# Attendu: hello
+
+# Test 7 — Remplacement de variable
+# Description: Vérifie que la valeur d'une variable peut être modifiée
+var=hello
+var=bye
+echo $var
+# Attendu: bye
+
+# Test 8 — Modification après export
+# Description: Modification d’une variable déjà exportée doit se propager
+var=hello
+export var
+var=bye
+bash -c 'echo $var'
+# Attendu: bye
+
+# Test 9 — Variable vide
+# Description: Une variable vide doit renvoyer une ligne vide
+var=
+echo $var
+# Attendu: (vide)
+
+# Test 10 — Variable inexistante
+# Description: Echo d’une variable non définie renvoie vide
+echo $notexist
+# Attendu: (vide)
+
+# Test 11 — Export sans valeur
+# Description: Export d’une variable sans valeur crée var=
+export test
+env | grep test
+# Attendu: test=
+
+# Test 12 — Affichage de export
+# Description: Export affiche toutes les variables exportées
+export
+# Attendu: liste des variables exportées (PATH, HOME...)
+
+# Test 13 — Env ignore les variables non exportées
+# Description: Seules les variables exportées apparaissent dans env
+var=hello
+export test=42
+env
+# Attendu: test=42, pas var
+
+# Test 14 — Unset sur variable exportée
+# Description: unset doit supprimer la variable exportée
+var=hello
+export var
+unset var
+env | grep var
+# Attendu: (vide)
+
+# Test 15 — Export d'une variable vide
+# Description: Une variable vide exportée apparaît avec var=
+export empty=
+env | grep empty
+# Attendu: empty=
+
+# Test 16 — Variable locale modifiée après export
+# Description: Modification d’une variable exportée doit se refléter dans env
+var=hello
+export var
+var=bye
+env | grep var
+# Attendu: var=bye
+
+# Test 17 — Export multiple
+# Description: Plusieurs variables peuvent être exportées en une seule commande
+export a=1 b=2 c=3
+env | grep a
+env | grep b
+env | grep c
+# Attendu: a=1, b=2, c=3
+
+# Test 18 — Export d'une variable déjà exportée
+# Description: Exporter une variable déjà exportée ne change rien
+export var=hello
+export var
+env | grep var
+# Attendu: var=hello
 ```
 
 --------------------------------------------------------------------------------------------------------------------------------------------
