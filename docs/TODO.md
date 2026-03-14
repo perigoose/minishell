@@ -19,16 +19,32 @@
 - [x] Pass tester (automatic tests)
 - [x] Check that all errors go to stderr
 - [x] Multiline commands (enabled by deactivating bracketed paste)
-- [ ] Test and fix Heredocs
 - [ ] Unexported variables
-- [ ] Cleaning and leaks
+- [ ] Test and fix Heredocs
 - [ ] Prio
 - [ ] Syntax errors
+- [ ] Cleaning and leaks (with comments Seb on the 2 PRs)
 - [ ] Tests
 - [ ] Wildcard (BONUS)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
+# Unexported variables
+
+- a=1 b=2 cmd -> IN cmd environment, disappear after, but are not expanded (it's done before)!
+- a=1 b=2 -> In parent environment (but not yet exported)
+
+- errors:
+
+```bash
+VAR="hello world"
+# minishell: VAR="hello: command not found
+
+export VAR="hello world"
+# minishell: export: 'world"': not a valid identifier
+```
+
+--------------------------------------------------------------------------------------------------------------------------------------------
 
 # Test and fix Heredocs
 
@@ -53,18 +69,6 @@
     Parade 1: Tout garder en mémoire (gros char *, liste chaînée) au debut et ne creer et remplir le pipe qu'au moment du fork() juste avant l'exécution
     Parade 2: Faire un fork() pendant la collecte du heredoc : l'enfant lit le prompt et écrit dans le pipe, et le parent attend (pas compris)
 
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-# Unexported variables
-
-```bash
-VAR="hello world"
-# minishell: VAR="hello: command not found
-
-export VAR="hello world"
-# minishell: export: 'world"': not a valid identifier
-```
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -124,6 +128,7 @@ How should we handle syntax errors ?
 - [ ] Tester (all bonus tests)
 - [ ] Tester (manual tests)
 - [ ] Test edge cases (link in README)
+- [ ] Test unexported variables (in pipes, child vs. parent, if line displays in non-interactive mode (misht))
 - [ ] Command + redir + end of command (e.g. `echo Hello > file World`)
 - [ ] Multiple redirections (e.g. `echo lucas > 1 > 2`)
 - [ ] All flavors of cd

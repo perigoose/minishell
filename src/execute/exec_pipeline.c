@@ -52,6 +52,7 @@ static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd
 		exit(1);
 	if (is_builtin(cmd_to_execute->argv[0]))
 		exit(run_builtin_func(cmd_to_execute, shell));
+	handle_unexported_variable(cmd_to_execute->argv, shell);
 	exec_simple_command(cmd_to_execute, shell);
 }
 

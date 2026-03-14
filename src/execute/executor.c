@@ -76,13 +76,13 @@ int	exec_simple_command(t_cmd *cmd, t_shell *shell)
 		exit(1);
 	path = resolve_path(cmd->argv[0], shell->env);
 	if (!path)
-		err_cmd_not_found(cmd, shell);
+		exit(err_cmd_not_found(cmd->argv[0], shell));
 	if (is_directory(path))
-		err_cmd_is_dir(cmd, shell);
+		exit(err_cmd_is_dir(cmd->argv[0], shell));
 	if (access(path, F_OK) == -1)
-		err_cmd_no_such_file(cmd, shell);
+		exit(err_cmd_no_such_file(cmd->argv[0], shell));
 	if (access(path, X_OK) == -1)
-		err_cmd_no_permission(cmd, shell);
+		exit(err_cmd_no_permission(cmd->argv[0], shell));
 	envp = env_list_to_array(shell->env);
 	execve(path, cmd->argv, envp);
 	// CHECK: When do we enter here ? Is it a 126 ?

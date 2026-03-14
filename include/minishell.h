@@ -294,10 +294,10 @@ t_word_segment	*new_word_segment(char *str, t_quote_type quote_type);
 /* ***************************** */
 
 // cmd_errors.c
-void	err_cmd_no_permission(t_cmd *cmd, t_shell *shell);
-void	err_cmd_no_such_file(t_cmd *cmd, t_shell *shell);
-void	err_cmd_is_dir(t_cmd *cmd, t_shell *shell);
-void	err_cmd_not_found(t_cmd *cmd, t_shell *shell);
+int	err_cmd_no_permission(char *cmd_name, t_shell *shell);
+int	err_cmd_no_such_file(char *cmd_name, t_shell *shell);
+int	err_cmd_is_dir(char *cmd_name, t_shell *shell);
+int	err_cmd_not_found(char *cmd_name, t_shell *shell);
 
 // heredoc.c
 int				collect_heredocs(t_node *ast, t_shell *shell);
@@ -317,7 +317,7 @@ const char		*get_token_name(int type);
 const char		*get_node_name(int type);
 
 // unexported_variables.c
-int				handle_unexported_variable(char *str);
+int				handle_unexported_variable(char **argv, t_shell *shell);
 
 // utils.c
 char			*ft_char_to_str(char c);

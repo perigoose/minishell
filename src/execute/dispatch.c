@@ -25,6 +25,7 @@ static int	exec_single_cmd_node(t_node *node, t_shell *shell)
 		return (0);
 	if (is_builtin(node->cmd->argv[0]))
 		return (exec_builtin_parent(node->cmd, shell));
+	handle_unexported_variable(node->cmd->argv, shell);
 	pid = fork();
 	if (pid == -1)
 	{
