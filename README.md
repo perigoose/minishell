@@ -6,6 +6,11 @@
 
 ## Instructions
 
+1. Compile the minishell with `make`
+
+2. Add `set bracketed-paste-enabled off` to `~/.inputrc`. This is the config file for readline.
+   This prevents bracketed paste, which is a feature not implemented in our minishell and prevent multi-line pasting.
+
 ## Resources
 
 ### Readings

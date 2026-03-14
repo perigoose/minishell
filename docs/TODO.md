@@ -18,6 +18,7 @@
 - [x] Repasser tout le tester sans $TESTER_DIR dans mon environnement
 - [x] Pass tester (automatic tests)
 - [x] Check that all errors go to stderr
+- [x] Multiline commands (enabled by deactivating bracketed paste)
 - [ ] Test and fix Heredocs
 - [ ] Unexported variables
 - [ ] Cleaning and leaks
@@ -118,6 +119,7 @@ How should we handle syntax errors ?
 
 - [ ] Test redirections & fds (file does not exist, weird ones like 1<, ...)
 - [ ] https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
+- [ ] Thoroughly test multiline heredocs because I had a segfault at some point
 - [ ] Tester (recheck outfiles)
 - [ ] Tester (all bonus tests)
 - [ ] Tester (manual tests)
@@ -146,7 +148,6 @@ How should we handle syntax errors ?
 - [ ] Change printf to fprintf
 - [ ] Weird redirections
 - [ ] Update $SHLVL
-- [ ] Multiline commands
 - [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
 - [ ] In env, bash shows `\E` and mish shows `^[` in variables like LESSTERMCAP
 - [ ] Other execution modes (`bash -c`, `bash script`)
@@ -155,7 +156,6 @@ How should we handle syntax errors ?
 
 # Won't do
 
-- Commands w/ line jumps (-> bracketed space) -> `set enable-bracketed-paste off`
 - Error message for `.`
 - `bash -c`
 - Positional parameters ($0, $1...)
