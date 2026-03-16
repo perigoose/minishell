@@ -1,0 +1,2 @@
+# os specific
+export | sort | grep -v SHLVL | grep -v "declare -x _" | grep -v "PS.="

@@ -274,6 +274,10 @@ How should we handle syntax errors ?
 - [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
 - [ ] In env, bash shows `\E` and mish shows `^[` in variables like LESSTERMCAP
 - [ ] Other execution modes (`bash -c`, `bash script`)
+- [ ] Comments (#)
+- [ ] Error message for `.`
+- [ ] Error message for `;`
+
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -1,9 +1,8 @@
 unset HELLO=
-unset  A-
+unset A-
 export HELLO=123 A- WORLD=456
-unset  HELLO A- WORLD
-export UNO=1 DOS-2 TRES=3 || env | grep TRES
-export | sort | grep -v SHLVL | grep -v "declare -x _" | grep -v "PS.="
+unset HELLO A- WORLD
+export ONE=1 TWO-2 THREE=3 || env | grep THREE
 exit 9223372036854775807
 exit 9223372036854775808
 exit -9223372036854775807

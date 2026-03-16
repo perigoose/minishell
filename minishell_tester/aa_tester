@@ -9,16 +9,17 @@ if [[ $1 ]]; then
 	test_lists=($TESTER_DIR/$1)
 else
 	test_lists=(
-		"$TESTER_DIR/builtins"
-		"$TESTER_DIR/pipes"
-		"$TESTER_DIR/redirects"
-		"$TESTER_DIR/extras"
-		"$TESTER_DIR/quotes"
-		"$TESTER_DIR/bonus"
-		# "$TESTER_DIR/bonus_bonus"
-		# "$TESTER_DIR/os_specific"
-		# "$TESTER_DIR/syntax"
-		# "$TESTER_DIR/wildcards"
+		# "$TESTER_DIR/automated_tests/heredoc"
+		# "$TESTER_DIR/automated_tests/syntax"
+		# "$TESTER_DIR/automated_tests/bonus_wildcards"
+		# "$TESTER_DIR/automated_tests/other"
+		"$TESTER_DIR/automated_tests/builtins"
+		"$TESTER_DIR/automated_tests/pipes"
+		"$TESTER_DIR/automated_tests/redirects"
+		"$TESTER_DIR/automated_tests/extras"
+		"$TESTER_DIR/automated_tests/quotes"
+		"$TESTER_DIR/automated_tests/bonus_and_or"
+		"$TESTER_DIR/automated_tests/os_specific"
 	)
 fi
 
