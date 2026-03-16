@@ -43,14 +43,8 @@ static int	err_exit_numeric_argument(char *arg, t_shell *shell)
 {
 	ft_putstr_fd("mish: ", 2);
 	if (!shell->is_interactive)
-	{
-		ft_putstr_fd("line ", 2);
-		ft_putstr_fd(ft_itoa(shell->line_number), 2);
-		ft_putstr_fd(": ", 2);
-	}
-	ft_putstr_fd("exit: ", 2);
-	ft_putstr_fd(arg, 2);
-	ft_putendl_fd(": numeric argument required", 2);
+		ft_dprintf(2, "line %d: ", shell->line_number);
+	ft_dprintf(2, "exit: %s: numeric argument required\n", arg);
 	return (2);
 }
 
@@ -58,11 +52,7 @@ static int	err_exit_too_many_arguments(t_shell *shell)
 {
 	ft_putstr_fd("mish: ", 2);
 	if (!shell->is_interactive)
-	{
-		ft_putstr_fd("line ", 2);
-		ft_putstr_fd(ft_itoa(shell->line_number), 2);
-		ft_putstr_fd(": ", 2);
-	}
+		ft_dprintf(2, "line %d: ", shell->line_number);
 	ft_putstr_fd("exit: too many arguments", 2);
 	return (2);
 }

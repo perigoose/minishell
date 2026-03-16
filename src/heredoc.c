@@ -25,11 +25,9 @@ static void	heredoc_child(t_redir *redir, int write_fd, int count_fd, t_shell *s
 		line = readline("> ");
 		if (!line)
 		{
-			ft_putstr_fd("mish: warning: here-document at line ", 2);
-			ft_putstr_fd(ft_itoa(shell->line_number), 2);
-			ft_putstr_fd(" delimited by end-of-file (wanted `", 2);
-			ft_putstr_fd(redir->file, 2);
-			ft_putendl_fd("')", 2);
+			ft_dprintf(2, "mish: warning: here-document at line %d"
+				"delimited by end-of-file (wanted `%s'",
+				ft_itoa(shell->line_number), redir->file);
 			break ;
 		}
 		if (!ft_strncmp(line, redir->file, ft_strlen(redir->file) + 1))

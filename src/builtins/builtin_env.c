@@ -20,11 +20,7 @@ int	builtin_env(t_shell *shell)
 	{
 		// a-t-on besoin du filtre if (tmp->value) comme dans env_list_to_array ?
 		if (current->is_exported)
-		{
-			ft_putstr_fd(current->key, 1);
-			ft_putstr_fd("=", 1);
-			ft_putendl_fd(current->value, 1);
-		}
+			ft_dprintf(2, "%s=%s", current->key, current->value);
 		current = current->next;
 	}
 	return (0);

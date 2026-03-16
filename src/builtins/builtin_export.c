@@ -38,14 +38,8 @@ static void	err_export(char *arg, t_shell *shell)
 {
 	ft_putstr_fd("mish: ", 2);
 	if (!shell->is_interactive)
-	{
-		ft_putstr_fd("line ", 2);
-		ft_putstr_fd(ft_itoa(shell->line_number), 2);
-		ft_putstr_fd(": ", 2);
-	}
-	ft_putstr_fd("export: `", 2);
-	ft_putstr_fd(arg, 2);
-	ft_putendl_fd("': not a valid identifier", 2);
+		ft_dprintf(2, "line %d: ");
+	ft_dprintf(2, "export: `%s': not a valid identifier", arg);
 }
 
 static void	export_assign(t_shell *shell, char *arg)

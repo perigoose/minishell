@@ -53,7 +53,7 @@ static char	*read_line_non_interactive(t_shell *shell)
 void	err_indefinite_to_update(t_shell *shell)
 {
 	shell->exit_status = 2;
-	ft_putendl_fd("failure (main)", 2);
+	ft_putendl_fd("FAILURE (main)", 2);
 	ft_putendl_fd("mish: syntax error", 2);
 	// TODO: free_ast(ast) if ast was built and we had an error in collect_heredocs
 }

@@ -57,11 +57,7 @@ static int	apply_file_redir(t_redir *redir, t_shell *shell)
 	{
 		ft_putstr_fd("mish: ", 2);
 		if (!shell->is_interactive)
-		{
-			ft_putstr_fd("line ", 2);
-			ft_putstr_fd(ft_itoa(shell->line_number), 2);
-			ft_putstr_fd(": ", 2);
-		}
+			ft_dprintf(2, "line %d: ", shell->line_number);
 		perror(redir->file);
 		return (0);
 	}
