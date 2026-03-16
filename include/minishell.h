@@ -17,8 +17,8 @@
 /*             SEB             */
 /* *************************** */
 
-# define LL_MAX		9223372036854775807LL
-# define PATH_MAX	4096	// from yy (check if value makes sense)
+# define LLONG_MAX		9223372036854775807LL
+# define PATH_MAX		4096	// from yy (check if value makes sense)
 
 /* ********************************* */
 /*             LIBRARIES             */
@@ -42,7 +42,6 @@
 # define FAILURE		0
 # define SUCCESS		1
 # define MAX_TOKEN_SIZE	1024
-# define NUMBER			127		// Random num for exit codes, to remove later !
 
 /* ******************************************** */
 /*             SIGNAL INTERRUPTIONS             */

@@ -12,33 +12,31 @@
 
 #include "minishell.h"
 
-// c'est pas juste un genre de ft_atoll ? Si oui, prendre dans ma libft (ou push_swap)
-static int	parse_exit_status(char *str, long long *result)
+static int	parse_exit_status(char *str, long long *exit_status)
 {
-	int			sign;
-	long long	n;
+	int					sign;
+	unsigned long long	max_value;
+	unsigned long long	nb;
 
 	sign = 1;
-	n = 0;
-	if (*str == '+' || *str == '-')
-	{
-		if (*str == '-')
+	if (*str == '-' || *str == '+')
+		if (*str++ == '-')
 			sign = -1;
-		str++;
-	}
 	if (!*str)
-		return (1);
+		return (FAILURE);
+	nb = 0;
+	max_value = LLONG_MAX + (sign < 0);
 	while (*str)
 	{
 		if (!ft_isdigit(*str))
-			return (1);
-		if (n > LL_MAX / 10 || (n == LL_MAX / 10 && (*str - '0') > 7))
-			return (1);
-		n = n * 10 + (*str - '0');
+			return (FAILURE);
+		if (nb > (max_value - (*str - '0') / 10))
+			return (FAILURE);
+		nb = nb * 10 + (*str - '0');
 		str++;
 	}
-	*result = n * sign;
-	return (0);
+	*exit_status = (unsigned char)(nb * sign);
+	return (SUCCESS);
 }
 
 static int	err_exit_numeric_argument(char *arg, t_shell *shell)
@@ -82,10 +80,10 @@ int	builtin_exit(t_shell *shell, char **argv)
 		// CHECK: est-ce vraiment l'exit status qu'il faut renvoyer ici?
 		return (shell->exit_status);
 	}
-	if (parse_exit_status(argv[1], &status))
-		err_exit_numeric_argument(argv[1], shell);
+	if (parse_exit_status(argv[1], &status) == FAILURE)
+		return(err_exit_numeric_argument(argv[1], shell));
 	if (argv[2])
-		err_exit_too_many_arguments(shell);
+		return(err_exit_too_many_arguments(shell));
 	shell->running = 0;
-	return ((unsigned char)status);
+	return (status);
 }
