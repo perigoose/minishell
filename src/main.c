@@ -17,10 +17,10 @@ int	g_signal = 0;
 static void	init_minishell(t_shell *shell, char **envp)
 {
 	shell->env = env_init(envp);
-	shell->exit_status = 0;
 	shell->running = 1;
-	shell->is_interactive = isatty(STDIN_FILENO);
+	shell->exit_status = 0;
 	shell->line_number = 0;
+	shell->is_interactive = isatty(STDIN_FILENO);
 }
 
 static char	*read_line_interactive(t_shell *shell)
@@ -113,6 +113,6 @@ int	main(int argc, char **argv, char **envp)
 	if (shell.is_interactive)
 		rl_clear_history();
 	// TODO: Free everything in shell
-	// env_clear(shell.env);
+	env_clear(shell.env);
 	return (shell.exit_status);
 }

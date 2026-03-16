@@ -19,141 +19,23 @@
 - [x] Pass tester (automatic tests)
 - [x] Check that all errors go to stderr
 - [x] Multiline commands (enabled by deactivating bracketed paste)
-- [ ] Etre sur qu'on utilise bien ft_strchr(=)
-- [ ] Unexported variables
-- [ ] Test (including auto) and fix Heredocs
+- [x] Unexported variables
+- [ ] Mish `exports` empty variables but bash does not (`export a` should not work, but `export a=` should work!)
+- [ ] Variables that are not exported (and being able to expand, unset them) -- They should not show in env...
+      But are we actually supposed to make them work ? Because IDK if `a=1`. But yeah we kind of have to, right? To be able to `export a` for example, which doesn't work at the moment
+- [ ] unset
+    -> should we put the shell variables somewhere in memory ?
+    -> or should unset only be used for environment variables ?
+- [ ] Test and fix Heredocs
+- [ ] Test signals
+- [ ] Integrate wildcards
+- [ ] Auto-tests for heredocs
+- [ ] Auto-tests for unexported variables
+- [ ] Finish up tester
 - [ ] Prio
 - [ ] Syntax errors
 - [ ] Cleaning and leaks (with comments Seb on the 2 PRs)
 - [ ] Tests
-- [ ] Wildcard (BONUS)
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-# Unexported variables
-
-
-- `https://github.com/copilot/c/9455a23b-3384-4689-98d1-1c5837174f59`
-
-- a=1 b=2 cmd -> in cmd environment, disappear after, but are not expanded (it's done before)!
-- a=1 b=2 -> In parent environment (but not yet exported)
-
--> Les tests passaient bien jusqu'au probleme de ma variable qui est dans l'env de l'enfant alors que je ne l'ai pas exportee...
-
-```bash
-a=1
-echo $a
-# OK
-
-a=1
-env | grep a=
-# OK
-
-a=1
-export a
-env | grep a=
-# OK
-
-export a=1
-echo $a
-env | grep a=
-# OK
-
-
-a=1
-./minishell
-echo $a
-env | grep a=
-# La variable est exportee alors qu'elle ne devrait pas l'etre
-# Regarder comment mish recupere les variables du mish precedent
-
-# Test 6 — Variable exportée dans un enfant
-# Description: Une variable exportée doit être accessible dans un processus enfant
-export var=hello
-bash -c 'echo $var'
-# Attendu: hello
-
-# Test 7 — Remplacement de variable
-# Description: Vérifie que la valeur d'une variable peut être modifiée
-var=hello
-var=bye
-echo $var
-# Attendu: bye
-
-# Test 8 — Modification après export
-# Description: Modification d’une variable déjà exportée doit se propager
-var=hello
-export var
-var=bye
-bash -c 'echo $var'
-# Attendu: bye
-
-# Test 9 — Variable vide
-# Description: Une variable vide doit renvoyer une ligne vide
-var=
-echo $var
-# Attendu: (vide)
-
-# Test 10 — Variable inexistante
-# Description: Echo d’une variable non définie renvoie vide
-echo $notexist
-# Attendu: (vide)
-
-# Test 11 — Export sans valeur
-# Description: Export d’une variable sans valeur crée var=
-export test
-env | grep test
-# Attendu: test=
-
-# Test 12 — Affichage de export
-# Description: Export affiche toutes les variables exportées
-export
-# Attendu: liste des variables exportées (PATH, HOME...)
-
-# Test 13 — Env ignore les variables non exportées
-# Description: Seules les variables exportées apparaissent dans env
-var=hello
-export test=42
-env
-# Attendu: test=42, pas var
-
-# Test 14 — Unset sur variable exportée
-# Description: unset doit supprimer la variable exportée
-var=hello
-export var
-unset var
-env | grep var
-# Attendu: (vide)
-
-# Test 15 — Export d'une variable vide
-# Description: Une variable vide exportée apparaît avec var=
-export empty=
-env | grep empty
-# Attendu: empty=
-
-# Test 16 — Variable locale modifiée après export
-# Description: Modification d’une variable exportée doit se refléter dans env
-var=hello
-export var
-var=bye
-env | grep var
-# Attendu: var=bye
-
-# Test 17 — Export multiple
-# Description: Plusieurs variables peuvent être exportées en une seule commande
-export a=1 b=2 c=3
-env | grep a
-env | grep b
-env | grep c
-# Attendu: a=1, b=2, c=3
-
-# Test 18 — Export d'une variable déjà exportée
-# Description: Exporter une variable déjà exportée ne change rien
-export var=hello
-export var
-env | grep var
-# Attendu: var=hello
-```
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -180,7 +62,6 @@ env | grep var
     Parade 1: Tout garder en mémoire (gros char *, liste chaînée) au debut et ne creer et remplir le pipe qu'au moment du fork() juste avant l'exécution
     Parade 2: Faire un fork() pendant la collecte du heredoc : l'enfant lit le prompt et écrit dans le pipe, et le parent attend (pas compris)
 
-
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Cleaning and leaks
@@ -203,12 +84,6 @@ env | grep var
 
 - [x] Add line numbers to errors (passing for the ones in tester)
 - [ ] Handle tabulations in lexer ?
-- [ ] Mish `exports` empty variables but bash does not (`export a` should not work, but `export a=` should work!)
-- [ ] Variables that are not exported (and being able to expand, unset them) -- They should not show in env...
-      But are we actually supposed to make them work ? Because IDK if `a=1`. But yeah we kind of have to, right? To be able to `export a` for example, which doesn't work at the moment
-- [ ] unset
-    -> should we put the shell variables somewhere in memory ?
-    -> or should unset only be used for environment variables ?
 - [ ] Mish does not print on several line: `printf '<%s>\n' $A` (except with `"$A"`)
 - [ ] `1>&2` makes our minishell crash
 - [ ] Closed fds (the command can fail or have an unexpected behavior)

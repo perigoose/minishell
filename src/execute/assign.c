@@ -28,7 +28,6 @@ int	is_pure_assignement(t_cmd *cmd)
 	return (1);
 }
 
-// TODO: peut-etre mettre cette fonction dans le builtin export aussi (car pas besoin de find_equal)
 void	exec_pure_assignements(t_cmd *cmd, t_shell *shell)
 {
 	int		i;

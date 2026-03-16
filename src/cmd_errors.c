@@ -17,7 +17,7 @@ int	err_cmd_not_found(char *cmd_name, t_shell *shell)
 	ft_putstr_fd("mish: ", 2);
 	if (!shell->is_interactive)
 		ft_dprintf(2, "line %d: ", shell->line_number);
-	ft_dprintf(2, "%s: command not found", cmd_name);
+	ft_dprintf(2, "%s: command not found\n", cmd_name);
 	return(127);
 }
 
