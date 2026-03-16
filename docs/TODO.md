@@ -21,7 +21,7 @@
 - [x] Multiline commands (enabled by deactivating bracketed paste)
 - [ ] Etre sur qu'on utilise bien ft_strchr(=)
 - [ ] Unexported variables
-- [ ] Test and fix Heredocs
+- [ ] Test (including auto) and fix Heredocs
 - [ ] Prio
 - [ ] Syntax errors
 - [ ] Cleaning and leaks (with comments Seb on the 2 PRs)
@@ -32,46 +32,40 @@
 
 # Unexported variables
 
+
 - `https://github.com/copilot/c/9455a23b-3384-4689-98d1-1c5837174f59`
 
-- a=1 b=2 cmd -> IN cmd environment, disappear after, but are not expanded (it's done before)!
+- a=1 b=2 cmd -> in cmd environment, disappear after, but are not expanded (it's done before)!
 - a=1 b=2 -> In parent environment (but not yet exported)
 
--> Les tests passaient bien jusqu'au probleme de ma variable qui est dans l'env de l'enfant alors que je ne l'ai pas exporteee...
+-> Les tests passaient bien jusqu'au probleme de ma variable qui est dans l'env de l'enfant alors que je ne l'ai pas exportee...
 
 ```bash
-# Minishell — Tests Variables Non Exportées
+a=1
+echo $a
+# OK
 
-# Test 1 — Variable simple
-# Description: Vérifie qu'une variable définie localement est accessible dans le shell courant
-var=hello
-echo $var
-# Attendu: hello
+a=1
+env | grep a=
+# OK
 
-# Test 2 — Variable non exportée invisible pour env
-# Description: Une variable non exportée ne doit pas apparaître dans env
-var=hello
-env | grep var
-# Attendu: (rien)
+a=1
+export a
+env | grep a=
+# OK
 
-# Test 3 — Export après création
-# Description: Vérifie qu'une variable devient visible dans env après export
-var=hello
-export var
-env | grep var
-# Attendu: var=hello
+export a=1
+echo $a
+env | grep a=
+# OK
 
-# Test 4 — Export direct
-# Description: Création et export en même temps
-export test=42
-echo $test
-# Attendu: 42
 
-# Test 5 — Variable non exportée dans un enfant
-# Description: Une variable non exportée n’est pas visible dans un processus enfant
-var=hello
-bash -c 'echo $var'
-# Attendu: (vide)
+a=1
+./minishell
+echo $a
+env | grep a=
+# La variable est exportee alors qu'elle ne devrait pas l'etre
+# Regarder comment mish recupere les variables du mish precedent
 
 # Test 6 — Variable exportée dans un enfant
 # Description: Une variable exportée doit être accessible dans un processus enfant
@@ -268,7 +262,6 @@ How should we handle syntax errors ?
 
 # Could do
 
-- [ ] Change printf to fprintf
 - [ ] Weird redirections
 - [ ] Update $SHLVL
 - [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
