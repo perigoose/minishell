@@ -20,15 +20,9 @@
 - [x] Check that all errors go to stderr
 - [x] Multiline commands (enabled by deactivating bracketed paste)
 - [x] Unexported variables
-- [ ] Mish `exports` empty variables but bash does not (`export a` should not work, but `export a=` should work!)
-- [ ] Variables that are not exported (and being able to expand, unset them) -- They should not show in env...
-      But are we actually supposed to make them work ? Because IDK if `a=1`. But yeah we kind of have to, right? To be able to `export a` for example, which doesn't work at the moment
-- [ ] unset
-    -> should we put the shell variables somewhere in memory ?
-    -> or should unset only be used for environment variables ?
+- [ ] Integrate wildcards
 - [ ] Test and fix Heredocs
 - [ ] Test signals
-- [ ] Integrate wildcards
 - [ ] Auto-tests for heredocs
 - [ ] Auto-tests for unexported variables
 - [ ] Finish up tester
@@ -84,10 +78,10 @@
 
 - [x] Add line numbers to errors (passing for the ones in tester)
 - [ ] Handle tabulations in lexer ?
-- [ ] Mish does not print on several line: `printf '<%s>\n' $A` (except with `"$A"`)
+- [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
 - [ ] `1>&2` makes our minishell crash
 - [ ] Closed fds (the command can fail or have an unexpected behavior)
-- [ ] Assignment & command on a same line (w/ and w/o export)
+- [ ] Test assignment & command on a same line (w/ and w/o export)
 - [ ] `$>` gives a dirty error in mish
 - [ ] Redirections w/o commands (not necessary?)
 - [ ] Symbolic links (cf. lstat)
