@@ -20,9 +20,9 @@
 - [x] Check that all errors go to stderr
 - [x] Multiline commands (enabled by deactivating bracketed paste)
 - [x] Unexported variables
+- [ ] Heredocs
+- [ ] Signals
 - [ ] Integrate wildcards
-- [ ] Test and fix Heredocs
-- [ ] Test signals
 - [ ] Auto-tests for heredocs
 - [ ] Auto-tests for unexported variables
 - [ ] Finish up tester
@@ -33,7 +33,7 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Test and fix Heredocs
+# Heredocs
 
 ```bash
 cat << eof
@@ -91,74 +91,29 @@ cat << eof | tr a-z A-Z
 hello world
 eof
 
-
-# TODO: signals
-ctrl-C + heredoc:
-- shows a newline
-- goes back to prompt
-- $? -> 1 (`130` of the child process if we fork)
-
-# TODO: SIGINT (FAILURE (main))
 ```
+
+```bash
+# OK!
+cat << eof
+<c-d>
+```
+
+```bash
+# TODO: SIGINT (FAILURE (main))
 cat << eof
 hello
 <c-c>
-
-# Attendu (comportement bash):
-# - Le heredoc est annulé
-# - Nouveau prompt s'affiche
-# - Aucune commande n'est exécutée
-# - $? vaut 1 après
-
 echo $?
-# Attendu: 1
 ```
 
-### Test que le shell lui-même ne quitte pas
-```
-# Le CTRL+C pendant heredoc NE doit PAS quitter le shell
-cat << EOF
-<CTRL+C>
-# Shell toujours vivant ? Prompt réaffiché ?
-echo "still alive"
-# Attendu: still alive
-```
-
-### Test CTRL+D (EOF)
-```
-# CTRL+D pendant heredoc = bash affiche un warning et annule
-cat << EOF
-ligne1
-<CTRL+D>
-
-# Attendu (bash): warning "heredoc: delimited by end-of-file (wanted `EOF')"
-# La commande cat s'exécute avec ce qui a été tapé jusqu'ici
-# Votre minishell n'est pas forcément tenu de reproduire le warning,
-# mais NE doit pas crasher ni quitter
-```
-
-### Test SIGINT n'affecte pas le shell parent
-```
-# Ce test vérifie que votre fork est bien géré
-cat << EOF
-<CTRL+C>
-echo $?
-# $? doit être 1, et le shell doit être intact
-
-```
 - [x] Fix line numbers
 - [x] Quoted EOF should prevent expansion
 - [x] Send warning when heredoc receives a ctrl-D
-- [ ] Tests: https://claude.ai/chat/b77eb1e8-e311-48c4-9beb-f04284b97d16 (1. Finish bracketed space, 2. do the rest)
-- [ ] Test other signals (there are issues, signal should use sigaction, check that we comply with global var requirement)
+- [ ] Tests
+- [ ] Signal should use sigaction?
+- [ ] Compliance with global variable guidelines
 - [ ] Tester (manual + implement auto ?)
-- [ ] Heredoc + pipe
-    ```bash
-    cat << eof | tr a-z A-Z
-    > hello world
-    > eof
-    minishell: dup2: Bad file descriptor
-    ```
 - [ ] Taille du pipe buffer du pipe
     Le pipe a une taille max (65536 octets = 64 Ko sous linux).
     En collant un heredoc enorme, on remplit le pipe (write(fd[1], line, len)).
@@ -229,7 +184,7 @@ How should we handle syntax errors ?
 - [x] Heredoc: quoted EOF prevent expansion
 - [x] Heredocs: SQ are expanded
 - [x] Heredoc: $?
-- [ ] Herodocs: delimiters `$a` and `'$a'`
+- [x] Heredocs: delimiters `$a` and `'$a'`
 - [ ] Add autotests that check `exit` exit statuses ?
 
 ## To add
