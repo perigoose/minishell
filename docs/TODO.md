@@ -20,8 +20,8 @@
 - [x] Check that all errors go to stderr
 - [x] Multiline commands (enabled by deactivating bracketed paste)
 - [x] Unexported variables
-- [ ] Heredocs
 - [ ] Signals
+- [ ] Heredocs
 - [ ] Integrate wildcards
 - [ ] Auto-tests for heredocs
 - [ ] Auto-tests for unexported variables
@@ -151,6 +151,8 @@ echo $?
 - [ ] `$>` gives a dirty error in mish
 - [ ] Redirections w/o commands (not necessary?)
 - [ ] Symbolic links (cf. lstat)
+- [ ] Verifier PRs (commentaires + todo)
+- [ ] `_` shows up when we do `export` but it does not in bash
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -167,31 +169,23 @@ How should we handle syntax errors ?
 
 # Tests
 
-- [ ] Test redirections & fds (file does not exist, weird ones like 1<, ...)
-- [ ] https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
-- [ ] Thoroughly test multiline heredocs because I had a segfault at some point
-- [ ] Tester (recheck outfiles)
-- [ ] Tester (all bonus tests)
-- [ ] Tester (manual tests)
-- [ ] Test edge cases (link in README)
-- [ ] Test unexported variables (in pipes, child vs. parent, if line displays in non-interactive mode (misht))
-- [ ] Command + redir + end of command (e.g. `echo Hello > file World`)
-- [ ] Multiple redirections (e.g. `echo lucas > 1 > 2`)
-- [ ] All flavors of cd
-- [ ] `export a======4` is allowed
-- [ ] `_` shows up when we do `export` but it does not in bash
-- [ ] Verifier vieille PR (commentaires + todo)
+- [x] `export a====4`
 - [x] Heredoc: quoted EOF prevent expansion
-- [x] Heredocs: SQ are expanded
+- [x] Heredoc: SQ are expanded
 - [x] Heredoc: $?
-- [x] Heredocs: delimiters `$a` and `'$a'`
-- [ ] Add autotests that check `exit` exit statuses ?
-
-## To add
-
-- [x] `exit >/dev/null`
-- [x] `exit 2>/dev/null`
-- [ ] `export`
+- [x] Heredoc: delimiters `$a` and `'$a'`
+- [ ] Heredoc: multiline
+- [ ] Redirs & fds (file does not exist, weird ones like 1<, ...)
+- [ ] Redirs: multiple redirections (e.g. `echo lucas > 1 > 2`)
+- [ ] Redirs: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
+- [ ] Redirs: Command + redir + end of command (e.g. `echo Hello > file World`)
+- [ ] Edge cases (link in README)
+- [ ] Tester: re-check outfiles
+- [ ] Tester: all bonus tests
+- [ ] Tester: manual tests
+- [ ] Tester: all auto tests that I can
+- [ ] Tester: unexported variables (in pipes, child vs. parent, if line displays in non-interactive mode (misht))
+- [ ] Tester: cd (all cases)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -205,7 +199,7 @@ How should we handle syntax errors ?
 - [ ] Comments (#)
 - [ ] Error message for `.`
 - [ ] Error message for `;`
-
+- [ ] Print process group when doing SIGQUIT
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -101,7 +101,7 @@ int	collect_heredocs(t_node *node, t_shell *shell)
 		while (redir)
 		{
 			if (redir->type == HEREDOC && handle_heredoc(redir, shell) == FAILURE)
-					return (FAILURE);
+				return (FAILURE);
 			redir = redir->next;
 		}
 		return (SUCCESS);
