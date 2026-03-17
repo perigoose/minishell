@@ -53,7 +53,7 @@ static int	err_exit_too_many_arguments(t_shell *shell)
 	ft_putstr_fd("mish: ", 2);
 	if (!shell->is_interactive)
 		ft_dprintf(2, "line %d: ", shell->line_number);
-	ft_putstr_fd("exit: too many arguments", 2);
+	ft_putendl_fd("exit: too many arguments", 2);
 	return (2);
 }
 

@@ -35,6 +35,117 @@
 
 # Test and fix Heredocs
 
+```bash
+cat << eof
+hello
+world
+eof
+# OK!
+
+a="world"
+cat << eof
+hello $a
+eof
+# OK!
+
+a="world"
+cat << 'eof'
+hello $a
+$?
+eof
+# OK!
+
+a="world"
+cat << "eof"
+hello $a
+$?
+eof
+# OK!
+
+cat << eof
+not eof
+ eof
+eof
+# OK!
+
+cat << eof
+
+eof
+# OK!
+
+false
+cat << eof
+$?
+eof
+# OK!
+
+# TODO: redirection
+cat << eof > /tmp/out.txt
+saved
+eof
+cat /tmp/out.txt
+rm /tmp/out.txt
+
+# TODO: pipe
+cat << eof | tr a-z A-Z
+hello world
+eof
+
+
+# TODO: signals
+ctrl-C + heredoc:
+- shows a newline
+- goes back to prompt
+- $? -> 1 (`130` of the child process if we fork)
+
+# TODO: SIGINT (FAILURE (main))
+```
+cat << eof
+hello
+<c-c>
+
+# Attendu (comportement bash):
+# - Le heredoc est annulé
+# - Nouveau prompt s'affiche
+# - Aucune commande n'est exécutée
+# - $? vaut 1 après
+
+echo $?
+# Attendu: 1
+```
+
+### Test que le shell lui-même ne quitte pas
+```
+# Le CTRL+C pendant heredoc NE doit PAS quitter le shell
+cat << EOF
+<CTRL+C>
+# Shell toujours vivant ? Prompt réaffiché ?
+echo "still alive"
+# Attendu: still alive
+```
+
+### Test CTRL+D (EOF)
+```
+# CTRL+D pendant heredoc = bash affiche un warning et annule
+cat << EOF
+ligne1
+<CTRL+D>
+
+# Attendu (bash): warning "heredoc: delimited by end-of-file (wanted `EOF')"
+# La commande cat s'exécute avec ce qui a été tapé jusqu'ici
+# Votre minishell n'est pas forcément tenu de reproduire le warning,
+# mais NE doit pas crasher ni quitter
+```
+
+### Test SIGINT n'affecte pas le shell parent
+```
+# Ce test vérifie que votre fork est bien géré
+cat << EOF
+<CTRL+C>
+echo $?
+# $? doit être 1, et le shell doit être intact
+
+```
 - [x] Fix line numbers
 - [x] Quoted EOF should prevent expansion
 - [x] Send warning when heredoc receives a ctrl-D

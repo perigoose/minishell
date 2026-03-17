@@ -33,7 +33,7 @@ static void	err_export(char *arg, t_shell *shell)
 	ft_putstr_fd("mish: ", 2);
 	if (!shell->is_interactive)
 		ft_dprintf(2, "line %d: ", shell->line_number);
-	ft_dprintf(2, "export: `%s': not a valid identifier", arg);
+	ft_dprintf(2, "export: `%s': not a valid identifier\n", arg);
 }
 
 // There is some duplication with env_init...
