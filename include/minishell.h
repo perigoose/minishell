@@ -292,15 +292,27 @@ void			free_word_segments(t_word_segment *segments);
 void			add_word_segment_back(t_word_segment **segments, t_word_segment *new);
 t_word_segment	*new_word_segment(char *str, t_quote_type quote_type);
 
+/* **************************** */
+/*             REPL             */
+/* **************************** */
+
+// repl/repl.c
+void	shell_repl(t_shell *shell);
+
+// repl/utils.c
+void			init_minishell(t_shell *shell, char **envp);
+void			update_exit_status_with_signal(t_shell *shell);
+int				err_indefinite_to_update(void);
+
 /* ***************************** */
 /*             Other             */
 /* ***************************** */
 
 // cmd_errors.c
-int	err_cmd_no_permission(char *cmd_name, t_shell *shell);
-int	err_cmd_no_such_file(char *cmd_name, t_shell *shell);
-int	err_cmd_is_dir(char *cmd_name, t_shell *shell);
-int	err_cmd_not_found(char *cmd_name, t_shell *shell);
+int				err_cmd_no_permission(char *cmd_name, t_shell *shell);
+int				err_cmd_no_such_file(char *cmd_name, t_shell *shell);
+int				err_cmd_is_dir(char *cmd_name, t_shell *shell);
+int				err_cmd_not_found(char *cmd_name, t_shell *shell);
 
 // heredoc.c
 int				collect_heredocs(t_node *ast, t_shell *shell);

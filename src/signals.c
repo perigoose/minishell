@@ -1,13 +1,13 @@
 /* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   signals.c                                          :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/02/27 12:00:53 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/27 12:00:53 by lrussier         ###   ########.fr       */
-/*                                                                            */
+/*																			  */
+/*														  :::	   ::::::::   */
+/*	 signals.c											:+:		 :+:	:+:   */
+/*													  +:+ +:+		  +:+	  */
+/*	 By: lrussier <lrussier@student.42belgium.be>	+#+  +:+	   +#+		  */
+/*												  +#+#+#+#+#+	+#+			  */
+/*	 Created: 2026/02/27 12:00:53 by lrussier		   #+#	  #+#			  */
+/*	 Updated: 2026/02/27 12:00:53 by lrussier		  ###	########.fr		  */
+/*																			  */
 /* ************************************************************************** */
 
 #include "minishell.h"
@@ -27,17 +27,17 @@ void	handle_sigint(int sig)
 
 int	handle_child_status(int status)
 {
-    if (WIFSIGNALED(status))
-    {
-        if (WTERMSIG(status) == SIGINT)
+	if (WIFSIGNALED(status))
+	{
+		if (WTERMSIG(status) == SIGINT)
 			// stderr ???
-            ft_putstr_fd("\n", 2);
-        else if (WTERMSIG(status) == SIGQUIT)
-            ft_putstr_fd("Quit: 3\n", 2);
-        g_signal = 128 + WTERMSIG(status);
-        return (g_signal);
-    }
-    return (WEXITSTATUS(status));
+			ft_putstr_fd("\n", 2);
+		else if (WTERMSIG(status) == SIGQUIT)
+			ft_putstr_fd("Quit: 3\n", 2);
+		g_signal = 128 + WTERMSIG(status);
+		return (g_signal);
+	}
+	return (WEXITSTATUS(status));
 }
 
 void	set_up_parent_signals(void)
