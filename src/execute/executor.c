@@ -71,6 +71,7 @@ int	exec_simple_command(t_cmd *cmd, t_shell *shell)
 	char	*path;
 	char	**envp;
 
+	// peut-etre plutot le mettre JUSTE avant le lancement de execve ?
 	set_up_child_signals();
 	if (handle_redirections(cmd->redirs, shell) == FAILURE)
 		exit(1);

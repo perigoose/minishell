@@ -33,6 +33,17 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
+# Signals
+
+https://claude.ai/chat/d90e442a-025d-4d67-b4f2-d72821cb976a
+
+- [ ] Heredoc: Signal should use sigaction
+- [ ] SIGINT ne donne pas de code 130
+- [ ] SIGINT sur sleep 10 me donne un double prompt -> probablement un fork pas closed? (https://42born2code.slack.com/archives/CMX2R5JSW/p1681215508224769)
+- [ ] Not using global correctly? (https://42born2code.slack.com/archives/C04KYC9QCDQ/p1771457486898699)
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
 # Heredocs
 
 ```bash
@@ -111,9 +122,9 @@ echo $?
 - [x] Quoted EOF should prevent expansion
 - [x] Send warning when heredoc receives a ctrl-D
 - [ ] Tests
-- [ ] Signal should use sigaction?
 - [ ] Compliance with global variable guidelines
 - [ ] Tester (manual + implement auto ?)
+- [ ] Very minor issue: quand je remonte l'historique de mon shell dans le heredoc, j'ai juste la premiere ligne alors que bash donne tout
 - [ ] Taille du pipe buffer du pipe
     Le pipe a une taille max (65536 octets = 64 Ko sous linux).
     En collant un heredoc enorme, on remplit le pipe (write(fd[1], line, len)).
@@ -153,6 +164,7 @@ echo $?
 - [ ] Symbolic links (cf. lstat)
 - [ ] Verifier PRs (commentaires + todo)
 - [ ] `_` shows up when we do `export` but it does not in bash
+- [ ] Ameliorer le nom des fonctions (surtout toutes celles qui s'appellent handle)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

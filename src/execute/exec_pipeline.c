@@ -103,5 +103,6 @@ int	exec_pipeline(t_node *node, t_shell *shell)
 	waitpid(pid, &status, 0);
 	while (wait(NULL) > 0)
 		continue ;
+		// il faut reset les signaux parents ici non?
 	return (handle_child_status(status));
 }

@@ -18,8 +18,8 @@ static void	heredoc_child(t_redir *redir, int write_fd, int count_fd, t_shell *s
 	char	*line_expanded;
 	int		line_count;
 
+	set_up_heredoc_signals();
 	line_count = 0;
-	signal(SIGINT, SIG_DFL);
 	while (1)
 	{
 		line = readline("> ");
@@ -49,6 +49,7 @@ static void	heredoc_child(t_redir *redir, int write_fd, int count_fd, t_shell *s
 	exit(0);
 }
 
+// NOTE: Forking this heredoc prevents the pipe full buffer issue
 static int	handle_heredoc(t_redir *redir, t_shell *shell)
 {
 	int		pipefd[2];
@@ -62,20 +63,31 @@ static int	handle_heredoc(t_redir *redir, t_shell *shell)
 		perror("pipe");
 		return (FAILURE);
 	}
-	// NOTE: apparently, this fork prevents the pipe full buffer issue?
 	pid = fork();
-	if (pid == 0)
+	if (pid == -1)
 	{
 		close(pipefd[0]);
+		close(pipefd[1]);
 		close(countfd[0]);
+		close(countfd[1]);
+		perror("fork");
+		return (FAILURE);
+	}
+	if (pid == 0)
+	{
 		heredoc_child(redir, pipefd[1], countfd[1], shell);
+		// avant ou apres la fonction heredoc_child ?
+		close(pipefd[0]);
+		close(countfd[0]);
 	}
 	// Prevent infinite waiting
 	close(pipefd[1]);
 	close(countfd[1]);
+	// ignore sigint -> passer en sigaction
+	// mais pourquoi on ignore ?
 	signal(SIGINT, SIG_IGN);
 	waitpid(pid, &status, 0);
-	signal(SIGINT, handle_sigint);
+	set_up_parent_signals();
 	if (read(countfd[0], &lines_read, sizeof(int)) > 0)
 		shell->line_number += lines_read + 1;
 	close(countfd[0]);

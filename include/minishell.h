@@ -13,13 +13,6 @@
 #ifndef MINISHELL_H
 # define MINISHELL_H
 
-/* *************************** */
-/*             SEB             */
-/* *************************** */
-
-# define LLONG_MAX		9223372036854775807LL
-# define PATH_MAX		4096	// from yy (check if value makes sense)
-
 /* ********************************* */
 /*             LIBRARIES             */
 /* ********************************* */
@@ -39,15 +32,17 @@
 /*             MACROS             */
 /* ****************************** */
 
+# define LLONG_MAX		9223372036854775807LL
+# define PATH_MAX		4096					// from yy (check if value makes sense)
 # define FAILURE		0
 # define SUCCESS		1
 # define MAX_TOKEN_SIZE	1024
 
-/* ******************************************** */
-/*             SIGNAL INTERRUPTIONS             */
-/* ******************************************** */
+/* ******************************* */
+/*             SIGNALS             */
+/* ******************************* */
 
-extern int	g_signal;
+extern volatile sig_atomic_t	g_signal;
 
 /* *************************************** */
 /*             STRUCTS (LEXER)             */
@@ -297,7 +292,7 @@ t_word_segment	*new_word_segment(char *str, t_quote_type quote_type);
 /* **************************** */
 
 // repl/repl.c
-void	shell_repl(t_shell *shell);
+void			shell_repl(t_shell *shell);
 
 // repl/utils.c
 void			init_minishell(t_shell *shell, char **envp);
@@ -325,6 +320,7 @@ void			handle_sigint(int sig);
 int				handle_child_status(int status);
 void			set_up_child_signals(void);
 void			set_up_parent_signals(void);
+void			set_up_heredoc_signals(void);
 
 // test_utils.c
 void			print_tokens(t_token *tokens);

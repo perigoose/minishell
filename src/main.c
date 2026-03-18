@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-int	g_signal = 0;
+volatile sig_atomic_t	g_signal = 0;
 
 // TODO: At the end, free everything in shell
 int	main(int argc, char **argv, char **envp)
