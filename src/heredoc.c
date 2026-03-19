@@ -12,63 +12,126 @@
 
 #include "minishell.h"
 
-static void	heredoc_child(t_redir *redir, int write_fd, t_shell *shell)
+// TODO: Remplacer countfd sans variable globale?
+// -> exit(line_count) in the child
+// -> we catch it in the parent with WEXITSTATUS(status)
+// Limit: exit() encodes on 8 bits → max 255 lines (but it's fine for a minishell)
+
+// TODO: Rename write_fd to heredoc_fd ?
+static void	write_heredoc_line(char *line, t_redir *redir, int write_fd, t_shell *shell)
+{
+	char	*expanded;
+
+	if (redir->is_eof_quoted == 0)
+	{
+		expanded = expand_raw(line, shell);
+		free(line);
+		line = expanded;
+	}
+	ft_putendl_fd(line, write_fd);
+	free(line);
+}
+
+static void	heredoc_child(t_redir *redir, int write_fd, int count_fd, t_shell *shell)
 {
 	char	*line;
-	char	*line_expanded;
+	int		count;
 
-	signal(SIGINT, SIG_DFL);
+	count = 0;
 	while (1)
 	{
 		line = readline("> ");
-		if (!line || !ft_strncmp(line, redir->file, ft_strlen(redir->file) + 1))
+		if (!line)
+		{
+			ft_dprintf(2, "mish: warning: here-document at line %d delimited by"
+				"end-of-file (wanted `%s')\n", shell->line_number, redir->file);
+			break ;
+		}
+		if (!ft_strncmp(line, redir->file, ft_strlen(redir->file) + 1))
 		{
 			free(line);
-			break;
+			break ;
 		}
-		if (redir->expand_heredoc == 1)
-		{
-			line_expanded = expand_raw(line, shell);
-			free(line);
-			line = line_expanded;
-		}
-		ft_putendl_fd(line, write_fd);
-		free(line);
+		write_heredoc_line(line, redir, write_fd, shell);
+		count++;
 	}
+	write(count_fd, &count, sizeof(int));
 	close(write_fd);
 	exit(0);
 }
 
+static pid_t	fork_heredoc(t_redir *redir, int pipefd[2], int countfd[2], t_shell *shell)
+{
+	pid_t	pid;
+
+	pid = fork();
+	if (pid == -1)
+	{
+		perror("fork");
+		return (-1);
+	}
+	if (pid == 0)
+	{
+		sig_sigint_default();
+		// avant ou apres la fonction heredoc_child ?
+		close(pipefd[0]);
+		close(countfd[0]);
+		heredoc_child(redir, pipefd[1], countfd[1], shell);
+	}
+	sig_sigint_ignore();
+	// Prevent infinite waiting
+	close(pipefd[1]);
+	close(countfd[1]);
+	return (pid);
+}
+
+// For signals:
+// 1. Parent ignores SIGINT while child reads the heredoc
+//    Otherwise, we would kill both processes and therefore kill the shell
+// 2. When child is done, put parent signals back
+static int	wait_heredoc(pid_t pid, int readfd, int countfd[2], t_shell *shell)
+{
+	int		status;
+	int		lines_read;
+
+	waitpid(pid, &status, 0);
+	sig_setup_parent_signals();
+	if (read(countfd[0], &lines_read, sizeof(int)) > 0)
+		shell->line_number += lines_read + 1;
+	close(countfd[0]);
+	if (WIFSIGNALED(status))
+	{
+		close(readfd);
+		return (FAILURE);
+	}
+	return (SUCCESS);
+}
+
+// Forking the heredoc prevents the pipe full buffer issue
+// Heredoc is saved in heredoc_fd for later
 static int	handle_heredoc(t_redir *redir, t_shell *shell)
 {
 	int		pipefd[2];
+	int		countfd[2];
 	pid_t	pid;
-	int		status;
 
-	if (pipe(pipefd) == -1)
+	if (pipe(pipefd) == -1 || pipe(countfd) == -1)
 	{
 		perror("pipe");
 		return (FAILURE);
 	}
-	// NOTE: apparently, this fork prevents the pipe full buffer issue?
-	pid = fork();
-	if (pid == 0)
+	pid = fork_heredoc(redir, pipefd, countfd, shell);
+	if (pid == -1)
 	{
 		close(pipefd[0]);
-		heredoc_child(redir, pipefd[1], shell);
+		close(pipefd[1]);
+		close(countfd[0]);
+		close(countfd[1]);
+		return (FAILURE);
 	}
-	// In order to prevent waiting indefinitely
-	close(pipefd[1]);
-	signal(SIGINT, SIG_IGN);
-	waitpid(pid, &status, 0);
-	signal(SIGINT, handle_sigint);
-	if (WIFSIGNALED(status))
-	{
-		close(pipefd[0]);
-		return(FAILURE);
-	}
-	// On sauvegarde ici pour lire le heredoc plus tard
-	redir->heredoc_fd = pipefd [0];
+	if (wait_heredoc(pid, pipefd[0], countfd, shell) == FAILURE)
+		return (FAILURE);
+	redir->heredoc_fd = pipefd[0];
 	return (SUCCESS);
 }
 
@@ -83,12 +146,11 @@ int	collect_heredocs(t_node *node, t_shell *shell)
 		redir = node->cmd->redirs;
 		while (redir)
 		{
-			if (redir->type == HEREDOC)
-				if (handle_heredoc(redir, shell) == FAILURE)
-					return (FAILURE);
+			if (redir->type == HEREDOC && handle_heredoc(redir, shell) == FAILURE)
+				return (FAILURE);
 			redir = redir->next;
 		}
-		return(SUCCESS);
+		return (SUCCESS);
 	}
 	if (collect_heredocs(node->left, shell) == FAILURE)
 		return (FAILURE);

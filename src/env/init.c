@@ -3,24 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   init.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
+/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/01/15 14:39:00 by sthirry           #+#    #+#             */
-/*   Updated: 2026/02/23 14:52:02 by lrussier         ###   ########.fr       */
+/*   Created: 2026/03/19 14:50:59 by lrussier          #+#    #+#             */
+/*   Updated: 2026/03/19 14:50:59 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
-static int	find_equal(char *str)
-{
-	int	i;
-
-	i = 0;
-	while (str[i] && str[i] != '=')
-		i++;
-	return (i);
-}
 
 t_env	*env_new(char *key, char *value, int is_exported)
 {
@@ -51,19 +41,20 @@ void	env_add_back(t_env **env, t_env *new)
 	tmp->next = new;
 }
 
+// TODO: protect malloc errors
 t_env	*env_init(char **envp)
 {
 	t_env	*env;
 	char	*key;
 	char	*value;
-	int		i;
+	char	*equal;
 
 	env = NULL;
 	while (*envp)
 	{
-		i = find_equal(*envp);
-		key = ft_substr(*envp, 0, i);
-		value = ft_strdup(*envp + i + 1);
+		equal = ft_strchr(*envp, '=');
+		key = ft_substr(*envp, 0, equal - *envp);
+		value = ft_strdup(equal + 1);
 		env_add_back(&env, env_new(key, value, 1));
 		envp++;
 	}
@@ -95,7 +86,7 @@ void	env_set(t_env **env, char *key, char *value, int is_exported)
 	{
 		free(var->value);
 		var->value = ft_strdup(value);
-		var->is_exported = is_exported;
+		var->is_exported |= is_exported;
 		return ;
 	}
 	env_add_back(env, env_new(ft_strdup(key), ft_strdup(value), is_exported));

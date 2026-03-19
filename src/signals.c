@@ -1,64 +1,99 @@
 /* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   signals.c                                          :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/02/27 12:00:53 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/27 12:00:53 by lrussier         ###   ########.fr       */
-/*                                                                            */
+/*																			  */
+/*														  :::	   ::::::::   */
+/*	 signals.c											:+:		 :+:	:+:   */
+/*													  +:+ +:+		  +:+	  */
+/*	 By: lrussier <lrussier@student.42belgium.be>	+#+  +:+	   +#+		  */
+/*												  +#+#+#+#+#+	+#+			  */
+/*	 Created: 2026/02/27 12:00:53 by lrussier		   #+#	  #+#			  */
+/*	 Updated: 2026/02/27 12:00:53 by lrussier		  ###	########.fr		  */
+/*																			  */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-// TODO: Not using the global variable correctly ? (https://42born2code.slack.com/archives/C04KYC9QCDQ/p1771457486898699)
-// TODO: Fix double prompt issue with ^C  (https://42born2code.slack.com/archives/CMX2R5JSW/p1681215508224769) -> un pb sur un de mes forks?
-// TEST: Test if SIGQUIT prints the Process Group (or is it just '^\Quit: 3')
-void	handle_sigint(int sig)
+int	handle_child_status(int status)
 {
-	(void)sig;
-	g_signal = 130;
-	ft_putstr_fd("\n", 1);
+	if (WIFSIGNALED(status))
+	{
+		if (WTERMSIG(status) == SIGINT)
+			ft_putstr_fd("\n", 2);
+		else if (WTERMSIG(status) == SIGQUIT)
+			ft_putstr_fd("Quit: 3\n", 2);
+		return (128 + WTERMSIG(status));
+	}
+	return (WEXITSTATUS(status));
+}
+
+static void	sigint_handler(int signal)
+{
+	(void)signal;
+	g_signal = 2;
+	write(1, "\n", 1);
+    rl_free_line_state();
+    rl_cleanup_after_signal();
 	rl_on_new_line();
 	rl_replace_line("", 0);
 	rl_redisplay();
 }
 
-int	handle_child_status(int status)
+void	sig_sigint_ignore(void)
 {
-    if (WIFSIGNALED(status))
-    {
-        if (WTERMSIG(status) == SIGINT)
-			// stderr ???
-            ft_putstr_fd("\n", 2);
-        else if (WTERMSIG(status) == SIGQUIT)
-            ft_putstr_fd("Quit: 3\n", 2);
-        g_signal = 128 + WTERMSIG(status);
-        return (g_signal);
-    }
-    return (WEXITSTATUS(status));
-}
-
-void	set_up_parent_signals(void)
-{
-	struct	sigaction	sa;
+	struct sigaction	sa;
 
 	sigemptyset(&sa.sa_mask);
 	sa.sa_flags = 0;
-	sa.sa_handler = handle_sigint;
+	sa.sa_handler = SIG_IGN;
 	sigaction(SIGINT, &sa, NULL);
+}
+
+void	sig_sigquit_ignore(void)
+{
+	struct sigaction	sa;
+
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = 0;
 	sa.sa_handler = SIG_IGN;
 	sigaction(SIGQUIT, &sa, NULL);
 }
 
-void	set_up_child_signals(void)
+void	sig_sigint_shell(void)
 {
-	struct	sigaction	sa;
+	struct sigaction	sa;
+
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = SA_RESTART;
+	sa.sa_handler = sigint_handler;
+	sigaction(SIGINT, &sa, NULL);
+}
+
+void	sig_sigint_default(void)
+{
+	struct sigaction	sa;
 
 	sigemptyset(&sa.sa_mask);
 	sa.sa_flags = 0;
 	sa.sa_handler = SIG_DFL;
 	sigaction(SIGINT, &sa, NULL);
+}
+
+void	sig_sigquit_default(void)
+{
+	struct sigaction	sa;
+
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = 0;
+	sa.sa_handler = SIG_DFL;
 	sigaction(SIGQUIT, &sa, NULL);
+}
+void	sig_setup_parent_signals(void)
+{
+	sig_sigint_shell();
+	sig_sigquit_ignore();
+}
+
+void	sig_setup_child_signals(void)
+{
+	sig_sigint_default();
+	sig_sigquit_default();
 }

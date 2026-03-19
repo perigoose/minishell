@@ -63,38 +63,6 @@ static int	is_directory(const char *path)
 	return (S_ISDIR(buf.st_mode));
 }
 
-void	err_cmd_not_found(t_cmd *cmd)
-{
-	ft_putstr_fd("mish: ", 2);
-	ft_putstr_fd(cmd->argv[0], 2);
-	ft_putendl_fd(": command not found", 2);
-	exit(127);
-}
-
-void	err_cmd_is_dir(t_cmd *cmd)
-{
-	ft_putstr_fd("mish: ", 2);
-	ft_putstr_fd(cmd->argv[0], 2);
-	ft_putendl_fd(": Is a directory", 2);
-	exit(126);
-}
-
-void	err_cmd_no_such_file(t_cmd *cmd)
-{
-	ft_putstr_fd("mish: ", 2);
-	ft_putstr_fd(cmd->argv[0], 2);
-	ft_putendl_fd(": No such file or directory", 2);
-	exit(127);
-}
-
-void	err_cmd_no_permission(t_cmd *cmd)
-{
-	ft_putstr_fd("mish: ", 2);
-	ft_putstr_fd(cmd->argv[0], 2);
-	ft_putendl_fd(": Permission denied", 2);
-	exit(126);
-}
-
 // CHECK: Check nulls, empty... (cmd->argv, cmd->argv[0]) ?
 // CHECK: Do we really need to recheck the path in this function?
 // TODO: many leaks? Do we care as we are in a child process and the OS will free everything at exit ?
@@ -103,18 +71,19 @@ int	exec_simple_command(t_cmd *cmd, t_shell *shell)
 	char	*path;
 	char	**envp;
 
-	set_up_child_signals();
+	// peut-etre plutot le mettre JUSTE avant le lancement de execve ?
+	sig_setup_child_signals();
 	if (handle_redirections(cmd->redirs, shell) == FAILURE)
 		exit(1);
 	path = resolve_path(cmd->argv[0], shell->env);
 	if (!path)
-		err_cmd_not_found(cmd);
+		exit(err_cmd_not_found(cmd->argv[0], shell));
 	if (is_directory(path))
-		err_cmd_is_dir(cmd);
+		exit(err_cmd_is_dir(cmd->argv[0], shell));
 	if (access(path, F_OK) == -1)
-		err_cmd_no_such_file(cmd);
+		exit(err_cmd_no_such_file(cmd->argv[0], shell));
 	if (access(path, X_OK) == -1)
-		err_cmd_no_permission(cmd);
+		exit(err_cmd_no_permission(cmd->argv[0], shell));
 	envp = env_list_to_array(shell->env);
 	execve(path, cmd->argv, envp);
 	// CHECK: When do we enter here ? Is it a 126 ?

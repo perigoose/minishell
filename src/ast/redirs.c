@@ -12,6 +12,17 @@
 
 #include "minishell.h"
 
+static int	has_eof_quotes(t_word_segment *segments)
+{
+	while(segments)
+	{
+		if (segments->quote_type != UNQUOTED)
+			return (1);
+		segments = segments->next;
+	}
+	return (0);
+}
+
 // TODO: Protect ft_strdup errors
 static t_redir	*new_redir(t_token *token)
 {
@@ -23,8 +34,6 @@ static t_redir	*new_redir(t_token *token)
 	redir->type = token->type;
 	redir->next = NULL;
 	redir->heredoc_fd = -1;
-	// TODO: Update logic when I manage to parse quotes for "EOF"
-	redir->expand_heredoc = 1;
 	if (redir->type == REDIR_IN)
 		redir->fd_org = 0;
 	if (redir->type == REDIR_OUT || redir->type == APPEND)
@@ -33,6 +42,9 @@ static t_redir	*new_redir(t_token *token)
 	if (token->content)
 		redir->fd_org = ft_atoi(token->content);
 	redir->file = ft_strdup(token->next->content);
+	redir->is_eof_quoted = 0;
+	if (has_eof_quotes(token->next->segments))
+		redir->is_eof_quoted = 1;
 	return (redir);
 }
 

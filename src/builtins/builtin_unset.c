@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   builtin_unset.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
+/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/02/02 11:50:37 by sthirry           #+#    #+#             */
-/*   Updated: 2026/03/10 15:48:08 by lrussier         ###   ########.fr       */
+/*   Created: 2026/03/19 14:50:53 by lrussier          #+#    #+#             */
+/*   Updated: 2026/03/19 14:50:53 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 

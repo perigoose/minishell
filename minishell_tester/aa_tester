@@ -9,11 +9,17 @@ if [[ $1 ]]; then
 	test_lists=($TESTER_DIR/$1)
 else
 	test_lists=(
-		"$TESTER_DIR/builtins"
-		"$TESTER_DIR/pipes"
-		"$TESTER_DIR/redirects"
-		"$TESTER_DIR/extras"
-		"$TESTER_DIR/quotes"
+		# "$TESTER_DIR/automated_tests/heredoc"
+		# "$TESTER_DIR/automated_tests/syntax"
+		# "$TESTER_DIR/automated_tests/bonus_wildcards"
+		# "$TESTER_DIR/automated_tests/other"
+		"$TESTER_DIR/automated_tests/builtins"
+		"$TESTER_DIR/automated_tests/pipes"
+		"$TESTER_DIR/automated_tests/redirects"
+		"$TESTER_DIR/automated_tests/extras"
+		"$TESTER_DIR/automated_tests/quotes"
+		"$TESTER_DIR/automated_tests/bonus_and_or"
+		"$TESTER_DIR/automated_tests/os_specific"
 	)
 fi
 
@@ -67,14 +73,14 @@ for testfile in ${test_lists[*]}; do
 		MINI_OUTPUT=$(echo -e "$teste" | $MISH)
 		MINI_EXIT_CODE=$?
 		MINI_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/mini_outfiles" &>/dev/null)
-		MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mish: //' )
+		MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//' )
 
 		rm -rf "$TESTER_DIR/outfiles/*"
 		rm -rf "$TESTER_DIR/bash_outfiles/*"
 		BASH_OUTPUT=$(echo -e "$teste" | bash)
 		BASH_EXIT_CODE=$?
 		BASH_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/bash_outfiles" &>/dev/null)
-		BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | sed -E 's/^(bash: line [0-9]+: |bash: )//')
+		BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
 
 		OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mini_outfiles" "$TESTER_DIR/bash_outfiles")
 
