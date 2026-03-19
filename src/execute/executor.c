@@ -72,7 +72,7 @@ int	exec_simple_command(t_cmd *cmd, t_shell *shell)
 	char	**envp;
 
 	// peut-etre plutot le mettre JUSTE avant le lancement de execve ?
-	set_up_child_signals();
+	sig_setup_child_signals();
 	if (handle_redirections(cmd->redirs, shell) == FAILURE)
 		exit(1);
 	path = resolve_path(cmd->argv[0], shell->env);

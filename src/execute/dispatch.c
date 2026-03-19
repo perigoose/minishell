@@ -39,7 +39,9 @@ static int	exec_single_cmd_node(t_node *node, t_shell *shell)
 	if (pid == 0)
 		// Child executes the command (failure -> will exit, success -> execve replaces everything)
 		exec_simple_command(node->cmd, shell);
+	sig_sigint_ignore();
 	waitpid(pid, &status, 0);
+	sig_setup_parent_signals();
 	return (handle_child_status(status));
 }
 
@@ -58,5 +60,6 @@ int	exec_node(t_node *node, t_shell *shell)
 		return (exec_pipeline(node, shell));
 	else if (node->type == NODE_CMD)
 		return (exec_single_cmd_node(node, shell));
+
 	return (1);
 }

@@ -23,7 +23,7 @@ int	main(int argc, char **argv, char **envp)
 	(void)argc;
 	init_minishell(&shell, envp);
 	if (shell.is_interactive)
-		set_up_parent_signals();
+		sig_setup_parent_signals();
 	shell_repl(&shell);
 	if (shell.is_interactive)
 		rl_clear_history();

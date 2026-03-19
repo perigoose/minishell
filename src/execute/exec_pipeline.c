@@ -29,7 +29,7 @@ static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd
 {
 	t_cmd	*cmd;
 
-	set_up_child_signals();
+	sig_setup_child_signals();
 	if (prev_pipe_read != -1)
 	{
 		if (dup2(prev_pipe_read, STDIN_FILENO) == -1)
@@ -100,9 +100,10 @@ int	exec_pipeline(t_node *node, t_shell *shell)
 		}
 		cmd_list = cmd_list->next;
 	}
+	sig_sigint_ignore();
 	waitpid(pid, &status, 0);
 	while (wait(NULL) > 0)
 		continue ;
-		// il faut reset les signaux parents ici non?
+	sig_setup_parent_signals();
 	return (handle_child_status(status));
 }

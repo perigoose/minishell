@@ -316,11 +316,14 @@ int				collect_heredocs(t_node *ast, t_shell *shell);
 void			build_prompt(t_shell *shell);
 
 // signals.c
-void			handle_sigint(int sig);
-int				handle_child_status(int status);
-void			set_up_child_signals(void);
-void			set_up_parent_signals(void);
-void			set_up_heredoc_signals(void);
+int		handle_child_status(int status);
+void	sig_sigint_ignore(void);
+void	sig_sigquit_ignore(void);
+void	sig_sigint_shell(void);
+void	sig_sigint_default(void);
+void	sig_sigquit_default(void);
+void	sig_setup_parent_signals(void);
+void	sig_setup_child_signals(void);
 
 // test_utils.c
 void			print_tokens(t_token *tokens);

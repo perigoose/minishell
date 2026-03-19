@@ -37,7 +37,8 @@
 
 https://claude.ai/chat/d90e442a-025d-4d67-b4f2-d72821cb976a
 
-- [ ] Heredoc: Signal should use sigaction
+- [x] Heredoc: Signal should use sigaction
+- [ ] Numero de ligne pas bien mis a jour apres ^C
 - [ ] SIGINT ne donne pas de code 130
 - [ ] SIGINT sur sleep 10 me donne un double prompt -> probablement un fork pas closed? (https://42born2code.slack.com/archives/CMX2R5JSW/p1681215508224769)
 - [ ] Not using global correctly? (https://42born2code.slack.com/archives/C04KYC9QCDQ/p1771457486898699)

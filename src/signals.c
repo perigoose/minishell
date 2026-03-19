@@ -25,28 +25,47 @@ int	handle_child_status(int status)
 	return (WEXITSTATUS(status));
 }
 
-void	handle_sigint(int signal)
+static void	sigint_handler(int signal)
 {
 	(void)signal;
 	g_signal = 2;
 	write(1, "\n", 1);
+	rl_on_new_line();
+	rl_replace_line("", 0);
+	rl_redisplay();
 }
 
-// on doit pouvoir mettre des trucs en commun ici
-void	set_up_parent_signals(void)
+void	sig_sigint_ignore(void)
 {
 	struct sigaction	sa;
 
 	sigemptyset(&sa.sa_mask);
-	sa.sa_flags = SA_RESTART;
-	sa.sa_handler = handle_sigint;
+	sa.sa_flags = 0;
+	sa.sa_handler = SIG_IGN;
 	sigaction(SIGINT, &sa, NULL);
+}
+
+void	sig_sigquit_ignore(void)
+{
+	struct sigaction	sa;
+
+	sigemptyset(&sa.sa_mask);
 	sa.sa_flags = 0;
 	sa.sa_handler = SIG_IGN;
 	sigaction(SIGQUIT, &sa, NULL);
 }
 
-void	set_up_child_signals(void)
+void	sig_sigint_shell(void)
+{
+	struct sigaction	sa;
+
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = SA_RESTART;
+	sa.sa_handler = sigint_handler;
+	sigaction(SIGINT, &sa, NULL);
+}
+
+void	sig_sigint_default(void)
 {
 	struct sigaction	sa;
 
@@ -54,16 +73,25 @@ void	set_up_child_signals(void)
 	sa.sa_flags = 0;
 	sa.sa_handler = SIG_DFL;
 	sigaction(SIGINT, &sa, NULL);
-	sigaction(SIGQUIT, &sa, NULL);
 }
 
-void	set_up_heredoc_signals(void)
+void	sig_sigquit_default(void)
 {
 	struct sigaction	sa;
 
 	sigemptyset(&sa.sa_mask);
 	sa.sa_flags = 0;
 	sa.sa_handler = SIG_DFL;
-	sigaction(SIGINT, &sa,NULL);
+	sigaction(SIGQUIT, &sa, NULL);
+}
+void	sig_setup_parent_signals(void)
+{
+	sig_sigint_shell();
+	sig_sigquit_ignore();
 }
 
+void	sig_setup_child_signals(void)
+{
+	sig_sigint_default();
+	sig_sigquit_default();
+}
