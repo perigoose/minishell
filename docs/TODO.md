@@ -53,7 +53,9 @@
 # Prio
 
 - [x] Add line numbers to errors (passing for the ones in tester)
+- [ ] There is always an outfile01 that remains after misht...
 - [ ] Handle tabulations in lexer ?
+- [ ] Un redir sans rien (e.g. `> lucas`)devrait creer le fichier mais mish ne fait rien
 - [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
 - [ ] `1>&2` makes our minishell crash
 - [ ] Closed fds (the command can fail or have an unexpected behavior)

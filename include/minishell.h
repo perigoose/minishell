@@ -18,6 +18,7 @@
 /* ********************************* */
 
 # include "libft.h"
+# include <dirent.h>
 # include <fcntl.h>
 # include <signal.h>
 # include <stdio.h> // macro FILE needed by brew readline on macOS
@@ -271,8 +272,25 @@ int				is_pure_assignement(t_cmd *cmd);
 /*             expansion             */
 /* ********************************* */
 
+// expansion/variables_expansion.c
 void			expand_argv(t_cmd *cmd, t_shell *shell);
 char			*expand_raw(char *str, t_shell *shell);
+
+// expansion/wildcards_dir.c
+char			**get_wildcard_matches(char *pattern);
+
+// expansion/wildcards_expansion.c
+void			expand_wildcards_in_cmd(t_cmd *cmd);
+
+// expansion/wildcards_match.c
+int				match_pattern(char *pattern, char *str);
+
+// expansion/wildcards_quotes.c
+void			decode_stars(char *str);
+void			encode_quoted_stars(t_word_segment *segment);
+
+// expansion/wildcards_redir.c
+int    			expand_redir_wildcards(t_redir *redir, t_shell *shell);
 
 /* ***************************** */
 /*             lexer             */
@@ -325,14 +343,14 @@ int				collect_heredocs(t_node *ast, t_shell *shell);
 void			build_prompt(t_shell *shell);
 
 // signals.c
-int		handle_child_status(int status);
-void	sig_sigint_ignore(void);
-void	sig_sigquit_ignore(void);
-void	sig_sigint_shell(void);
-void	sig_sigint_default(void);
-void	sig_sigquit_default(void);
-void	sig_setup_parent_signals(void);
-void	sig_setup_child_signals(void);
+int				handle_child_status(int status);
+void			sig_sigint_ignore(void);
+void			sig_sigquit_ignore(void);
+void			sig_sigint_shell(void);
+void			sig_sigint_default(void);
+void			sig_sigquit_default(void);
+void			sig_setup_parent_signals(void);
+void			sig_setup_child_signals(void);
 
 // test_utils.c
 void			print_tokens(t_token *tokens);
@@ -342,5 +360,7 @@ const char		*get_node_name(int type);
 // utils.c
 char			*ft_char_to_str(char c);
 void			free_array(char **array);
+int			    ft_arrlen(char **arr);
+char			**join_arrays(char **arr1, char **arr2);
 
 #endif

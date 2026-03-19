@@ -11,8 +11,8 @@ else
 	test_lists=(
 		# "$TESTER_DIR/automated_tests/heredoc"
 		# "$TESTER_DIR/automated_tests/syntax"
-		# "$TESTER_DIR/automated_tests/bonus_wildcards"
 		# "$TESTER_DIR/automated_tests/other"
+		"$TESTER_DIR/automated_tests/bonus_wildcards"
 		"$TESTER_DIR/automated_tests/builtins"
 		"$TESTER_DIR/automated_tests/pipes"
 		"$TESTER_DIR/automated_tests/redirects"

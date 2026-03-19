@@ -77,6 +77,11 @@ int	handle_redirections(t_redir *redirs, t_shell *shell)
 	char	*expanded;
 	int		ret;
 
+    if (expand_redir_wildcards(redirs, shell) == FAILURE)
+    {
+        shell->exit_status = 1;
+        return (FAILURE);
+    }
 	while (redirs)
 	{
 		if (redirs->type == HEREDOC)
