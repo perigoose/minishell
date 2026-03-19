@@ -14,7 +14,7 @@
 
 static int	has_eof_quotes(t_word_segment *segments)
 {
-	while(segments)
+	while (segments)
 	{
 		if (segments->quote_type != UNQUOTED)
 			return (1);

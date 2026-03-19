@@ -222,6 +222,21 @@ char			*get_env_variable_value(char *var, t_env *env);
 char			**env_list_to_array(t_env *env);
 void			env_remove(t_env **env, char *var);
 
+/* ****************************** */
+/*             errors             */
+/* ****************************** */
+
+// errors/cmd_errors.c
+int				err_cmd_no_permission(char *cmd_name, t_shell *shell);
+int				err_cmd_no_such_file(char *cmd_name, t_shell *shell);
+int				err_cmd_is_dir(char *cmd_name, t_shell *shell);
+int				err_cmd_not_found(char *cmd_name, t_shell *shell);
+
+// errors/builtin_errors.c
+int				err_cd_too_many_arguments(t_shell *shell);
+int				err_cd_perror(char **argv, t_shell *shell);
+void			*err_cd_null_directory(t_shell *shell);
+
 /* ******************************* */
 /*             execute             */
 /* ******************************* */
@@ -302,12 +317,6 @@ int				err_indefinite_to_update(void);
 /* ***************************** */
 /*             Other             */
 /* ***************************** */
-
-// cmd_errors.c
-int				err_cmd_no_permission(char *cmd_name, t_shell *shell);
-int				err_cmd_no_such_file(char *cmd_name, t_shell *shell);
-int				err_cmd_is_dir(char *cmd_name, t_shell *shell);
-int				err_cmd_not_found(char *cmd_name, t_shell *shell);
 
 // heredoc.c
 int				collect_heredocs(t_node *ast, t_shell *shell);

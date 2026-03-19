@@ -74,7 +74,7 @@ static int	apply_file_redir(t_redir *redir, t_shell *shell)
 // TODO: Many edge cases
 int	handle_redirections(t_redir *redirs, t_shell *shell)
 {
- 	char	*expanded;
+	char	*expanded;
 	int		ret;
 
 	while (redirs)

@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/03/19 14:51:16 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/19 14:51:16 by lrussier         ###   ########.fr       */
+/*   Created: 2026/03/19 16:09:45 by lrussier          #+#    #+#             */
+/*   Updated: 2026/03/19 16:09:45 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -107,7 +107,7 @@ static char	*expand_segments(t_word_segment *segments, t_shell *shell)
 	return (result);
 }
 
-static void remove_argv_at(t_cmd *cmd, int i)
+static void	remove_argv_at(t_cmd *cmd, int i)
 {
 	while (cmd->argv[i + 1])
 	{
@@ -119,20 +119,20 @@ static void remove_argv_at(t_cmd *cmd, int i)
 	cmd->arg_segments[i] = NULL;
 }
 
-static int was_quoted(t_cmd *cmd, int i)
+static int	was_quoted(t_cmd *cmd, int i)
 {
-    t_word_segment *seg;
+	t_word_segment	*seg;
 
-    if (!cmd->arg_segments || !cmd->arg_segments[i])
-        return (0);
-    seg = cmd->arg_segments[i];
-    while (seg)
-    {
-        if (seg->quote_type != UNQUOTED)
-            return (1);
-        seg = seg->next;
-    }
-    return (0);
+	if (!cmd->arg_segments || !cmd->arg_segments[i])
+		return (0);
+	seg = cmd->arg_segments[i];
+	while (seg)
+	{
+		if (seg->quote_type != UNQUOTED)
+			return (1);
+		seg = seg->next;
+	}
+	return (0);
 }
 
 void	expand_argv(t_cmd *cmd, t_shell *shell)

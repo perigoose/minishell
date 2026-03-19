@@ -60,6 +60,5 @@ int	exec_node(t_node *node, t_shell *shell)
 		return (exec_pipeline(node, shell));
 	else if (node->type == NODE_CMD)
 		return (exec_single_cmd_node(node, shell));
-
 	return (1);
 }

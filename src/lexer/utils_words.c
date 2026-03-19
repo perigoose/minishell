@@ -15,7 +15,7 @@
 // TODO: A-t-on besoin de la premiere condition 'c' ?
 static int	is_word_char(char c)
 {
-	return (!ft_strchr("<>|&()", c) && c != ' '  && c != '\'' && c != '"');
+	return (!ft_strchr("<>|&()", c) && c != ' ' && c != '\'' && c != '"');
 }
 
 // TODO: Handle SQ inside DQ (and the opposite)
