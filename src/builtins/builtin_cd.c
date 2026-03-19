@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   builtin_cd.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
+/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/02/02 15:00:40 by sthirry           #+#    #+#             */
-/*   Updated: 2026/03/10 15:47:25 by lrussier         ###   ########.fr       */
+/*   Created: 2026/03/19 14:50:27 by lrussier          #+#    #+#             */
+/*   Updated: 2026/03/19 14:50:27 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 

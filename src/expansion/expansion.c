@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expansion.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
+/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/02/25 15:39:09 by sthirry           #+#    #+#             */
-/*   Updated: 2026/03/03 11:30:24 by lrussier         ###   ########.fr       */
+/*   Created: 2026/03/19 14:51:16 by lrussier          #+#    #+#             */
+/*   Updated: 2026/03/19 14:51:16 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 

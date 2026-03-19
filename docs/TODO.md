@@ -20,7 +20,7 @@
 - [x] Check that all errors go to stderr
 - [x] Multiline commands (enabled by deactivating bracketed paste)
 - [x] Unexported variables
-- [ ] Integrate wildcards
+- [ ] Wildcards
 - [ ] Prio
 - [ ] Syntax errors
 - [ ] Signals
@@ -28,7 +28,8 @@
 - [ ] Auto-tests for heredocs
 - [ ] Auto-tests for unexported variables
 - [ ] Finish up tester
-- [ ] Cleaning and leaks (with comments Seb on the 2 PRs)
+- [ ] Cleaning and leaks
+- [ ] Check comments on the 2 PRs
 - [ ] Tests
 
 --------------------------------------------------------------------------------------------------------------------------------------------
@@ -60,7 +61,6 @@
 - [ ] `$>` gives a dirty error in mish
 - [ ] Redirections w/o commands (not necessary?)
 - [ ] Symbolic links (cf. lstat)
-- [ ] Verifier PRs (commentaires + todo)
 - [ ] `_` shows up when we do `export` but it does not in bash
 - [ ] Ameliorer le nom des fonctions (surtout toutes celles qui s'appellent handle)
 

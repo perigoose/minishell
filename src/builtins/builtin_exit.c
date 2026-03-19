@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   builtin_exit.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: sthirry <sthirry@student.42belgium.be>     +#+  +:+       +#+        */
+/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/02/20 11:34:08 by sthirry           #+#    #+#             */
-/*   Updated: 2026/03/10 15:47:53 by lrussier         ###   ########.fr       */
+/*   Created: 2026/03/19 14:50:39 by lrussier          #+#    #+#             */
+/*   Updated: 2026/03/19 14:50:39 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
