@@ -18,12 +18,11 @@ static char	*read_line_interactive(t_shell *shell)
 
 	build_prompt(shell);
 	line = readline(shell->prompt);
-	shell->line_number++;
 	free(shell->prompt);
 	return (line);
 }
 
-static char	*read_line_non_interactive(t_shell *shell)
+static char	*read_line_non_interactive(void)
 {
 	char	*line;
 	int		len;
@@ -34,7 +33,6 @@ static char	*read_line_non_interactive(t_shell *shell)
 		len = ft_strlen(line);
 		if (len > 0 && line[len - 1] == '\n')
 			line[len - 1] = '\0';
-		shell->line_number++;
 	}
 	return (line);
 }
@@ -53,7 +51,7 @@ static int	parse_and_execute_line(char *line, t_shell *shell)
 	return (exec_node(ast, shell));
 }
 
-// if (!line)
+// if (!line):
 // interactive -> EOF (= ctrl+D), non-interactive -> End of pipe / file
 void	shell_repl(t_shell *shell)
 {
@@ -64,7 +62,7 @@ void	shell_repl(t_shell *shell)
 		if (shell->is_interactive)
 			line = read_line_interactive(shell);
 		else
-			line = read_line_non_interactive(shell);
+			line = read_line_non_interactive();
 		if (!line)
 		{
 			builtin_exit(shell, NULL);
@@ -75,9 +73,10 @@ void	shell_repl(t_shell *shell)
 			free(line);
 			continue ;
 		}
+		shell->line_number++;
 		if (shell->is_interactive && *line)
 			add_history(line);
-		update_exit_status_with_signal(shell);
 		shell->exit_status = parse_and_execute_line(line, shell);
+		update_exit_status_with_signal(shell);
 	}
 }

@@ -56,6 +56,8 @@ PARSING_TEST_SRCS :=	$(filter-out 	$(SRC_DIR)/main.c \
 
 all: $(NAME)
 
+bonus: all
+
 $(NAME): $(LIBFT) $(OBJS)
 	@echo "\033[32m[LINKING] Build $@ binary:\033[m"
 	$(CC) $(CFLAGS) $(INCLUDES) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
@@ -117,4 +119,4 @@ reptest: ptestclean ptest
 
 -include $(DEPS)
 
-.PHONY:	all opti debugopti debug san clean fclean re reopti redebugopti redebug resan ptest ptestclean reptest
+.PHONY:	all bonus opti debugopti debug san clean fclean re reopti redebugopti redebug resan ptest ptestclean reptest

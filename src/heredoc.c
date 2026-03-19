@@ -37,7 +37,6 @@ static void	heredoc_child(t_redir *redir, int write_fd, int count_fd, t_shell *s
 	char	*line;
 	int		count;
 
-	sig_sigint_default();
 	count = 0;
 	while (1)
 	{
@@ -73,11 +72,13 @@ static pid_t	fork_heredoc(t_redir *redir, int pipefd[2], int countfd[2], t_shell
 	}
 	if (pid == 0)
 	{
+		sig_sigint_default();
 		// avant ou apres la fonction heredoc_child ?
 		close(pipefd[0]);
 		close(countfd[0]);
 		heredoc_child(redir, pipefd[1], countfd[1], shell);
 	}
+	sig_sigint_ignore();
 	// Prevent infinite waiting
 	close(pipefd[1]);
 	close(countfd[1]);
@@ -93,7 +94,6 @@ static int	wait_heredoc(pid_t pid, int readfd, int countfd[2], t_shell *shell)
 	int		status;
 	int		lines_read;
 
-	sig_sigint_ignore();
 	waitpid(pid, &status, 0);
 	sig_setup_parent_signals();
 	if (read(countfd[0], &lines_read, sizeof(int)) > 0)
@@ -127,7 +127,6 @@ static int	handle_heredoc(t_redir *redir, t_shell *shell)
 		close(pipefd[1]);
 		close(countfd[0]);
 		close(countfd[1]);
-		perror("fork");
 		return (FAILURE);
 	}
 	if (wait_heredoc(pid, pipefd[0], countfd, shell) == FAILURE)

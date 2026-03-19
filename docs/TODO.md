@@ -20,28 +20,49 @@
 - [x] Check that all errors go to stderr
 - [x] Multiline commands (enabled by deactivating bracketed paste)
 - [x] Unexported variables
+- [ ] Integrate wildcards
+- [ ] Prio
+- [ ] Syntax errors
 - [ ] Signals
 - [ ] Heredocs
-- [ ] Integrate wildcards
 - [ ] Auto-tests for heredocs
 - [ ] Auto-tests for unexported variables
 - [ ] Finish up tester
-- [ ] Prio
-- [ ] Syntax errors
 - [ ] Cleaning and leaks (with comments Seb on the 2 PRs)
 - [ ] Tests
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Signals
+# Cleaning and leaks
 
-https://claude.ai/chat/d90e442a-025d-4d67-b4f2-d72821cb976a
+## TODO
 
-- [x] Heredoc: Signal should use sigaction
-- [ ] Numero de ligne pas bien mis a jour apres ^C
-- [ ] SIGINT ne donne pas de code 130
-- [ ] SIGINT sur sleep 10 me donne un double prompt -> probablement un fork pas closed? (https://42born2code.slack.com/archives/CMX2R5JSW/p1681215508224769)
-- [ ] Not using global correctly? (https://42born2code.slack.com/archives/C04KYC9QCDQ/p1771457486898699)
+- [ ] Clean code
+- [ ] Clean exit statuses
+- [ ] Leaks
+- [ ] Nominette
+
+## Ideas
+
+- [ ] Prefer SUCCESS/FAILURE or 1/0 ?
+- [ ] `if (function(arg) == FAILURE)` or `if (!function(arg))`
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# Prio
+
+- [x] Add line numbers to errors (passing for the ones in tester)
+- [ ] Handle tabulations in lexer ?
+- [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
+- [ ] `1>&2` makes our minishell crash
+- [ ] Closed fds (the command can fail or have an unexpected behavior)
+- [ ] Test assignment & command on a same line (w/ and w/o export)
+- [ ] `$>` gives a dirty error in mish
+- [ ] Redirections w/o commands (not necessary?)
+- [ ] Symbolic links (cf. lstat)
+- [ ] Verifier PRs (commentaires + todo)
+- [ ] `_` shows up when we do `export` but it does not in bash
+- [ ] Ameliorer le nom des fonctions (surtout toutes celles qui s'appellent handle)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -136,36 +157,18 @@ echo $?
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Cleaning and leaks
+# Signals
 
-## TODO
+I am lost.
 
-- [ ] Clean code
-- [ ] Clean exit statuses
-- [ ] Leaks
-- [ ] Nominette
-
-## Ideas
-
-- [ ] Prefer SUCCESS/FAILURE or 1/0 ?
-- [ ] `if (function(arg) == FAILURE)` or `if (!function(arg))`
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-# Prio
-
-- [x] Add line numbers to errors (passing for the ones in tester)
-- [ ] Handle tabulations in lexer ?
-- [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
-- [ ] `1>&2` makes our minishell crash
-- [ ] Closed fds (the command can fail or have an unexpected behavior)
-- [ ] Test assignment & command on a same line (w/ and w/o export)
-- [ ] `$>` gives a dirty error in mish
-- [ ] Redirections w/o commands (not necessary?)
-- [ ] Symbolic links (cf. lstat)
-- [ ] Verifier PRs (commentaires + todo)
-- [ ] `_` shows up when we do `export` but it does not in bash
-- [ ] Ameliorer le nom des fonctions (surtout toutes celles qui s'appellent handle)
+- [x] Heredoc: Signal should use sigaction
+- [ ] SA_RESTART or 0 ?
+- [ ] Illegal macros to remove?
+- [ ] ^C: line number not updated
+- [ ] ^C: exit status only updated after another line
+- [ ] ^C on sleep 10 gives a double prompt
+        -> not anymore apparently (because of illegal macros?)
+        -> fork not closed? (https://42born2code.slack.com/archives/CMX2R5JSW/p1681215508224769)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

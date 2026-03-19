@@ -25,9 +25,6 @@ void	update_exit_status_with_signal(t_shell *shell)
 {
 	if (g_signal)
 	{
-		rl_on_new_line();
-		rl_replace_line("", 0);
-		rl_redisplay();
 		shell->exit_status = 128 + g_signal;
 		g_signal = 0;
 	}
