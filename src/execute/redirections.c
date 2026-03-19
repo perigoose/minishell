@@ -30,7 +30,7 @@ static int	apply_fd_redir(t_redir *redir)
 	return (SUCCESS);
 }
 
-static int	apply_file_redir(t_redir *redir)
+static int	apply_file_redir(t_redir *redir, t_shell *shell)
 {
 	int	fd;
 
@@ -44,6 +44,8 @@ static int	apply_file_redir(t_redir *redir)
 	if (fd == -1)
 	{
 		ft_putstr_fd("mish: ", 2);
+		if (!shell->is_interactive)
+			ft_dprintf(2, "line %d: ", shell->line_number);
 		perror(redir->file);
 		return (0);
 	}
@@ -77,7 +79,7 @@ int	handle_redirections(t_redir *redirs, t_shell *shell)
 		if (redirs->file[0] == '&')
 			ret = apply_fd_redir(redirs);
 		else
-			ret = apply_file_redir(redirs);
+			ret = apply_file_redir(redirs, shell);
 		if (ret != SUCCESS)
 			return (FAILURE);
 		redirs = redirs->next;

@@ -1,44 +1,45 @@
 #include "minishell.h"
 
-static int	is_valid_id(char *str)
+int	is_valid_identifier(char *str)
 {
-	int	i;
-
-	if (!str || !str[0])
+	if (!str || !*str)
 		return (0);
-	if (!ft_isalpha(str[0]) && str[0] != '_')
+	if (!ft_isalpha(*str) && *str != '_')
 		return (0);
-	i = 1;
-	while (str[i] && str[i] != '=')
+	str++;
+	while (*str && *str != '=')
 	{
-		if (!ft_isalnum(str[i]) && str[i] != '_')
+		if (!ft_isalnum(*str) && *str != '_')
 			return (0);
-		i++;
+		str++;
 	}
-	return (1);
+    return (1);
 }
 
-static void	export_err(char *arg)
+static void	err_export(char *arg, t_shell *shell)
 {
-	ft_putstr_fd("mish: export: `", 2);
-	ft_putstr_fd(arg, 2);
-	ft_putendl_fd("': not a valid identifier", 2);
+	ft_putstr_fd("mish: ", 2);
+	if (!shell->is_interactive)
+		ft_dprintf(2, "line %d: ", shell->line_number);
+	ft_dprintf(2, "export: `%s': not a valid identifier\n", arg);
 }
 
+// There is some duplication with env_init...
 static void	export_assign(t_shell *shell, char *arg)
 {
-	char	*eq;
+	char	*equal;
 	char	*key;
 	char	*value;
 
-	eq = ft_strchr(arg, '=');
-	key = ft_substr(arg, 0, eq - arg);
-	value = ft_strdup(eq + 1);
+	equal = ft_strchr(arg, '=');
+	key = ft_substr(arg, 0, equal - arg);
+	value = ft_strdup(equal + 1);
 	env_set(&shell->env, key, value, 1);
 	free(key);
 	free(value);
 }
 
+// Why mark ?
 static void	export_mark(t_shell *shell, char *arg)
 {
 	t_env	*node;
@@ -46,31 +47,28 @@ static void	export_mark(t_shell *shell, char *arg)
 	node = get_env_variable(arg, shell->env);
 	if (node)
 		node->is_exported = 1;
-	else
-		env_add_back(&shell->env, env_new(ft_strdup(arg), ft_strdup(""), 1));
 }
 
 int	builtin_export(t_shell *shell, char **argv)
 {
-	int	i;
 	int	status;
 
 	if (!argv[1])
 		return (print_export(shell));
-	i = 1;
+	argv++;
 	status = 0;
-	while (argv[i])
+	while (*argv)
 	{
-		if (!is_valid_id(argv[i]))
+		if (!is_valid_identifier(*argv))
 		{
-			export_err(argv[i]);
+			err_export(*argv, shell);
 			status = 1;
 		}
-		else if (ft_strchr(argv[i], '='))
-			export_assign(shell, argv[i]);
+		else if (ft_strchr(*argv, '='))
+			export_assign(shell, *argv);
 		else
-			export_mark(shell, argv[i]);
-		i++;
+			export_mark(shell, *argv);
+		argv++;
 	}
 	return (status);
 }

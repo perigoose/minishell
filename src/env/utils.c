@@ -1,34 +1,30 @@
 #include "minishell.h"
 
-// SEB (un peu redondante avec la suivante)
-t_env	*get_env_variable(char *var, t_env *env)
+t_env	*get_env_variable(char *key, t_env *env)
 {
-	int	var_len;
+	int	key_len;
 
-	var_len = ft_strlen(var);
+	key_len = ft_strlen(key);
 	while (env)
 	{
-		if (!ft_strncmp(var, env->key, var_len))
+		if (!ft_strncmp(key, env->key, key_len + 1))
 			return (env);
 		env = env->next;
 	}
 	return (NULL);
 }
 
-char	*get_env_variable_value(char *var, t_env *env)
+char	*get_env_variable_value(char *key, t_env *env)
 {
-	int	var_len;
+	t_env	*var;
 
-	var_len = ft_strlen(var);
-	while (env)
-	{
-		if (!ft_strncmp(var, env->key, var_len + 1))
-			return (env->value);
-		env = env->next;
-	}
-	return (NULL);
+	var = get_env_variable(key, env);
+	if (!var)
+		return (NULL);
+	return (var->value);
 }
 
+// pourquoi on passe par un tmp ?
 char	**env_list_to_array(t_env *env)
 {
 	t_env	*tmp;
@@ -50,8 +46,8 @@ char	**env_list_to_array(t_env *env)
 	tmp = env;
 	while (tmp)
 	{
-		// TEST: T don't think we'll face the case of no tmp->value, right?
-		if (tmp->value)
+		// CHECK: Variables without tmp->value?
+		if (tmp->value && tmp->is_exported)
 		{
 			joined = ft_strjoin(tmp->key, "=");
 			envp[i] = ft_strjoin(joined, tmp->value);

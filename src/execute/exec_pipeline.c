@@ -15,9 +15,9 @@ static void	collect_cmds(t_node *node, t_list **cmd_list)
 
 static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd, t_shell *shell)
 {
-	t_cmd	*cmd_to_execute;
+	t_cmd	*cmd;
 
-	set_up_child_signals();
+	sig_setup_child_signals();
 	if (prev_pipe_read != -1)
 	{
 		if (dup2(prev_pipe_read, STDIN_FILENO) == -1)
@@ -31,16 +31,29 @@ static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd
 			perror("dup2");
 		close(pipefd[1]);
 	}
-	cmd_to_execute = (t_cmd *)cmd_list->content;
-	expand_argv(cmd_to_execute, shell);
+	cmd = (t_cmd *)cmd_list->content;
+	expand_argv(cmd, shell);
 	// la aussi, comme pour les commandes simples, des checks sont surement redondants
-	if (!cmd_to_execute->argv || !cmd_to_execute->argv[0] || !*cmd_to_execute->argv[0])
+	if (!cmd->argv || !cmd->argv[0] || !*cmd->argv[0])
 		exit(0);
-	if (handle_redirections(cmd_to_execute->redirs, shell) == FAILURE)
+	// NOTE: Pour `a=1 echo b`, bash assigne a=1 temporairement puis exécute echo b.
+	// Pour un minishell classique, si is_pure_assignment est faux, on passe directement à la commande.
+	// L'assignation est alors traitée comme un argument invalide de la commande.
+	// Si tu veux supporter les environnements temporaires, il faudra créer une fonction qui "décale" les assignations au début du argv pour trouver la vraie commande).
+	//
+	// what if there is a command after the assignement ????
+	// on exit quand meme ?
+	if (is_pure_assignement(cmd))
+	{
+		exec_pure_assignements(cmd, shell);
+		exit(0);
+	}
+	if (handle_redirections(cmd->redirs, shell) == FAILURE)
 		exit(1);
-	if (is_builtin(cmd_to_execute->argv[0]))
-		exit(run_builtin_func(cmd_to_execute, shell));
-	exec_simple_command(cmd_to_execute, shell);
+	// TODO: il faudra decaler argv ici si on a `a=1 cmd` pour aller a la commande
+	if (is_builtin(cmd->argv[0]))
+		exit(run_builtin_func(cmd, shell));
+	exec_simple_command(cmd, shell);
 }
 
 // TODO: Re-check the journey of the different fds in my head (with the fd table)
@@ -75,8 +88,10 @@ int	exec_pipeline(t_node *node, t_shell *shell)
 		}
 		cmd_list = cmd_list->next;
 	}
+	sig_sigint_ignore();
 	waitpid(pid, &status, 0);
 	while (wait(NULL) > 0)
 		continue ;
+	sig_setup_parent_signals();
 	return (handle_child_status(status));
 }

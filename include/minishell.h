@@ -1,13 +1,6 @@
 #ifndef MINISHELL_H
 # define MINISHELL_H
 
-/* *************************** */
-/*             SEB             */
-/* *************************** */
-
-# define LL_MAX		9223372036854775807LL
-# define PATH_MAX	4096	// from yy (check if value makes sense)
-
 /* ********************************* */
 /*             LIBRARIES             */
 /* ********************************* */
@@ -19,6 +12,7 @@
 # include <stdlib.h>
 # include <unistd.h>
 # include <sys/stat.h>
+# include <sys/wait.h>
 # include <readline/readline.h>
 # include <readline/history.h>
 
@@ -26,16 +20,17 @@
 /*             MACROS             */
 /* ****************************** */
 
+# define LLONG_MAX		9223372036854775807LL
+# define PATH_MAX		4096					// from yy (check if value makes sense)
 # define FAILURE		0
 # define SUCCESS		1
 # define MAX_TOKEN_SIZE	1024
-# define NUMBER			127		// Random num for exit codes, to remove later !
 
-/* ******************************************** */
-/*             SIGNAL INTERRUPTIONS             */
-/* ******************************************** */
+/* ******************************* */
+/*             SIGNALS             */
+/* ******************************* */
 
-extern int	g_signal;
+extern volatile sig_atomic_t	g_signal;
 
 /* *************************************** */
 /*             STRUCTS (LEXER)             */
@@ -96,7 +91,7 @@ typedef struct s_redir
 	int				fd_org;
 	char			*file;
 	int				heredoc_fd;
-	int				expand_heredoc;		// whether EOF was quoted (=> whether we need to expand variables within the heredoc)
+	int				is_eof_quoted;
 	struct s_redir	*next;
 }	t_redir;
 
@@ -186,6 +181,7 @@ int				builtin_env(t_shell *shell);
 int				builtin_exit(t_shell *shell, char **argv);
 
 // builtins/builtins_export.c
+int				is_valid_identifier(char *str);
 int				builtin_export(t_shell *shell, char **argv);
 
 // builtins/builtin_export_utils.c
@@ -240,6 +236,10 @@ int				exec_simple_command(t_cmd *cmd, t_shell *shell);
 // exectue/redirections.c
 int				handle_redirections(t_redir *redirs, t_shell *shell);
 
+// execute/assign.c
+void			exec_pure_assignements(t_cmd *cmd, t_shell *shell);
+int				is_pure_assignement(t_cmd *cmd);
+
 /* ********************************* */
 /*             expansion             */
 /* ********************************* */
@@ -275,9 +275,27 @@ void			free_word_segments(t_word_segment *segments);
 void			add_word_segment_back(t_word_segment **segments, t_word_segment *new);
 t_word_segment	*new_word_segment(char *str, t_quote_type quote_type);
 
+/* **************************** */
+/*             REPL             */
+/* **************************** */
+
+// repl/repl.c
+void			shell_repl(t_shell *shell);
+
+// repl/utils.c
+void			init_minishell(t_shell *shell, char **envp);
+void			update_exit_status_with_signal(t_shell *shell);
+int				err_indefinite_to_update(void);
+
 /* ***************************** */
 /*             Other             */
 /* ***************************** */
+
+// cmd_errors.c
+int				err_cmd_no_permission(char *cmd_name, t_shell *shell);
+int				err_cmd_no_such_file(char *cmd_name, t_shell *shell);
+int				err_cmd_is_dir(char *cmd_name, t_shell *shell);
+int				err_cmd_not_found(char *cmd_name, t_shell *shell);
 
 // heredoc.c
 int				collect_heredocs(t_node *ast, t_shell *shell);
@@ -286,10 +304,14 @@ int				collect_heredocs(t_node *ast, t_shell *shell);
 void			build_prompt(t_shell *shell);
 
 // signals.c
-void			handle_sigint(int sig);
-int				handle_child_status(int status);
-void			set_up_child_signals(void);
-void			set_up_parent_signals(void);
+int		handle_child_status(int status);
+void	sig_sigint_ignore(void);
+void	sig_sigquit_ignore(void);
+void	sig_sigint_shell(void);
+void	sig_sigint_default(void);
+void	sig_sigquit_default(void);
+void	sig_setup_parent_signals(void);
+void	sig_setup_child_signals(void);
 
 // test_utils.c
 void			print_tokens(t_token *tokens);
