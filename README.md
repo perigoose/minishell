@@ -14,6 +14,7 @@
 ## Resources
 
 ### Readings
+- [Bash Manual](https://www.gnu.org/software/bash/manual/html_node/index.html)
 - [A minishell guide](https://harm-smits.github.io/42docs/projects/minishell)
 - [Abstract Syntax Tree](https://keleshev.com/abstract-syntax-tree-an-example-in-c/)
 - [Simple but Powerful Pratt Parsing](https://matklad.github.io/2020/04/13/simple-but-powerful-pratt-parsing#From-Precedence-to-Binding-Power)

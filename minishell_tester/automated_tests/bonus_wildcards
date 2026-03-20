@@ -15,7 +15,8 @@ echo "pip*"
 echo *bonus *.supp bonjour
 *
 
-# <*.txt
-# cat <README*
-# > *
-# >> *
+< *.md
+< *.txt
+cat <README*
+> *
+>> *

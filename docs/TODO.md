@@ -20,6 +20,7 @@
 - [x] Check that all errors go to stderr
 - [x] Multiline commands (enabled by deactivating bracketed paste)
 - [x] Unexported variables
+- [ ] Reprendre depuis main (https://claude.ai/chat/d03f325b-4a32-48db-b7c6-441eb5a1d966)
 - [ ] Wildcards
 - [ ] Prio
 - [ ] Syntax errors

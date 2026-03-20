@@ -71,17 +71,41 @@ static int	apply_file_redir(t_redir *redir, t_shell *shell)
 	return (SUCCESS);
 }
 
+
+static int	err_redir_ambiguous(t_redir *redir, char **matches, t_shell *shell)
+{
+	ft_putstr_fd("mish: ", 2);
+	if (!shell->is_interactive)
+		ft_dprintf(2, "line %d: ", shell->line_number);
+	ft_dprintf(2, "%s: ambiguous redirect\n", redir->file);
+	free_array(matches);
+	return (FAILURE);
+}
+
+static int	expand_single_redir_wildcard(t_redir *redir, t_shell *shell)
+{
+	char	**matches;
+	int		len;
+
+	matches = get_wildcard_matches(redir->file);
+	len = ft_arrlen(matches);
+	if (len > 1)
+		return(err_redir_ambiguous(redir, matches, shell));
+	if (len == 1)
+	{
+		free(redir->file);
+		redir->file = ft_strdup(matches[0]);
+	}
+	free_array(matches);
+	return (SUCCESS);
+}
+
 // TODO: Many edge cases
 int	handle_redirections(t_redir *redirs, t_shell *shell)
 {
 	char	*expanded;
 	int		ret;
 
-    if (expand_redir_wildcards(redirs, shell) == FAILURE)
-    {
-        shell->exit_status = 1;
-        return (FAILURE);
-    }
 	while (redirs)
 	{
 		if (redirs->type == HEREDOC)
@@ -91,6 +115,8 @@ int	handle_redirections(t_redir *redirs, t_shell *shell)
 			return (FAILURE);
 		free(redirs->file);
 		redirs->file = expanded;
+		if (expand_single_redir_wildcard(redirs, shell) == FAILURE)
+			return (FAILURE);
 		// TEST: If a file is called '&sthg', it should be fine because the shell will go with fd mode except if the filename is quoted !
 		// FIX: A heredoc could also meet this condition
 		if (redirs->file[0] == '&')

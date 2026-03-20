@@ -19,7 +19,8 @@ static int	exec_single_cmd_node(t_node *node, t_shell *shell)
 
 	expand_argv(node->cmd, shell);
 	// If command is empty after expansion, bash should do nothing and send back 0
-	// Actually, the check doesn't seem to work, I also need to check for "" because argv is not emptied
+	// Actually, the check doesn't seem to work,
+	// I also need to check for "" because argv is not emptied
 	// I think I need to only keep a few cases here depending on the behavior of expand_argv
 	if (!node->cmd->argv || !node->cmd->argv[0] || !*node->cmd->argv[0])
 		return (0);

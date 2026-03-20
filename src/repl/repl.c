@@ -68,12 +68,12 @@ void	shell_repl(t_shell *shell)
 			builtin_exit(shell, NULL);
 			return ;
 		}
+		shell->line_number++;
 		if (!*line)
 		{
 			free(line);
 			continue ;
 		}
-		shell->line_number++;
 		if (shell->is_interactive && *line)
 			add_history(line);
 		shell->exit_status = parse_and_execute_line(line, shell);
