@@ -1,14 +1,27 @@
 $PWD
+###
 $EMPTY
+###
 $EMPTY echo hi
+###
 $TESTER_DIR/test_files/invalid_permission
+###
 $TESTER_DIR/missing.out
+###
 missing.out
+###
 "aaa"
+###
 test_files
+###
 $TESTER_DIR/test_files
+###
 /test_files
+###
 minishell.h
+###
 $
+###
 $?
+###
 README.md

@@ -9,25 +9,28 @@ if [[ $1 ]]; then
 	test_lists=($TESTER_DIR/$1)
 else
 	test_lists=(
-		# "$TESTER_DIR/automated_tests/heredoc"
-		# "$TESTER_DIR/automated_tests/syntax"
-		# "$TESTER_DIR/automated_tests/other"
-		"$TESTER_DIR/automated_tests/bonus_wildcards"
-		"$TESTER_DIR/automated_tests/builtins"
-		"$TESTER_DIR/automated_tests/pipes"
-		"$TESTER_DIR/automated_tests/redirects"
-		"$TESTER_DIR/automated_tests/extras"
-		"$TESTER_DIR/automated_tests/quotes"
-		"$TESTER_DIR/automated_tests/bonus_and_or"
-		"$TESTER_DIR/automated_tests/os_specific"
+		"$TESTER_DIR/automated_tests/heredoc.sh"
+		# "$TESTER_DIR/automated_tests/syntax.sh"
+		# "$TESTER_DIR/automated_tests/other.sh"
+		"$TESTER_DIR/automated_tests/bonus_wildcards.sh"
+		"$TESTER_DIR/automated_tests/builtins.sh"
+		"$TESTER_DIR/automated_tests/pipes.sh"
+		"$TESTER_DIR/automated_tests/redirects.sh"
+		"$TESTER_DIR/automated_tests/extras.sh"
+		"$TESTER_DIR/automated_tests/quotes.sh"
+		"$TESTER_DIR/automated_tests/bonus_and_or.sh"
+		"$TESTER_DIR/automated_tests/os_specific.sh"
 	)
 fi
 
-if [[ $1 == "wildcards"  || $1 == "bonus" ]]; then
-	MISH="$MISH_DIR/minishell"
-fi
-
 chmod 000 $MISH_DIR/minishell_tester/test_files/invalid_permission
+
+dirs=("outfiles" "mini_outfiles" "bash_outfiles")
+for dir in "${dirs[@]}"; do
+	if [[ ! -d "$TESTER_DIR/$dir" ]]; then
+		mkdir "$TESTER_DIR/$dir"
+	fi
+done
 
 cleanup() {
     chmod 666 "$MISH_DIR/minishell_tester/test_files/invalid_permission"
@@ -37,13 +40,6 @@ cleanup() {
 }
 
 trap cleanup EXIT
-
-dirs=("outfiles" "mini_outfiles" "bash_outfiles")
-for dir in "${dirs[@]}"; do
-	if [[ ! -d "$TESTER_DIR/$dir" ]]; then
-		mkdir "$TESTER_DIR/$dir"
-	fi
-done
 
 echo -e "\033[31m"
 echo "───────────────────────────────────────────────────────────────────────┐"
@@ -60,70 +56,78 @@ total_passed=0
 
 for testfile in ${test_lists[*]}; do
 
-	echo -e "\033[1;30;46m $(basename ${testfile^^}) \033[m\n"
+	section_name="${testfile##*/}"
+	section_name="${section_name%.sh}"
+	section_name="${section_name^^}"
+	echo -e "\033[1;30;46m $section_name \033[m\n"
 
-	while read teste; do
+	teste=""
+	while IFS= read -r line || [[ -n "$teste" ]]; do
+		if [[ "$line" == "###" || -z "$line" && -n "$teste" ]]; then
 
-		[[ "$teste" =~ ^$ ]] || [[ "$teste" =~ ^# ]] && continue
+			[[ "$teste" =~ ^$ ]] || [[ "$teste" =~ ^# ]] && continue
 
-		((++total_tests))
+			((++total_tests))
 
-		rm -rf "$TESTER_DIR/outfiles/*"
-		rm -rf "$TESTER_DIR/mini_outfiles/*"
-		MINI_OUTPUT=$(echo -e "$teste" | $MISH)
-		MINI_EXIT_CODE=$?
-		MINI_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/mini_outfiles" &>/dev/null)
-		MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//' )
+			rm -rf "$TESTER_DIR/outfiles/*"
+			rm -rf "$TESTER_DIR/mini_outfiles/*"
+			MINI_OUTPUT=$(echo -e "$teste" | $MISH)
+			MINI_EXIT_CODE=$?
+			MINI_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/mini_outfiles" &>/dev/null)
+			MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//' )
 
-		rm -rf "$TESTER_DIR/outfiles/*"
-		rm -rf "$TESTER_DIR/bash_outfiles/*"
-		BASH_OUTPUT=$(echo -e "$teste" | bash)
-		BASH_EXIT_CODE=$?
-		BASH_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/bash_outfiles" &>/dev/null)
-		BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
+			rm -rf "$TESTER_DIR/outfiles/*"
+			rm -rf "$TESTER_DIR/bash_outfiles/*"
+			BASH_OUTPUT=$(echo -e "$teste" | bash)
+			BASH_EXIT_CODE=$?
+			BASH_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/bash_outfiles" &>/dev/null)
+			BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
 
-		OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mini_outfiles" "$TESTER_DIR/bash_outfiles")
+			OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mini_outfiles" "$TESTER_DIR/bash_outfiles")
 
-		echo -ne "\033[1;33mTest $total_tests: \033[m"
+			echo -ne "\033[1;33mTest $total_tests: \033[m"
 
-		! [[
-			"$MINI_OUTPUT" == "$BASH_OUTPUT"
-			&& "$MINI_EXIT_CODE" == "$BASH_EXIT_CODE"
-			&& "$MINI_ERROR_MSG" == "$BASH_ERROR_MSG"
-			&& -z "$OUTFILES_DIFF"
-		]]
-		is_test_ok=$?
+			! [[
+				"$MINI_OUTPUT" == "$BASH_OUTPUT"
+				&& "$MINI_EXIT_CODE" == "$BASH_EXIT_CODE"
+				&& "$MINI_ERROR_MSG" == "$BASH_ERROR_MSG"
+				&& -z "$OUTFILES_DIFF"
+			]]
+			is_test_ok=$?
 
-		if [[ $is_test_ok -eq 1 ]]; then
-			echo -ne "\033[1;30;102m OK \033[m"
-			((++total_passed))
+			if [[ $is_test_ok -eq 1 ]]; then
+				echo -ne "\033[1;30;102m OK \033[m"
+				((++total_passed))
+			else
+				echo -ne "\033[1;30;101m FAIL \033[m"
+			fi
+
+			echo -e "\033[2;3m $teste \033[m\n"
+			echo -e "\033[31mMISH [$MINI_EXIT_CODE] = \033[m|$MINI_OUTPUT|"
+			echo -e "\033[32mBASH [$BASH_EXIT_CODE] = \033[m|$BASH_OUTPUT|\n"
+
+			if [[ "$OUTFILES_DIFF" ]]; then
+				echo -e "$OUTFILES_DIFF"
+				echo -e "\033[31mMISH outfiles:"
+				cat "$TESTER_DIR/mini_outfiles/*"
+				echo -e "\033[32mBASH outfiles:"
+				cat "$TESTER_DIR/bash_outfiles/*"
+			fi
+
+			if [[ "$MINI_ERROR_MSG" != "$BASH_ERROR_MSG" ]]; then
+				echo -e "\033[31mMISH error = |$MINI_ERROR_MSG|"
+				echo -e "\033[32mBASH error = |$BASH_ERROR_MSG|\n"
+			fi
+
+			if [[ $is_test_ok -eq 0 ]]; then
+				exit 1
+			fi
+
+			echo -e "\033[0;2m───────────────────────────────────────────────────────────────────────────────────\033[m"
+			teste=""
 		else
-			echo -ne "\033[1;30;101m FAIL \033[m"
+			teste="${teste:+$teste'\n'}$line"
 		fi
-
-		echo -e "\033[2;3m $teste \033[m\n"
-		echo -e "\033[31mMISH [$MINI_EXIT_CODE] = \033[m|$MINI_OUTPUT|"
-		echo -e "\033[32mBASH [$BASH_EXIT_CODE] = \033[m|$BASH_OUTPUT|\n"
-
-		if [[ "$OUTFILES_DIFF" ]]; then
-			echo -e "$OUTFILES_DIFF"
-			echo -e "\033[31mMISH outfiles:"
-			cat "$TESTER_DIR/mini_outfiles/*"
-			echo -e "\033[32mBASH outfiles:"
-			cat "$TESTER_DIR/bash_outfiles/*"
-		fi
-
-		if [[ "$MINI_ERROR_MSG" != "$BASH_ERROR_MSG" ]]; then
-			echo -e "\033[31mMISH error = |$MINI_ERROR_MSG|"
-			echo -e "\033[32mBASH error = |$BASH_ERROR_MSG|\n"
-		fi
-
-		if [[ $is_test_ok -eq 0 ]]; then
-			exit 1
-		fi
-
-		echo -e "\033[0;2m───────────────────────────────────────────────────────────────────────────────────\033[m"
-
 	done < $testfile
 done
 

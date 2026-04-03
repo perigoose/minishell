@@ -19,8 +19,6 @@
 - [x] Check that all errors go to stderr
 - [x] Multiline commands (enabled by deactivating bracketed paste)
 - [x] Unexported variables
-- [ ] https://claude.ai/chat/3ef18fa8-3ca2-43ea-85d9-ec03979e9cb0
-- [ ] https://github.com/copilot/c/427ce8bf-5f93-442e-a2d7-79a18bace05f
 - [ ] Review with Claude
 - [ ] Cleaning and leaks
 - [ ] Wildcards
@@ -65,18 +63,18 @@
 # Prio
 
 - [x] Add line numbers to errors (passing for the ones in tester)
-- [ ] There is always an outfile01 that remains after misht...
-- [ ] Handle tabulations in lexer ?
-- [ ] Un redir sans rien (e.g. `> lucas`)devrait creer le fichier mais mish ne fait rien
+- [x] There is always an outfile01 that remains after misht...
+- [x] Un redir sans rien (e.g. `> lucas`)devrait creer le fichier mais mish ne fait rien
 - [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
-- [ ] `1>&2` makes our minishell crash
+- [ ] `1>&2` makes our minishell crash (this should mean calling dup2)
 - [ ] Closed fds (the command can fail or have an unexpected behavior)
 - [ ] Test assignment & command on a same line (w/ and w/o export)
 - [ ] `$>` gives a dirty error in mish
 - [ ] Redirections w/o commands (not necessary?)
 - [ ] Symbolic links (cf. lstat)
 - [ ] `_` shows up when we do `export` but it does not in bash
-- [ ] Ameliorer le nom des fonctions (surtout toutes celles qui s'appellent handle)
+- [ ] Improve function names (e.g. `handle...`)
+- [ ] Handle tabulations in lexer ?
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -171,10 +169,6 @@ echo $?
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Wildcards
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
 # Signals
 
 I am lost.
@@ -209,6 +203,7 @@ How should we handle syntax errors ?
 - [x] Heredoc: $?
 - [x] Heredoc: delimiters `$a` and `'$a'`
 - [ ] Heredoc: multiline
+- [x] Redirs: `> a` without nothing creates the file a
 - [ ] Redirs & fds (file does not exist, weird ones like 1<, ...)
 - [ ] Redirs: multiple redirections (e.g. `echo lucas > 1 > 2`)
 - [ ] Redirs: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16

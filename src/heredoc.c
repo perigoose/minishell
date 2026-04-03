@@ -32,6 +32,15 @@ static void	write_heredoc_line(char *line, t_redir *redir, int write_fd, t_shell
 	free(line);
 }
 
+void	err_heredoc_eof(t_shell *shell, t_redir *redir)
+{
+	ft_putstr_fd("mish: ", 2);
+	if (!shell->is_interactive)
+		ft_dprintf(2, "line %d: ", shell->line_number);
+	ft_dprintf(2, "warning: here-document at line %d ", shell->line_number);
+	ft_dprintf(2, "delimited by end-of-file (wanted `%s')\n", redir->file);
+}
+
 static void	heredoc_child(t_redir *redir, int write_fd, int count_fd, t_shell *shell)
 {
 	char	*line;
@@ -43,8 +52,7 @@ static void	heredoc_child(t_redir *redir, int write_fd, int count_fd, t_shell *s
 		line = readline("> ");
 		if (!line)
 		{
-			ft_dprintf(2, "mish: warning: here-document at line %d delimited by"
-				"end-of-file (wanted `%s')\n", shell->line_number, redir->file);
+			err_heredoc_eof(shell, redir);
 			break ;
 		}
 		if (!ft_strncmp(line, redir->file, ft_strlen(redir->file) + 1))
