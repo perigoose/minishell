@@ -1,5 +1,4 @@
 # High-level TODO
-
 - [x] Input loop
 - [x] Lexer
 - [x] Parser / AST
@@ -20,7 +19,10 @@
 - [x] Check that all errors go to stderr
 - [x] Multiline commands (enabled by deactivating bracketed paste)
 - [x] Unexported variables
-- [ ] Reprendre depuis main (https://claude.ai/chat/d03f325b-4a32-48db-b7c6-441eb5a1d966)
+- [ ] https://claude.ai/chat/3ef18fa8-3ca2-43ea-85d9-ec03979e9cb0
+- [ ] https://github.com/copilot/c/427ce8bf-5f93-442e-a2d7-79a18bace05f
+- [ ] Review with Claude
+- [ ] Cleaning and leaks
 - [ ] Wildcards
 - [ ] Prio
 - [ ] Syntax errors
@@ -28,14 +30,23 @@
 - [ ] Heredocs
 - [ ] Auto-tests for heredocs
 - [ ] Auto-tests for unexported variables
+- [ ] Auto-tests for script mode (mish script.sh)
 - [ ] Finish up tester
-- [ ] Cleaning and leaks
 - [ ] Check comments on the 2 PRs
 - [ ] Tests
+- [ ] Pbs pablo (fuite de fds, de guillemets, de messages d'erreur et pipes de plus de 1024 bytes)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Cleaning and leaks
+
+## To free
+
+- [ ] env (TODO: check logic)
+- [ ] prompt (TODO: check logic)
+- [ ] lexer tokens
+- [ ] ast_root
+- [ ] Implement ft_strjoinfree
 
 ## TODO
 
@@ -160,6 +171,10 @@ echo $?
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
+# Wildcards
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
 # Signals
 
 I am lost.
@@ -198,6 +213,7 @@ How should we handle syntax errors ?
 - [ ] Redirs: multiple redirections (e.g. `echo lucas > 1 > 2`)
 - [ ] Redirs: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
 - [ ] Redirs: Command + redir + end of command (e.g. `echo Hello > file World`)
+- [ ] Redirs: >&- closes a file desctiptor
 - [ ] Edge cases (link in README)
 - [ ] Tester: re-check outfiles
 - [ ] Tester: all bonus tests
@@ -234,3 +250,9 @@ How should we handle syntax errors ?
 - Most bash variables (`_`, `!`, `!!`)
 - Pipefail
 - Noclobber redirections
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# To review
+
+- [ ] Volatile sig_atomic_t

@@ -27,7 +27,6 @@ static int	apply_fd_redir(t_redir *redir)
 {
 	int	target_fd;
 
-	// TEST: >&- closes a file desctiptor.
 	if (redir->file[1] == '-')
 	{
 		close(redir->fd_org);
@@ -54,32 +53,14 @@ static int	apply_file_redir(t_redir *redir, t_shell *shell)
 	else if (redir->type == APPEND)
 		fd = open(redir->file, O_WRONLY | O_CREAT | O_APPEND, 0644);
 	if (fd == -1)
-	{
-		ft_putstr_fd("mish: ", 2);
-		if (!shell->is_interactive)
-			ft_dprintf(2, "line %d: ", shell->line_number);
-		perror(redir->file);
-		return (0);
-	}
+		return (err_redir_fd_issue(redir, shell));
 	if (dup2(fd, redir->fd_org) == -1)
 	{
 		close(fd);
-		perror("mish: dup2");
-		return (0);
+		err_redir_dup2(shell);
 	}
 	close(fd);
 	return (SUCCESS);
-}
-
-
-static int	err_redir_ambiguous(t_redir *redir, char **matches, t_shell *shell)
-{
-	ft_putstr_fd("mish: ", 2);
-	if (!shell->is_interactive)
-		ft_dprintf(2, "line %d: ", shell->line_number);
-	ft_dprintf(2, "%s: ambiguous redirect\n", redir->file);
-	free_array(matches);
-	return (FAILURE);
 }
 
 static int	expand_single_redir_wildcard(t_redir *redir, t_shell *shell)
@@ -90,7 +71,7 @@ static int	expand_single_redir_wildcard(t_redir *redir, t_shell *shell)
 	matches = get_wildcard_matches(redir->file);
 	len = ft_arrlen(matches);
 	if (len > 1)
-		return(err_redir_ambiguous(redir, matches, shell));
+		return (err_redir_ambiguous(redir, matches, shell));
 	if (len == 1)
 	{
 		free(redir->file);
