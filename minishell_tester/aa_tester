@@ -57,24 +57,32 @@ total_passed=0
 run_test() {
 	local teste="$1"
 
-	# check return ?
-	[[ "$teste" =~ ^$ ]] || [[ "$teste" =~ ^# ]] && return
+	# Skip empty tests and comments
+	[[ -z "$teste" || "$teste" =~ ^# ]] && return
 
 	((++total_tests))
 
 	rm -rf "$TESTER_DIR/outfiles/*"
 	rm -rf "$TESTER_DIR/mini_outfiles/*"
-	MINI_OUTPUT=$(echo -e "$teste" | $MISH)
+	# MINI_OUTPUT=$(echo -e "$teste" | $MISH)
+	MINI_OUTPUT=$(printf '%s\n' "$teste" | $MISH)
 	MINI_EXIT_CODE=$?
-	MINI_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/mini_outfiles" &>/dev/null)
-	MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//' )
+	# MINI_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/mini_outfiles" &>/dev/null)
+	# MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//' )
+	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/mini_outfiles" &>/dev/null
+
+	MINI_ERROR_MSG=$(trap "" PIPE && printf '%s\n' "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//')
 
 	rm -rf "$TESTER_DIR/outfiles/*"
 	rm -rf "$TESTER_DIR/bash_outfiles/*"
-	BASH_OUTPUT=$(echo -e "$teste" | bash)
+	# BASH_OUTPUT=$(echo -e "$teste" | bash)
+	BASH_OUTPUT=$(printf '%s\n' "$teste" | bash)
 	BASH_EXIT_CODE=$?
-	BASH_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/bash_outfiles" &>/dev/null)
-	BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
+	# BASH_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/bash_outfiles" &>/dev/null)
+	# BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
+	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/bash_outfiles" &>/dev/null
+
+	BASH_ERROR_MSG=$(trap "" PIPE && printf '%s\n' "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
 
 	OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mini_outfiles" "$TESTER_DIR/bash_outfiles")
 
@@ -117,7 +125,6 @@ run_test() {
 	fi
 
 	echo -e "\033[0;2m───────────────────────────────────────────────────────────────────────────────────\033[m"
-
 }
 for testfile in ${test_lists[*]}; do
 
