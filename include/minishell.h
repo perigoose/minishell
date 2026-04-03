@@ -251,23 +251,24 @@ int				exec_or(t_node *node, t_shell *shell);
 
 // execute/exec_builtins.c
 int				is_builtin(char *cmd_name);
-int				run_builtin_func(t_cmd *cmd, t_shell *shell);
 int				exec_builtin_parent(t_cmd *cmd, t_shell *shell);
+
+// execute/exec_command.c
+int				exec_command(t_node *node, t_shell *shell);
 
 // execute/exec_pipeline.c
 int				exec_pipeline(t_node *node, t_shell *shell);
 
 // execute/executor.c
-// NOTE: Rename exec_child ?
-int				exec_simple_command(t_cmd *cmd, t_shell *shell);
+int				executor_child(t_cmd *cmd, t_shell *shell);
 
 // execute/redirections.c
 int				handle_redirections(t_redir *redirs, t_shell *shell);
 
 // execute/redirections_errors.c
-int	err_redir_fd_issue(t_redir *redir, t_shell *shell);
-int	err_redir_dup2(t_shell *shell);
-int	err_redir_ambiguous(t_redir *redir, char **matches, t_shell *shell);
+int				err_redir_fd_issue(t_redir *redir, t_shell *shell);
+int				err_redir_dup2(t_shell *shell);
+int				err_redir_ambiguous(t_redir *redir, char **matches, t_shell *shell);
 
 // execute/assign.c
 void			exec_pure_assignements(t_cmd *cmd, t_shell *shell);
