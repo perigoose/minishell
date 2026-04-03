@@ -54,6 +54,71 @@ echo -e "\033[m"
 total_tests=0
 total_passed=0
 
+run_test() {
+	local teste="$1"
+
+	# check return ?
+	[[ "$teste" =~ ^$ ]] || [[ "$teste" =~ ^# ]] && return
+
+	((++total_tests))
+
+	rm -rf "$TESTER_DIR/outfiles/*"
+	rm -rf "$TESTER_DIR/mini_outfiles/*"
+	MINI_OUTPUT=$(echo -e "$teste" | $MISH)
+	MINI_EXIT_CODE=$?
+	MINI_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/mini_outfiles" &>/dev/null)
+	MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//' )
+
+	rm -rf "$TESTER_DIR/outfiles/*"
+	rm -rf "$TESTER_DIR/bash_outfiles/*"
+	BASH_OUTPUT=$(echo -e "$teste" | bash)
+	BASH_EXIT_CODE=$?
+	BASH_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/bash_outfiles" &>/dev/null)
+	BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
+
+	OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mini_outfiles" "$TESTER_DIR/bash_outfiles")
+
+	echo -ne "\033[1;33mTest $total_tests: \033[m"
+
+	! [[
+		"$MINI_OUTPUT" == "$BASH_OUTPUT"
+		&& "$MINI_EXIT_CODE" == "$BASH_EXIT_CODE"
+		&& "$MINI_ERROR_MSG" == "$BASH_ERROR_MSG"
+		&& -z "$OUTFILES_DIFF"
+	]]
+	is_test_ok=$?
+
+	if [[ $is_test_ok -eq 1 ]]; then
+		echo -ne "\033[1;30;102m OK \033[m"
+		((++total_passed))
+	else
+		echo -ne "\033[1;30;101m FAIL \033[m"
+	fi
+
+	echo -e "\033[2;3m $teste \033[m\n"
+	echo -e "\033[31mMISH [$MINI_EXIT_CODE] = \033[m|$MINI_OUTPUT|"
+	echo -e "\033[32mBASH [$BASH_EXIT_CODE] = \033[m|$BASH_OUTPUT|\n"
+
+	if [[ "$OUTFILES_DIFF" ]]; then
+		echo -e "$OUTFILES_DIFF"
+		echo -e "\033[31mMISH outfiles:"
+		cat "$TESTER_DIR/mini_outfiles/*"
+		echo -e "\033[32mBASH outfiles:"
+		cat "$TESTER_DIR/bash_outfiles/*"
+	fi
+
+	if [[ "$MINI_ERROR_MSG" != "$BASH_ERROR_MSG" ]]; then
+		echo -e "\033[31mMISH error = |$MINI_ERROR_MSG|"
+		echo -e "\033[32mBASH error = |$BASH_ERROR_MSG|\n"
+	fi
+
+	if [[ $is_test_ok -eq 0 ]]; then
+		exit 1
+	fi
+
+	echo -e "\033[0;2m───────────────────────────────────────────────────────────────────────────────────\033[m"
+
+}
 for testfile in ${test_lists[*]}; do
 
 	section_name="${testfile##*/}"
@@ -62,73 +127,18 @@ for testfile in ${test_lists[*]}; do
 	echo -e "\033[1;30;46m $section_name \033[m\n"
 
 	teste=""
-	while IFS= read -r line || [[ -n "$teste" ]]; do
-		if [[ "$line" == "###" || -z "$line" && -n "$teste" ]]; then
-
-			[[ "$teste" =~ ^$ ]] || [[ "$teste" =~ ^# ]] && continue
-
-			((++total_tests))
-
-			rm -rf "$TESTER_DIR/outfiles/*"
-			rm -rf "$TESTER_DIR/mini_outfiles/*"
-			MINI_OUTPUT=$(echo -e "$teste" | $MISH)
-			MINI_EXIT_CODE=$?
-			MINI_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/mini_outfiles" &>/dev/null)
-			MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//' )
-
-			rm -rf "$TESTER_DIR/outfiles/*"
-			rm -rf "$TESTER_DIR/bash_outfiles/*"
-			BASH_OUTPUT=$(echo -e "$teste" | bash)
-			BASH_EXIT_CODE=$?
-			BASH_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/bash_outfiles" &>/dev/null)
-			BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
-
-			OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mini_outfiles" "$TESTER_DIR/bash_outfiles")
-
-			echo -ne "\033[1;33mTest $total_tests: \033[m"
-
-			! [[
-				"$MINI_OUTPUT" == "$BASH_OUTPUT"
-				&& "$MINI_EXIT_CODE" == "$BASH_EXIT_CODE"
-				&& "$MINI_ERROR_MSG" == "$BASH_ERROR_MSG"
-				&& -z "$OUTFILES_DIFF"
-			]]
-			is_test_ok=$?
-
-			if [[ $is_test_ok -eq 1 ]]; then
-				echo -ne "\033[1;30;102m OK \033[m"
-				((++total_passed))
-			else
-				echo -ne "\033[1;30;101m FAIL \033[m"
-			fi
-
-			echo -e "\033[2;3m $teste \033[m\n"
-			echo -e "\033[31mMISH [$MINI_EXIT_CODE] = \033[m|$MINI_OUTPUT|"
-			echo -e "\033[32mBASH [$BASH_EXIT_CODE] = \033[m|$BASH_OUTPUT|\n"
-
-			if [[ "$OUTFILES_DIFF" ]]; then
-				echo -e "$OUTFILES_DIFF"
-				echo -e "\033[31mMISH outfiles:"
-				cat "$TESTER_DIR/mini_outfiles/*"
-				echo -e "\033[32mBASH outfiles:"
-				cat "$TESTER_DIR/bash_outfiles/*"
-			fi
-
-			if [[ "$MINI_ERROR_MSG" != "$BASH_ERROR_MSG" ]]; then
-				echo -e "\033[31mMISH error = |$MINI_ERROR_MSG|"
-				echo -e "\033[32mBASH error = |$BASH_ERROR_MSG|\n"
-			fi
-
-			if [[ $is_test_ok -eq 0 ]]; then
-				exit 1
-			fi
-
-			echo -e "\033[0;2m───────────────────────────────────────────────────────────────────────────────────\033[m"
+	# On a suppr || [[ -n "$teste" ]], pourquoi ?
+	while IFS= read -r line ; do
+		# idem pour || -z "$line" && -n "$teste" ?
+		if [[ "$line" == "###" ]]; then
+			run_test "$teste"
 			teste=""
 		else
-			teste="${teste:+$teste'\n'}$line"
+			teste="${teste:+$teste"$'\n'"}$line"
 		fi
-	done < $testfile
+	done < "$testfile"
+	# Handle last test
+	run_test "$teste"
 done
 
 if [[ "$total_passed" == "$total_tests" ]]; then
