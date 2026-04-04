@@ -25,7 +25,7 @@ fi
 
 chmod 000 $MISH_DIR/minishell_tester/test_files/invalid_permission
 
-dirs=("outfiles" "mini_outfiles" "bash_outfiles")
+dirs=("outfiles" "mish_outfiles" "bash_outfiles")
 for dir in "${dirs[@]}"; do
 	if [[ ! -d "$TESTER_DIR/$dir" ]]; then
 		mkdir "$TESTER_DIR/$dir"
@@ -34,9 +34,6 @@ done
 
 cleanup() {
     chmod 666 "$MISH_DIR/minishell_tester/test_files/invalid_permission"
-	rm -rf "$TESTER_DIR/outfiles"
-	rm -rf "$TESTER_DIR/mini_outfiles"
-	rm -rf "$TESTER_DIR/bash_outfiles"
 }
 
 trap cleanup EXIT
@@ -62,41 +59,45 @@ run_test() {
 
 	((++total_tests))
 
-	rm -rf "$TESTER_DIR/outfiles/*"
-	rm -rf "$TESTER_DIR/mini_outfiles/*"
-	# MINI_OUTPUT=$(echo -e "$teste" | $MISH)
-	MINI_OUTPUT=$(printf '%s\n' "$teste" | $MISH)
-	MINI_EXIT_CODE=$?
-	# MINI_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/mini_outfiles" &>/dev/null)
-	# MINI_ERROR_MSG=$(trap "" PIPE && echo "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//' )
-	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/mini_outfiles" &>/dev/null
+	######################
+	##    MISH TESTS    ##
+	######################
+	rm -rf "$TESTER_DIR/outfiles/"*
+	rm -rf "$TESTER_DIR/mish_outfiles/"*
+	MISH_OUTPUT=$(echo -e "$teste" | $MISH)
+	# MISH_OUTPUT=$(printf '%s\n' "$teste" | $MISH)
+	MISH_EXIT_CODE=$?
+	MISH_ERROR_MSG=$(trap "" PIPE && echo -e "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//' )
+	# MISH_ERROR_MSG=$(trap "" PIPE && printf '%s\n' "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//')
+	# Mish outfiles
+	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/mish_outfiles" &>/dev/null
 
-	MINI_ERROR_MSG=$(trap "" PIPE && printf '%s\n' "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//')
-
-	rm -rf "$TESTER_DIR/outfiles/*"
-	rm -rf "$TESTER_DIR/bash_outfiles/*"
-	# BASH_OUTPUT=$(echo -e "$teste" | bash)
-	BASH_OUTPUT=$(printf '%s\n' "$teste" | bash)
+	######################
+	##    BASH TESTS    ##
+	######################
+	rm -rf "$TESTER_DIR/outfiles/"*
+	rm -rf "$TESTER_DIR/bash_outfiles/"*
+	BASH_OUTPUT=$(echo -e "$teste" | bash)
+	# BASH_OUTPUT=$(printf '%s\n' "$teste" | bash)
 	BASH_EXIT_CODE=$?
-	# BASH_OUTFILES=$(cp "$TESTER_DIR/outfiles/*" "$TESTER_DIR/bash_outfiles" &>/dev/null)
-	# BASH_ERROR_MSG=$(trap "" PIPE && echo "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
+	BASH_ERROR_MSG=$(trap "" PIPE && echo -e "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
+	# BASH_ERROR_MSG=$(trap "" PIPE && printf '%s\n' "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
+	# Bash outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/bash_outfiles" &>/dev/null
 
-	BASH_ERROR_MSG=$(trap "" PIPE && printf '%s\n' "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
-
-	OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mini_outfiles" "$TESTER_DIR/bash_outfiles")
+	OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mish_outfiles" "$TESTER_DIR/bash_outfiles")
 
 	echo -ne "\033[1;33mTest $total_tests: \033[m"
 
-	! [[
-		"$MINI_OUTPUT" == "$BASH_OUTPUT"
-		&& "$MINI_EXIT_CODE" == "$BASH_EXIT_CODE"
-		&& "$MINI_ERROR_MSG" == "$BASH_ERROR_MSG"
+	[[
+		"$MISH_OUTPUT" == "$BASH_OUTPUT"
+		&& "$MISH_EXIT_CODE" == "$BASH_EXIT_CODE"
+		&& "$MISH_ERROR_MSG" == "$BASH_ERROR_MSG"
 		&& -z "$OUTFILES_DIFF"
 	]]
-	is_test_ok=$?
+	is_test_success=$?
 
-	if [[ $is_test_ok -eq 1 ]]; then
+	if [[ $is_test_success -eq 0 ]]; then
 		echo -ne "\033[1;30;102m OK \033[m"
 		((++total_passed))
 	else
@@ -104,19 +105,19 @@ run_test() {
 	fi
 
 	echo -e "\033[2;3m $teste \033[m\n"
-	echo -e "\033[31mMISH [$MINI_EXIT_CODE] = \033[m|$MINI_OUTPUT|"
+	echo -e "\033[31mMISH [$MISH_EXIT_CODE] = \033[m|$MISH_OUTPUT|"
 	echo -e "\033[32mBASH [$BASH_EXIT_CODE] = \033[m|$BASH_OUTPUT|\n"
 
 	if [[ "$OUTFILES_DIFF" ]]; then
 		echo -e "$OUTFILES_DIFF"
 		echo -e "\033[31mMISH outfiles:"
-		cat "$TESTER_DIR/mini_outfiles/*"
+		cat "$TESTER_DIR/mish_outfiles/*"
 		echo -e "\033[32mBASH outfiles:"
 		cat "$TESTER_DIR/bash_outfiles/*"
 	fi
 
-	if [[ "$MINI_ERROR_MSG" != "$BASH_ERROR_MSG" ]]; then
-		echo -e "\033[31mMISH error = |$MINI_ERROR_MSG|"
+	if [[ "$MISH_ERROR_MSG" != "$BASH_ERROR_MSG" ]]; then
+		echo -e "\033[31mMISH error = |$MISH_ERROR_MSG|"
 		echo -e "\033[32mBASH error = |$BASH_ERROR_MSG|\n"
 	fi
 
@@ -126,6 +127,9 @@ run_test() {
 
 	echo -e "\033[0;2m───────────────────────────────────────────────────────────────────────────────────\033[m"
 }
+
+NL=$'\n'
+
 for testfile in ${test_lists[*]}; do
 
 	section_name="${testfile##*/}"
@@ -134,14 +138,12 @@ for testfile in ${test_lists[*]}; do
 	echo -e "\033[1;30;46m $section_name \033[m\n"
 
 	teste=""
-	# On a suppr || [[ -n "$teste" ]], pourquoi ?
 	while IFS= read -r line ; do
-		# idem pour || -z "$line" && -n "$teste" ?
 		if [[ "$line" == "###" ]]; then
 			run_test "$teste"
 			teste=""
 		else
-			teste="${teste:+$teste"$'\n'"}$line"
+			teste="${teste:+$teste$NL}$line"
 		fi
 	done < "$testfile"
 	# Handle last test

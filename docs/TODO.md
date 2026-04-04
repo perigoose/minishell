@@ -71,6 +71,8 @@
 - [ ] Test assignment & command on a same line (w/ and w/o export)
 - [ ] `$>` gives a dirty error in mish
 - [ ] Redirections w/o commands (not necessary?)
+- [ ] Redirs: &>
+- [ ] Redirs: >&
 - [ ] Symbolic links (cf. lstat)
 - [ ] `_` shows up when we do `export` but it does not in bash
 - [ ] Improve function names (e.g. `handle...`)
