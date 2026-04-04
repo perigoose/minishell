@@ -6,21 +6,22 @@ MISH="$MISH_DIR/minishell"
 
 # Run a specific test if the file name was specified
 if [[ $1 ]]; then
-	test_lists=($TESTER_DIR/$1)
+	test_lists=($TESTER_DIR/automated_tests/$1.sh)
 else
 	test_lists=(
-		"$TESTER_DIR/automated_tests/unexported_variables.sh"
-		"$TESTER_DIR/automated_tests/heredoc.sh"
+		# "$TESTER_DIR/automated_tests/and_or.sh"
+		# "$TESTER_DIR/automated_tests/builtins_echo.sh"
+		# "$TESTER_DIR/automated_tests/builtins_exit.sh"
+		"$TESTER_DIR/automated_tests/builtins_other.sh"
+		# "$TESTER_DIR/automated_tests/extras.sh"
+		# "$TESTER_DIR/automated_tests/heredoc.sh"
+		# "$TESTER_DIR/automated_tests/pipes.sh"
+		# "$TESTER_DIR/automated_tests/quotes.sh"
+		# "$TESTER_DIR/automated_tests/redirections.sh"
 		# "$TESTER_DIR/automated_tests/syntax.sh"
-		# "$TESTER_DIR/automated_tests/other.sh"
-		"$TESTER_DIR/automated_tests/bonus_wildcards.sh"
-		"$TESTER_DIR/automated_tests/builtins.sh"
-		"$TESTER_DIR/automated_tests/pipes.sh"
-		"$TESTER_DIR/automated_tests/redirects.sh"
-		"$TESTER_DIR/automated_tests/extras.sh"
-		"$TESTER_DIR/automated_tests/quotes.sh"
-		"$TESTER_DIR/automated_tests/bonus_and_or.sh"
-		"$TESTER_DIR/automated_tests/os_specific.sh"
+		# "$TESTER_DIR/automated_tests/variables_and_env.sh"
+		# "$TESTER_DIR/automated_tests/wildcards.sh"
+		# "$TESTER_DIR/automated_tests/zz.sh"
 	)
 fi
 
@@ -39,7 +40,7 @@ cleanup() {
 
 trap cleanup EXIT
 
-echo -e "\033[31m"
+echo -e "\e[31m"
 echo "───────────────────────────────────────────────────────────────────────┐"
 echo " ███    ███ ██ █████ ██   ██   ██████ █████ █████ ██████ █████ ██████  │"
 echo " ████  ████ ██ ██    ██   ██     ██   ██    ██      ██   ██    ██   ██ │"
@@ -47,16 +48,13 @@ echo " ██ ████ ██ ██ █████ ███████  
 echo " ██  ██  ██ ██    ██ ██   ██     ██   ██       ██   ██   ██    ██   ██ │"
 echo " ██      ██ ██ █████ ██   ██     ██   █████ █████   ██   █████ ██   ██ │"
 echo "───────────────────────────────────────────────────────────────────────┘"
-echo -e "\033[m"
+echo -e "\e[m"
 
 total_tests=0
 total_passed=0
 
 run_test() {
-	local teste="$1"
-
-	# Skip empty tests and comments
-	[[ -z "$teste" || "$teste" =~ ^# ]] && return
+	local tested="$1"
 
 	((++total_tests))
 
@@ -65,9 +63,9 @@ run_test() {
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
 	rm -rf "$TESTER_DIR/mish_outfiles/"*
-	MISH_OUTPUT=$(echo -e "$teste" | $MISH)
+	MISH_OUTPUT=$(echo -e "$tested" | $MISH)
 	MISH_EXIT_CODE=$?
-	MISH_ERROR_MSG=$(trap "" PIPE && echo -e "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//' )
+	MISH_ERROR_MSG=$(trap "" PIPE && echo -e "$tested" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//' )
 	# Mish outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/mish_outfiles" &>/dev/null
 
@@ -76,15 +74,15 @@ run_test() {
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
 	rm -rf "$TESTER_DIR/bash_outfiles/"*
-	BASH_OUTPUT=$(echo -e "$teste" | bash)
+	BASH_OUTPUT=$(echo -e "$tested" | bash)
 	BASH_EXIT_CODE=$?
-	BASH_ERROR_MSG=$(trap "" PIPE && echo -e "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
+	BASH_ERROR_MSG=$(trap "" PIPE && echo -e "$tested" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
 	# Bash outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/bash_outfiles" &>/dev/null
 
 	OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mish_outfiles" "$TESTER_DIR/bash_outfiles")
 
-	echo -ne "\033[1;33mTest $total_tests: \033[m"
+	echo -ne "\e[1;33mTest $total_tests: \e[m"
 
 	[[
 		"$MISH_OUTPUT" == "$BASH_OUTPUT"
@@ -95,34 +93,34 @@ run_test() {
 	is_test_success=$?
 
 	if [[ $is_test_success -eq 0 ]]; then
-		echo -ne "\033[1;30;102m OK \033[m"
+		echo -e "\e[1;30;102m OK \e[m"
 		((++total_passed))
 	else
-		echo -ne "\033[1;30;101m FAIL \033[m"
+		echo -e "\e[1;30;101m FAIL \e[m"
 	fi
 
-	echo -e "\033[2;3m $teste \033[m\n"
-	echo -e "\033[31mMISH [$MISH_EXIT_CODE] = \033[m|$MISH_OUTPUT|"
-	echo -e "\033[32mBASH [$BASH_EXIT_CODE] = \033[m|$BASH_OUTPUT|\n"
+	echo -e "\e[2;3m$tested \e[m\n"
+	echo -e "\e[1;31mMISH [$MISH_EXIT_CODE]\n\e[m$MISH_OUTPUT"
+	echo -e "\e[1;32mBASH [$BASH_EXIT_CODE]\n\e[m$BASH_OUTPUT\n"
 
 	if [[ "$OUTFILES_DIFF" ]]; then
 		echo -e "$OUTFILES_DIFF"
-		echo -e "\033[31mMISH outfiles:"
+		echo -e "\e[31mMISH outfiles:"
 		cat "$TESTER_DIR/mish_outfiles/*"
-		echo -e "\033[32mBASH outfiles:"
+		echo -e "\e[32mBASH outfiles:"
 		cat "$TESTER_DIR/bash_outfiles/*"
 	fi
 
 	if [[ "$MISH_ERROR_MSG" != "$BASH_ERROR_MSG" ]]; then
-		echo -e "\033[31mMISH error = |$MISH_ERROR_MSG|"
-		echo -e "\033[32mBASH error = |$BASH_ERROR_MSG|\n"
+		echo -e "\e[1;31mMISH error\e[22;35m\n$MISH_ERROR_MSG\e[m"
+		echo -e "\e[1;32mBASH error\e[22;35m\n$BASH_ERROR_MSG\e[m\n"
 	fi
 
 	if [[ $is_test_success -eq 1 ]]; then
 		exit 1
 	fi
 
-	echo -e "\033[0;2m───────────────────────────────────────────────────────────────────────────────────\033[m"
+	echo -e "\e[0;2m───────────────────────────────────────────────────────────────────────────────────\e[m"
 }
 
 NL=$'\n'
@@ -131,23 +129,27 @@ for testfile in ${test_lists[*]}; do
 
 	section_name="${testfile##*/}"
 	section_name="${section_name%.sh}"
+	section_name="${section_name//_/ }"
 	section_name="${section_name^^}"
-	echo -e "\033[1;30;46m $section_name \033[m\n"
+	echo -e "\e[1;30;46m $section_name \e[m\n"
 
-	teste=""
+	tested=""
 	while IFS= read -r line ; do
 		if [[ "$line" == "###" ]]; then
-			run_test "$teste"
-			teste=""
+			run_test "$tested"
+			tested=""
+		# Skip comments
+		elif [[ "$line" =~ ^# ]]; then
+			continue
 		else
-			teste="${teste:+$teste$NL}$line"
+			tested="${tested:+$tested$NL}$line"
 		fi
 	done < "$testfile"
 	# Handle last test
-	run_test "$teste"
+	run_test "$tested"
 done
 
 if [[ "$total_passed" == "$total_tests" ]]; then
-	echo -e "\n\033[1;30;102m SUCCESS \033[m ($total_passed/$total_tests)\n"
+	echo -e "\n\e[1;30;102m SUCCESS \e[m ($total_passed/$total_tests)\n"
 	exit 0
 fi

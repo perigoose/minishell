@@ -1,3 +1,4 @@
+# We might need more tests here
 ls >$TESTER_DIR/outfiles/outfile01 && cat $TESTER_DIR/outfiles/outfile01
 ###
 echo hi || echo bye

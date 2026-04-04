@@ -22,9 +22,16 @@
 ###
 || echo hi
 ###
+> ||
+###
 &
 ###
 &&
+###
+# valid for < and >>
+> &
+###
+> &&
 ###
 echo hi <
 ###
@@ -42,3 +49,6 @@ echo hi |  "|"
 ###
 # Should this name work ?
 cat <minishell.h&ls
+###
+# Probablement pas besoin ?
+|&

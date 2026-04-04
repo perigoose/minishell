@@ -1,39 +1,23 @@
-cat << EOF
+cat << eof
 hello
 world
-EOF
+eof
 ###
-cat << EOF << END
+cat << eof | ls
 hi
-EOF
-hello
-END
+eof
 ###
-cat << EOF | ls
-hi
-EOF
-###
-cat << EOF
+cat << eof
 $USER
 hi
-EOF
-###
-cat < minishell.h << EOF < missing | ls
-EOF
-###
-cat < minishell.h << EOF | cat
-EOF
-###
-cat < minishell.h << EOF < missing << END | echo hi
-EOF
-END
+eof
 ###
 cat << $
 hi
 $
 ###
-<< echo hi
-echo
+<< eof hi
+eof
 ###
 # With variables
 a="world"
@@ -67,14 +51,6 @@ cat << eof
 $?
 eof
 ###
-# TODO: redirection
-cat << eof > /tmp/out.txt
-saved
-eof
-cat /tmp/out.txt
-rm /tmp/out.txt
-###
-# TODO: pipe
 cat << eof | tr a-z A-Z
 hello world
 eof

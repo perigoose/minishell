@@ -35,7 +35,7 @@ char	*get_old_pwd_path(t_shell *shell)
 		ft_putendl_fd("mish: cd: OLDPWD not set", 2);
 		return (NULL);
 	}
-	ft_putendl_fd(path, 2);
+	ft_putendl_fd(path, 1);
 	return (path);
 }
 

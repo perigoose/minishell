@@ -335,6 +335,8 @@ void			shell_repl(t_shell *shell);
 
 // repl/utils.c
 void			init_minishell(t_shell *shell, char **envp);
+char			*read_line_interactive(t_shell *shell);
+char			*read_line_non_interactive(void);
 void			update_exit_status_with_signal(t_shell *shell);
 int				err_indefinite_to_update(void);
 

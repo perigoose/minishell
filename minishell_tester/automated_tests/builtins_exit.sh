@@ -1,12 +1,22 @@
-unset HELLO=
+exit 123
 ###
-unset A-
+exit 298
 ###
-export HELLO=123 A- WORLD=456
+exit +100
 ###
-unset HELLO A- WORLD
+exit "+100"
 ###
-export ONE=1 TWO-2 THREE=3 || env | grep THREE
+exit +"100"
+###
+exit -100
+###
+exit "-100"
+###
+exit -"100"
+###
+exit hello
+###
+exit 42 world
 ###
 exit 9223372036854775807
 ###
