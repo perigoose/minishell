@@ -1,10 +1,12 @@
 grep hi <$TESTER_DIR/test_files/infile
 ###
-grep hi "<infile_inside_quotes" <    $TESTER_DIR/test_files/infile
+grep hi "<inside_quotes" <    $TESTER_DIR/test_files/infile
 ###
-echo hi < $TESTER_DIR/test_files/infile bye bye
+grep hi <       $TESTER_DIR/test_files/infile
 ###
-grep hi <$TESTER_DIR/test_files/infile_big <$TESTER_DIR/test_files/infile
+echo hi <$TESTER_DIR/test_files/infile bye bye
+###
+grep music <$TESTER_DIR/test_files/infile_big <$TESTER_DIR/test_files/infile
 ###
 echo <"$TESTER_DIR/test_files/infile" "bonjour       42"
 ###
@@ -12,7 +14,9 @@ cat <"$TESTER_DIR/test_files/file name with spaces"
 ###
 cat <$TESTER_DIR/test_files/infile_big $TESTER_DIR/test_files/infile
 ###
-cat <"1""2""3""4""5"
+cat <"1""2"
+###
+cat <"1" "2"
 ###
 echo <"$TESTER_DIR/test_files/infile" <missing <"$TESTER_DIR/test_files/infile"
 ###
