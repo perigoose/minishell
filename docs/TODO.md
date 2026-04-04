@@ -67,12 +67,12 @@
 - [x] Un redir sans rien (e.g. `> lucas`)devrait creer le fichier mais mish ne fait rien
 - [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
 - [ ] `1>&2` makes our minishell crash (this should mean calling dup2)
+- [ ] Redirs: &>
+- [ ] Redirs: >&
 - [ ] Closed fds (the command can fail or have an unexpected behavior)
 - [ ] Test assignment & command on a same line (w/ and w/o export)
 - [ ] `$>` gives a dirty error in mish
 - [ ] Redirections w/o commands (not necessary?)
-- [ ] Redirs: &>
-- [ ] Redirs: >&
 - [ ] Symbolic links (cf. lstat)
 - [ ] `_` shows up when we do `export` but it does not in bash
 - [ ] Improve function names (e.g. `handle...`)
@@ -81,78 +81,6 @@
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Heredocs
-
-```bash
-cat << eof
-hello
-world
-eof
-# OK!
-
-a="world"
-cat << eof
-hello $a
-eof
-# OK!
-
-a="world"
-cat << 'eof'
-hello $a
-$?
-eof
-# OK!
-
-a="world"
-cat << "eof"
-hello $a
-$?
-eof
-# OK!
-
-cat << eof
-not eof
- eof
-eof
-# OK!
-
-cat << eof
-
-eof
-# OK!
-
-false
-cat << eof
-$?
-eof
-# OK!
-
-# TODO: redirection
-cat << eof > /tmp/out.txt
-saved
-eof
-cat /tmp/out.txt
-rm /tmp/out.txt
-
-# TODO: pipe
-cat << eof | tr a-z A-Z
-hello world
-eof
-
-```
-
-```bash
-# OK!
-cat << eof
-<c-d>
-```
-
-```bash
-# TODO: SIGINT (FAILURE (main))
-cat << eof
-hello
-<c-c>
-echo $?
-```
 
 - [x] Fix line numbers
 - [x] Quoted EOF should prevent expansion
@@ -183,6 +111,7 @@ I am lost.
 - [ ] ^C on sleep 10 gives a double prompt
         -> not anymore apparently (because of illegal macros?)
         -> fork not closed? (https://42born2code.slack.com/archives/CMX2R5JSW/p1681215508224769)
+- [x] ^D after signal
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -253,3 +182,4 @@ How should we handle syntax errors ?
 # To review
 
 - [ ] Volatile sig_atomic_t
+- [ ] Comprendre pourquoi on utiliser readline

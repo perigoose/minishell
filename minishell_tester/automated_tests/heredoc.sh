@@ -1,35 +1,80 @@
-cat <<HEREDOC
-oi
-HEREDOC
+cat << EOF
+hello
+world
+EOF
 ###
-cat <<HERE <<DOC
-oi
-HERE
-time
-DOC
+cat << EOF << END
+hi
+EOF
+hello
+END
 ###
-cat <<HERE | ls
-oi
-HERE
+cat << EOF | ls
+hi
+EOF
 ###
-cat <<HERE
+cat << EOF
 $USER
-oi
-HERE
+hi
+EOF
 ###
-cat <minishell.h <<HERE <missing | ls
-HERE
+cat < minishell.h << EOF < missing | ls
+EOF
 ###
-cat <minishell.h <<HERE | cat
-HERE
+cat < minishell.h << EOF | cat
+EOF
 ###
-cat <minishell.h <<HERE <missing <<DOC | echo oi
-HERE
-DOC
+cat < minishell.h << EOF < missing << END | echo hi
+EOF
+END
 ###
 cat << $
-oi
+hi
 $
 ###
-<< echo oi
+<< echo hi
 echo
+###
+# With variables
+a="world"
+cat << eof
+hello $a
+eof
+###
+a="world"
+cat << 'eof'
+hello $a
+$?
+eof
+###
+a="world"
+cat << "eof"
+hello $a
+$?
+eof
+###
+cat << eof
+not eof
+ eof
+eof
+###
+cat << eof
+
+eof
+###
+false
+cat << eof
+$?
+eof
+###
+# TODO: redirection
+cat << eof > /tmp/out.txt
+saved
+eof
+cat /tmp/out.txt
+rm /tmp/out.txt
+###
+# TODO: pipe
+cat << eof | tr a-z A-Z
+hello world
+eof

@@ -9,6 +9,7 @@ if [[ $1 ]]; then
 	test_lists=($TESTER_DIR/$1)
 else
 	test_lists=(
+		"$TESTER_DIR/automated_tests/unexported_variables.sh"
 		"$TESTER_DIR/automated_tests/heredoc.sh"
 		# "$TESTER_DIR/automated_tests/syntax.sh"
 		# "$TESTER_DIR/automated_tests/other.sh"
@@ -65,10 +66,8 @@ run_test() {
 	rm -rf "$TESTER_DIR/outfiles/"*
 	rm -rf "$TESTER_DIR/mish_outfiles/"*
 	MISH_OUTPUT=$(echo -e "$teste" | $MISH)
-	# MISH_OUTPUT=$(printf '%s\n' "$teste" | $MISH)
 	MISH_EXIT_CODE=$?
 	MISH_ERROR_MSG=$(trap "" PIPE && echo -e "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//' )
-	# MISH_ERROR_MSG=$(trap "" PIPE && printf '%s\n' "$teste" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//')
 	# Mish outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/mish_outfiles" &>/dev/null
 
@@ -78,10 +77,8 @@ run_test() {
 	rm -rf "$TESTER_DIR/outfiles/"*
 	rm -rf "$TESTER_DIR/bash_outfiles/"*
 	BASH_OUTPUT=$(echo -e "$teste" | bash)
-	# BASH_OUTPUT=$(printf '%s\n' "$teste" | bash)
 	BASH_EXIT_CODE=$?
 	BASH_ERROR_MSG=$(trap "" PIPE && echo -e "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
-	# BASH_ERROR_MSG=$(trap "" PIPE && printf '%s\n' "$teste" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
 	# Bash outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/bash_outfiles" &>/dev/null
 
@@ -121,7 +118,7 @@ run_test() {
 		echo -e "\033[32mBASH error = |$BASH_ERROR_MSG|\n"
 	fi
 
-	if [[ $is_test_ok -eq 0 ]]; then
+	if [[ $is_test_success -eq 1 ]]; then
 		exit 1
 	fi
 

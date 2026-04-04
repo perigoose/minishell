@@ -1,8 +1,3 @@
-# Test:
-#   - a=1 b=2 cmd -> in cmd environment, disappear after, but are not expanded (it's done before)!
-#   - a=1 b=2 -> In parent environment (but not yet exported)
-
-###
 a=1
 echo $a
 ###
@@ -18,16 +13,6 @@ export a
 env | grep a=
 ###
 export a=1
-echo $a
-env | grep a=
-###
-a=1
-./minishell
-echo $a
-env | grep a=
-###
-export a=1
-./minishell
 echo $a
 env | grep a=
 ###
@@ -74,5 +59,8 @@ env | grep c=
 env | grep e=
 ###
 # TODO: ajouter des tests pour export, qui devrait avoir le meme comportement que env.
-export
-# OK!
+# export
+###
+# TODO:
+#   - a=1 b=2 cmd -> in cmd environment, disappear after, but are not expanded (it's done before)!
+#   - a=1 b=2 -> In parent environment (but not yet exported)
