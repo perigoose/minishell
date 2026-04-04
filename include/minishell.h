@@ -182,7 +182,7 @@ int				handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token);
 /* **************** */
 
 // builtins/builtins_cd.c
-int				builtin_cd(t_shell *shell, char **argv);
+int				builtin_cd(t_shell *shell, t_cmd *cmd);
 
 // builtins/builtins_echo.c
 int				builtin_echo(char **argv);
@@ -281,6 +281,9 @@ int				is_pure_assignement(t_cmd *cmd);
 // expansion/variables_expansion.c
 void			expand_argv(t_cmd *cmd, t_shell *shell);
 char			*expand_raw(char *str, t_shell *shell);
+
+// expansion/variables_expansion_utils.c
+int	was_quoted(t_cmd *cmd, int i);
 
 // expansion/wildcards_dir.c
 char			**get_wildcard_matches(char *pattern);

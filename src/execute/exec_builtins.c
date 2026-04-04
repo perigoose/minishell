@@ -28,7 +28,7 @@ static int	executor_builtin(t_cmd *cmd, t_shell *shell)
 	if (!ft_strncmp("echo", cmd->argv[0], 5))
 		return (builtin_echo(cmd->argv));
 	else if (!ft_strncmp("cd", cmd->argv[0], 5))
-		return (builtin_cd(shell, cmd->argv));
+		return (builtin_cd(shell, cmd));
 	else if (!ft_strncmp("pwd", cmd->argv[0], 5))
 		return (builtin_pwd());
 	else if (!ft_strncmp("export", cmd->argv[0], 5))
