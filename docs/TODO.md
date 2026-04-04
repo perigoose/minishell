@@ -85,10 +85,9 @@
 - [x] Fix line numbers
 - [x] Quoted EOF should prevent expansion
 - [x] Send warning when heredoc receives a ctrl-D
-- [ ] Tests
-- [ ] Compliance with global variable guidelines
-- [ ] Tester (manual + implement auto ?)
+- [x] Tester
 - [ ] Very minor issue: quand je remonte l'historique de mon shell dans le heredoc, j'ai juste la premiere ligne alors que bash donne tout
+- [ ] Compliance with global variable guidelines
 - [ ] Taille du pipe buffer du pipe
     Le pipe a une taille max (65536 octets = 64 Ko sous linux).
     En collant un heredoc enorme, on remplit le pipe (write(fd[1], line, len)).
