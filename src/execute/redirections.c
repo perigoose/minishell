@@ -27,7 +27,6 @@ static int	apply_fd_redir(t_redir *redir)
 {
 	int	target_fd;
 
-	// TEST: >&- closes a file desctiptor.
 	if (redir->file[1] == '-')
 	{
 		close(redir->fd_org);
@@ -54,27 +53,38 @@ static int	apply_file_redir(t_redir *redir, t_shell *shell)
 	else if (redir->type == APPEND)
 		fd = open(redir->file, O_WRONLY | O_CREAT | O_APPEND, 0644);
 	if (fd == -1)
-	{
-		ft_putstr_fd("mish: ", 2);
-		if (!shell->is_interactive)
-			ft_dprintf(2, "line %d: ", shell->line_number);
-		perror(redir->file);
-		return (0);
-	}
+		return (err_redir_fd_issue(redir, shell));
 	if (dup2(fd, redir->fd_org) == -1)
 	{
 		close(fd);
-		perror("mish: dup2");
-		return (0);
+		err_redir_dup2(shell);
 	}
 	close(fd);
+	return (SUCCESS);
+}
+
+static int	expand_single_redir_wildcard(t_redir *redir, t_shell *shell)
+{
+	char	**matches;
+	int		len;
+
+	matches = get_wildcard_matches(redir->file);
+	len = ft_arrlen(matches);
+	if (len > 1)
+		return (err_redir_ambiguous(redir, matches, shell));
+	if (len == 1)
+	{
+		free(redir->file);
+		redir->file = ft_strdup(matches[0]);
+	}
+	free_array(matches);
 	return (SUCCESS);
 }
 
 // TODO: Many edge cases
 int	handle_redirections(t_redir *redirs, t_shell *shell)
 {
- 	char	*expanded;
+	char	*expanded;
 	int		ret;
 
 	while (redirs)
@@ -86,6 +96,8 @@ int	handle_redirections(t_redir *redirs, t_shell *shell)
 			return (FAILURE);
 		free(redirs->file);
 		redirs->file = expanded;
+		if (expand_single_redir_wildcard(redirs, shell) == FAILURE)
+			return (FAILURE);
 		// TEST: If a file is called '&sthg', it should be fine because the shell will go with fd mode except if the filename is quoted !
 		// FIX: A heredoc could also meet this condition
 		if (redirs->file[0] == '&')

@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   executor.c                                         :+:      :+:    :+:   */
+/*   executor_child.c                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/14 16:28:33 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/24 11:56:08 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/03 15:36:20 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,18 +63,23 @@ static int	is_directory(const char *path)
 	return (S_ISDIR(buf.st_mode));
 }
 
+// Child executes the command (failure -> exit, success -> execve replaces everything)
 // CHECK: Check nulls, empty... (cmd->argv, cmd->argv[0]) ?
 // CHECK: Do we really need to recheck the path in this function?
 // TODO: many leaks? Do we care as we are in a child process and the OS will free everything at exit ?
-int	exec_simple_command(t_cmd *cmd, t_shell *shell)
+int	executor_child(t_cmd *cmd, t_shell *shell)
 {
 	char	*path;
 	char	**envp;
 
-	// peut-etre plutot le mettre JUSTE avant le lancement de execve ?
+	// TODO: peut-etre plutot le mettre JUSTE avant le lancement de execve ?
 	sig_setup_child_signals();
 	if (handle_redirections(cmd->redirs, shell) == FAILURE)
 		exit(1);
+	// CHECK: Verifier les conditions necessaires en fonction de expand_argv
+	// CHECK: I check for "" because argv is not emptied?
+	if (!cmd->argv || !cmd->argv[0] || !*cmd->argv[0])
+		exit(0);
 	path = resolve_path(cmd->argv[0], shell->env);
 	if (!path)
 		exit(err_cmd_not_found(cmd->argv[0], shell));

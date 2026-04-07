@@ -13,11 +13,12 @@
 #ifndef MINISHELL_H
 # define MINISHELL_H
 
-/* ********************************* */
-/*             LIBRARIES             */
-/* ********************************* */
+/* ***************** */
+/*     LIBRARIES     */
+/* ***************** */
 
 # include "libft.h"
+# include <dirent.h>
 # include <fcntl.h>
 # include <signal.h>
 # include <stdio.h> // macro FILE needed by brew readline on macOS
@@ -28,9 +29,9 @@
 # include <readline/readline.h>
 # include <readline/history.h>
 
-/* ****************************** */
-/*             MACROS             */
-/* ****************************** */
+/* ************** */
+/*     MACROS     */
+/* ************** */
 
 # define LLONG_MAX		9223372036854775807LL
 # define PATH_MAX		4096					// from yy (check if value makes sense)
@@ -38,15 +39,15 @@
 # define SUCCESS		1
 # define MAX_TOKEN_SIZE	1024
 
-/* ******************************* */
-/*             SIGNALS             */
-/* ******************************* */
+/* *************** */
+/*     SIGNALS     */
+/* *************** */
 
 extern volatile sig_atomic_t	g_signal;
 
-/* *************************************** */
-/*             STRUCTS (LEXER)             */
-/* *************************************** */
+/* *********************** */
+/*     STRUCTS (LEXER)     */
+/* *********************** */
 
 typedef enum e_token_type
 {
@@ -85,9 +86,9 @@ typedef struct s_token
 	struct s_token		*next;
 }	t_token;
 
-/* ************************************* */
-/*             STRUCTS (AST)             */
-/* ************************************* */
+/* ********************* */
+/*     STRUCTS (AST)     */
+/* ********************* */
 
 typedef enum e_node_type
 {
@@ -125,9 +126,9 @@ typedef struct s_node
 	t_cmd			*cmd;
 }	t_node;
 
-/* *************************************** */
-/*             STRUCTS (SHELL)             */
-/* *************************************** */
+/* *********************** */
+/*     STRUCTS (SHELL)     */
+/* *********************** */
 
 typedef struct s_env
 {
@@ -139,22 +140,22 @@ typedef struct s_env
 
 typedef struct s_shell
 {
-	char		*prompt;
 	t_env		*env;
+	char		*prompt;
+	t_node		*ast_root;
 	int			exit_status;
 	int			running;
-	t_node		*ast_root;
 	int			is_interactive;
 	int			line_number;
 }	t_shell;
 
-/* ********************************************* */
-/*             FUNCTION DECLARATIONS             */
-/* ********************************************* */
+/* ***************************** */
+/*     FUNCTION DECLARATIONS     */
+/* ***************************** */
 
-/* *************************** */
-/*             ast             */
-/* *************************** */
+/* *********** */
+/*     ast     */
+/* *********** */
 
 // ast/branches.c
 t_node			*parse_and_or(t_token **token);
@@ -176,12 +177,12 @@ t_node			*new_node(t_node_type type);
 // ast/words.c
 int				handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token);
 
-/* ******************************** */
-/*             builtins             */
-/* ******************************** */
+/* **************** */
+/*     builtins     */
+/* **************** */
 
 // builtins/builtins_cd.c
-int				builtin_cd(t_shell *shell, char **argv);
+int				builtin_cd(t_shell *shell, t_cmd *cmd);
 
 // builtins/builtins_echo.c
 int				builtin_echo(char **argv);
@@ -205,9 +206,9 @@ int				builtin_pwd(void);
 // builtins/builtins_unset.c
 int				builtin_unset(t_shell *shell, char **argv);
 
-/* *************************** */
-/*             env             */
-/* *************************** */
+/* *********** */
+/*     env     */
+/* *********** */
 
 // env/init.c
 t_env			*env_new(char *key, char *value, int is_exported);
@@ -222,9 +223,24 @@ char			*get_env_variable_value(char *var, t_env *env);
 char			**env_list_to_array(t_env *env);
 void			env_remove(t_env **env, char *var);
 
-/* ******************************* */
-/*             execute             */
-/* ******************************* */
+/* ************** */
+/*     errors     */
+/* ************** */
+
+// errors/cmd_errors.c
+int				err_cmd_no_permission(char *cmd_name, t_shell *shell);
+int				err_cmd_no_such_file(char *cmd_name, t_shell *shell);
+int				err_cmd_is_dir(char *cmd_name, t_shell *shell);
+int				err_cmd_not_found(char *cmd_name, t_shell *shell);
+
+// errors/builtin_errors.c
+int				err_cd_too_many_arguments(t_shell *shell);
+int				err_cd_perror(char **argv, t_shell *shell);
+void			*err_cd_null_directory(t_shell *shell);
+
+/* *************** */
+/*     execute     */
+/* *************** */
 
 // execute/dispatch.c
 int				exec_node(t_node *node, t_shell *shell);
@@ -235,33 +251,59 @@ int				exec_or(t_node *node, t_shell *shell);
 
 // execute/exec_builtins.c
 int				is_builtin(char *cmd_name);
-int				run_builtin_func(t_cmd *cmd, t_shell *shell);
 int				exec_builtin_parent(t_cmd *cmd, t_shell *shell);
+
+// execute/exec_command.c
+int				exec_command(t_node *node, t_shell *shell);
 
 // execute/exec_pipeline.c
 int				exec_pipeline(t_node *node, t_shell *shell);
 
 // execute/executor.c
-// NOTE: Rename exec_child ?
-int				exec_simple_command(t_cmd *cmd, t_shell *shell);
+int				executor_child(t_cmd *cmd, t_shell *shell);
 
-// exectue/redirections.c
+// execute/redirections.c
 int				handle_redirections(t_redir *redirs, t_shell *shell);
+
+// execute/redirections_errors.c
+int				err_redir_fd_issue(t_redir *redir, t_shell *shell);
+int				err_redir_dup2(t_shell *shell);
+int				err_redir_ambiguous(t_redir *redir, char **matches, t_shell *shell);
 
 // execute/assign.c
 void			exec_pure_assignements(t_cmd *cmd, t_shell *shell);
 int				is_pure_assignement(t_cmd *cmd);
 
-/* ********************************* */
-/*             expansion             */
-/* ********************************* */
+/* ***************** */
+/*     expansion     */
+/* ***************** */
 
+// expansion/variables_expansion.c
 void			expand_argv(t_cmd *cmd, t_shell *shell);
 char			*expand_raw(char *str, t_shell *shell);
 
-/* ***************************** */
-/*             lexer             */
-/* ***************************** */
+// expansion/variables_expansion_utils.c
+int	was_quoted(t_cmd *cmd, int i);
+
+// expansion/wildcards_dir.c
+char			**get_wildcard_matches(char *pattern);
+
+// expansion/wildcards_expansion.c
+void			expand_wildcards_in_cmd(t_cmd *cmd);
+
+// expansion/wildcards_match.c
+int				match_pattern(char *pattern, char *str);
+
+// expansion/wildcards_quotes.c
+void			decode_stars(char *str);
+void			encode_quoted_stars(t_word_segment *segment);
+
+// expansion/wildcards_redir.c
+int    			expand_redir_wildcards(t_redir *redir, t_shell *shell);
+
+/* ************* */
+/*     lexer     */
+/* ************* */
 
 // lexer/lexer.c
 t_token			*lexer(char *line);
@@ -287,27 +329,23 @@ void			free_word_segments(t_word_segment *segments);
 void			add_word_segment_back(t_word_segment **segments, t_word_segment *new);
 t_word_segment	*new_word_segment(char *str, t_quote_type quote_type);
 
-/* **************************** */
-/*             REPL             */
-/* **************************** */
+/* ************ */
+/*     REPL     */
+/* ************ */
 
 // repl/repl.c
 void			shell_repl(t_shell *shell);
 
 // repl/utils.c
 void			init_minishell(t_shell *shell, char **envp);
+char			*read_line_interactive(t_shell *shell);
+char			*read_line_non_interactive(void);
 void			update_exit_status_with_signal(t_shell *shell);
 int				err_indefinite_to_update(void);
 
-/* ***************************** */
-/*             Other             */
-/* ***************************** */
-
-// cmd_errors.c
-int				err_cmd_no_permission(char *cmd_name, t_shell *shell);
-int				err_cmd_no_such_file(char *cmd_name, t_shell *shell);
-int				err_cmd_is_dir(char *cmd_name, t_shell *shell);
-int				err_cmd_not_found(char *cmd_name, t_shell *shell);
+/* ************* */
+/*     Other     */
+/* ************* */
 
 // heredoc.c
 int				collect_heredocs(t_node *ast, t_shell *shell);
@@ -316,14 +354,14 @@ int				collect_heredocs(t_node *ast, t_shell *shell);
 void			build_prompt(t_shell *shell);
 
 // signals.c
-int		handle_child_status(int status);
-void	sig_sigint_ignore(void);
-void	sig_sigquit_ignore(void);
-void	sig_sigint_shell(void);
-void	sig_sigint_default(void);
-void	sig_sigquit_default(void);
-void	sig_setup_parent_signals(void);
-void	sig_setup_child_signals(void);
+int				handle_child_status(int status);
+void			sig_sigint_ignore(void);
+void			sig_sigquit_ignore(void);
+void			sig_sigint_shell(void);
+void			sig_sigint_default(void);
+void			sig_sigquit_default(void);
+void			sig_setup_parent_signals(void);
+void			sig_setup_child_signals(void);
 
 // test_utils.c
 void			print_tokens(t_token *tokens);
@@ -333,5 +371,7 @@ const char		*get_node_name(int type);
 // utils.c
 char			*ft_char_to_str(char c);
 void			free_array(char **array);
+int			    ft_arrlen(char **arr);
+char			**join_arrays(char **arr1, char **arr2);
 
 #endif

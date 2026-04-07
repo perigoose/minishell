@@ -1,49 +1,43 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   cmd_errors.c                                       :+:      :+:    :+:   */
+/*   redirections_errors.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/03/14 12:39:01 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/14 13:22:53 by lrussier         ###   ########.fr       */
+/*   Created: 2026/04/03 13:52:13 by lrussier          #+#    #+#             */
+/*   Updated: 2026/04/03 13:52:24 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	err_cmd_not_found(char *cmd_name, t_shell *shell)
+// TODO: function names are bad
+int	err_redir_fd_issue(t_redir *redir, t_shell *shell)
 {
 	ft_putstr_fd("mish: ", 2);
 	if (!shell->is_interactive)
 		ft_dprintf(2, "line %d: ", shell->line_number);
-	ft_dprintf(2, "%s: command not found\n", cmd_name);
-	return(127);
+	perror(redir->file);
+	return (0);
 }
 
-int	err_cmd_is_dir(char *cmd_name, t_shell *shell)
+int	err_redir_dup2(t_shell *shell)
 {
 	ft_putstr_fd("mish: ", 2);
 	if (!shell->is_interactive)
 		ft_dprintf(2, "line %d: ", shell->line_number);
-	ft_dprintf(2, "%s: Is a directory\n", cmd_name);
-	return(126);
+	perror("dup2");
+	return (0);
 }
 
-int	err_cmd_no_such_file(char *cmd_name, t_shell *shell)
+int	err_redir_ambiguous(t_redir *redir, char **matches, t_shell *shell)
 {
 	ft_putstr_fd("mish: ", 2);
 	if (!shell->is_interactive)
 		ft_dprintf(2, "line %d: ", shell->line_number);
-	ft_dprintf(2, "%s: No such file or directory\n", cmd_name);
-	return(127);
+	ft_dprintf(2, "%s: ambiguous redirect\n", redir->file);
+	free_array(matches);
+	return (FAILURE);
 }
 
-int	err_cmd_no_permission(char *cmd_name, t_shell *shell)
-{
-	ft_putstr_fd("mish: ", 2);
-	if (!shell->is_interactive)
-		ft_dprintf(2, "line %d: ", shell->line_number);
-	ft_dprintf(2, "%s: Permission denied\n", cmd_name);
-	return(126);
-}

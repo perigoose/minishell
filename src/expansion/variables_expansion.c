@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   expansion.c                                        :+:      :+:    :+:   */
+/*   variables_expansion.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/03/19 14:51:16 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/19 14:51:16 by lrussier         ###   ########.fr       */
+/*   Created: 2026/03/19 16:09:45 by lrussier          #+#    #+#             */
+/*   Updated: 2026/03/19 17:06:55 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -107,7 +107,7 @@ static char	*expand_segments(t_word_segment *segments, t_shell *shell)
 	return (result);
 }
 
-static void remove_argv_at(t_cmd *cmd, int i)
+static void	remove_argv_at(t_cmd *cmd, int i)
 {
 	while (cmd->argv[i + 1])
 	{
@@ -119,23 +119,7 @@ static void remove_argv_at(t_cmd *cmd, int i)
 	cmd->arg_segments[i] = NULL;
 }
 
-static int was_quoted(t_cmd *cmd, int i)
-{
-    t_word_segment *seg;
-
-    if (!cmd->arg_segments || !cmd->arg_segments[i])
-        return (0);
-    seg = cmd->arg_segments[i];
-    while (seg)
-    {
-        if (seg->quote_type != UNQUOTED)
-            return (1);
-        seg = seg->next;
-    }
-    return (0);
-}
-
-void	expand_argv(t_cmd *cmd, t_shell *shell)
+void	variable_expansion(t_cmd *cmd, t_shell *shell)
 {
 	int		i;
 	char	*expanded;
@@ -148,16 +132,34 @@ void	expand_argv(t_cmd *cmd, t_shell *shell)
 		else
 			expanded = expand_raw(cmd->argv[i], shell);
 		free(cmd->argv[i]);
-		// TOCHECK: was_quoted(cmd, i) : car "$lol" doit rester "" dans argv (bash conserve les mots quotés vides), alors que $lol sans quotes doit disparaître
+		// TOCHECK: was_quoted(cmd, i)
+		// 			car "$lol" doit rester "" dans argv
+		// 			(bash conserve les mots quotés vides)
+		// 			alors que $lol sans quotes doit disparaître
 		if (!*expanded && !was_quoted(cmd, i))
 		{
 			free(expanded);
 			remove_argv_at(cmd, i);
 		}
 		else
-		{
-			cmd->argv[i] = expanded;
-			i++;
-		}
+			cmd->argv[i++] = expanded;
 	}
+}
+
+void	expand_argv(t_cmd *cmd, t_shell *shell)
+{
+	int	i;
+
+	// a-t-on vraiment besoin de cette protection?
+	// apparamment oui pour les redirections sans commandes
+	if (!cmd || !cmd->argv)
+		return ;
+	i = 0;
+	while (cmd->arg_segments && cmd->arg_segments[i])
+	{
+		encode_quoted_stars(cmd->arg_segments[i]);
+		i++;
+	}
+	variable_expansion(cmd, shell);
+	expand_wildcards_in_cmd(cmd);
 }

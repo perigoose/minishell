@@ -24,7 +24,7 @@ t_node	*parse_simple_cmd(t_token **token)
 	{
 		if (is_redir_token((*token)->type))
 		{
-			if(!handle_redir_token(node->cmd, token))
+			if (!handle_redir_token(node->cmd, token))
 				return (NULL);
 		}
 		else
