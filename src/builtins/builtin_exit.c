@@ -65,13 +65,13 @@ int	builtin_exit(t_shell *shell, char **argv)
 		ft_putendl_fd("exit", 2);
 	if (!argv || !argv[1])
 	{
-		shell->running = 0;
+		shell->is_running = 0;
 		return (shell->exit_status);
 	}
 	if (parse_exit_status(argv[1], &status) == FAILURE)
 		return (err_exit_numeric_argument(argv[1], shell));
 	if (argv[2])
 		return (err_exit_too_many_arguments(shell));
-	shell->running = 0;
+	shell->is_running = 0;
 	return ((unsigned char)status);
 }

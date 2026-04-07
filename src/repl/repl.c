@@ -32,7 +32,7 @@ void	shell_repl(t_shell *shell)
 {
 	char	*line;
 
-	while (shell->running)
+	while (shell->is_running)
 	{
 		if (shell->is_interactive)
 			line = read_line_interactive(shell);

@@ -143,10 +143,10 @@ typedef struct s_shell
 	t_env		*env;
 	char		*prompt;
 	t_node		*ast_root;
+	int			is_running;
 	int			exit_status;
-	int			running;
-	int			is_interactive;
 	int			line_number;
+	int			is_interactive;
 }	t_shell;
 
 /* ***************************** */

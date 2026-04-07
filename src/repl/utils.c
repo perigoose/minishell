@@ -14,8 +14,9 @@
 
 void	init_minishell(t_shell *shell, char **envp)
 {
+	// TODO: Protect malloc?
 	shell->env = env_init(envp);
-	shell->running = 1;
+	shell->is_running = 1;
 	shell->exit_status = 0;
 	shell->line_number = 0;
 	shell->is_interactive = isatty(STDIN_FILENO);
@@ -25,6 +26,7 @@ char	*read_line_interactive(t_shell *shell)
 {
 	char	*line;
 
+	// TODO: Protect malloc?
 	build_prompt(shell);
 	line = readline(shell->prompt);
 	free(shell->prompt);
@@ -40,7 +42,7 @@ char	*read_line_non_interactive(void)
 	if (!line)
 		return (NULL);
 	len = ft_strlen(line);
-	if (len > 0 && line[len - 1] == '\n')
+	if (line[len - 1] == '\n')
 		line[len - 1] = '\0';
 	return (line);
 }
