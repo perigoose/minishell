@@ -110,7 +110,7 @@ run_test() {
 		cat "$TESTER_DIR/bash_outfiles/*"
 	fi
 
-	if [[ "$MISH_ERROR_MSG" != "$BASH_ERROR_MSG" ]]; then
+	if [[ "$MISH_ERROR_MSG" || "$BASH_ERROR_MSG" ]]; then
 		echo -e "\e[1;31mMISH error\e[22;35m\n$MISH_ERROR_MSG\e[m"
 		echo -e "\e[1;32mBASH error\e[22;35m\n$BASH_ERROR_MSG\e[m\n"
 	fi
