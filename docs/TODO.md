@@ -22,33 +22,11 @@
 - [x] Auto-tests for heredocs
 - [x] Auto-tests for unexported variables
 - [x] Wildcards
-- [x] Comments (so I can display descriptions in my tester)
-- [ ] Cleaning and leaks
+- [x] Comments
 - [ ] Various fixes (see below)
+- [ ] Cleaning and leaks
 - [ ] Tester
 - [ ] Check comments on the 2 PRs
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-# Cleaning and leaks
-
-## To free
-
-- [ ] env (TODO: check logic)
-- [ ] prompt (TODO: check logic)
-- [ ] lexer tokens
-- [ ] ast_root
-- [ ] Implement ft_strjoinfree
-
-## TODO
-
-- [ ] Clean code
-- [ ] Improve function names (e.g. `handle...`)
-- [ ] Choose SUCCESS/FAILURE or 1/0
-- [ ] Choose `if (function(arg) == FAILURE)` or `if (!function(arg))`
-- [ ] Clean exit statuses
-- [ ] Leaks
-- [ ] Nominette
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -75,7 +53,6 @@
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Redirections
-
 - [ ] &>
 - [ ] >&
 - [ ] 1>&2 makes our minishell crash (this should mean calling dup2)
@@ -95,7 +72,6 @@
 - [x] Quoted EOF should prevent expansion
 - [x] Send warning when heredoc receives a ctrl-D
 - [x] Tester
-- [ ] Very minor issue: quand je remonte l'historique de mon shell dans le heredoc, j'ai juste la premiere ligne alors que bash donne tout
 - [ ] Compliance with global variable guidelines
 - [ ] Taille du pipe buffer du pipe
         Le pipe a une taille max (65536 bytes = 64 Ko sous linux).
@@ -135,6 +111,34 @@ I am lost.
     - Multiple parentheses `(((ls)))`
 - [ ] Error message for `.`
 - [ ] Error message for `;`
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# Other
+
+- [ ] Minor issue: quand je remonte l'historique de mon shell, j'ai juste la premiere ligne alors que bash donne tout
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# Cleaning and leaks
+
+## To free
+
+- [ ] env (TODO: check logic)
+- [ ] prompt (TODO: check logic)
+- [ ] lexer tokens
+- [ ] ast_root
+- [ ] Implement ft_strjoinfree
+
+## TODO
+
+- [ ] Clean code
+- [ ] Improve function names (e.g. `handle...`)
+- [ ] Choose SUCCESS/FAILURE or 1/0
+- [ ] Choose `if (function(arg) == FAILURE)` or `if (!function(arg))`
+- [ ] Clean exit statuses
+- [ ] Leaks
+- [ ] Nominette
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -10,15 +10,15 @@ if [[ $1 ]]; then
 else
 	test_lists=(
 		"$TESTER_DIR/automated_tests/and_or.sh"
-		"$TESTER_DIR/automated_tests/builtins_echo.sh"
-		"$TESTER_DIR/automated_tests/builtins_exit.sh"
-		"$TESTER_DIR/automated_tests/builtins_other.sh"
+		"$TESTER_DIR/automated_tests/builtin_echo.sh"
+		"$TESTER_DIR/automated_tests/builtin_exit.sh"
+		"$TESTER_DIR/automated_tests/builtin_other.sh"
+		"$TESTER_DIR/automated_tests/env.sh"
 		"$TESTER_DIR/automated_tests/extra.sh"
 		"$TESTER_DIR/automated_tests/heredoc.sh"
-		"$TESTER_DIR/automated_tests/pipes.sh"
-		"$TESTER_DIR/automated_tests/redirections.sh"
-		"$TESTER_DIR/automated_tests/variables_and_env.sh"
-		"$TESTER_DIR/automated_tests/wildcards.sh"
+		"$TESTER_DIR/automated_tests/pipe.sh"
+		"$TESTER_DIR/automated_tests/redir.sh"
+		"$TESTER_DIR/automated_tests/wildcard.sh"
 		"$TESTER_DIR/automated_tests/zz.sh"
 		"$TESTER_DIR/automated_tests/zz_syntax.sh"
 	)
@@ -134,7 +134,7 @@ for testfile in "${test_lists[@]}"; do
 
 	tested=""
 	while IFS= read -r line; do
-		if [[ "$line" == "###" ]]; then
+		if [[ "$line" == "#-"* ]]; then
 			run_test "$tested"
 			tested=""
 		else
