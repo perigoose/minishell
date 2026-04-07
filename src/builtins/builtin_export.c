@@ -13,7 +13,7 @@ int	is_valid_identifier(char *str)
 			return (0);
 		str++;
 	}
-    return (1);
+	return (1);
 }
 
 static void	err_export(char *arg, t_shell *shell)

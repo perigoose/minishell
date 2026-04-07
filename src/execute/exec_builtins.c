@@ -11,12 +11,12 @@ int	is_builtin(char *cmd_name)
 		|| !ft_strncmp("exit", cmd_name, 5));
 }
 
-int	run_builtin_func(t_cmd *cmd, t_shell *shell)
+static int	executor_builtin(t_cmd *cmd, t_shell *shell)
 {
 	if (!ft_strncmp("echo", cmd->argv[0], 5))
 		return (builtin_echo(cmd->argv));
 	else if (!ft_strncmp("cd", cmd->argv[0], 5))
-		return (builtin_cd(shell, cmd->argv));
+		return (builtin_cd(shell, cmd));
 	else if (!ft_strncmp("pwd", cmd->argv[0], 5))
 		return (builtin_pwd());
 	else if (!ft_strncmp("export", cmd->argv[0], 5))
@@ -42,7 +42,7 @@ int	exec_builtin_parent(t_cmd *cmd, t_shell *shell)
 	if (!handle_redirections(cmd->redirs, shell))
 		exit_status = 1;
 	else
-		exit_status = run_builtin_func(cmd, shell);
+		exit_status = executor_builtin(cmd, shell);
 	dup2(saved_stdin, STDIN_FILENO);
 	dup2(saved_stdout, STDOUT_FILENO);
 	close(saved_stdin);

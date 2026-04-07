@@ -42,6 +42,7 @@ static void	swap_env_nodes(t_env *a, t_env *b)
 	b->is_exported = tmp_exported;
 }
 
+// TODO: rename i_len?
 static void	sort_env(t_env *env)
 {
 	t_env	*i;
@@ -52,7 +53,6 @@ static void	sort_env(t_env *env)
 	while (i && i->next)
 	{
 		j = i->next;
-		// TODO: rename variable?
 		i_len = ft_strlen(i->key);
 		while (j)
 		{

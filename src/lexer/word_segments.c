@@ -15,7 +15,7 @@ t_word_segment	*new_word_segment(char *str, t_quote_type quote_type)
 
 void	add_word_segment_back(t_word_segment **segments, t_word_segment *new)
 {
-	t_word_segment *last;
+	t_word_segment	*last;
 
 	if (!*segments)
 	{

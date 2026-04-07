@@ -9,6 +9,30 @@ void	init_minishell(t_shell *shell, char **envp)
 	shell->is_interactive = isatty(STDIN_FILENO);
 }
 
+char	*read_line_interactive(t_shell *shell)
+{
+	char	*line;
+
+	build_prompt(shell);
+	line = readline(shell->prompt);
+	free(shell->prompt);
+	return (line);
+}
+
+char	*read_line_non_interactive(void)
+{
+	char	*line;
+	int		len;
+
+	line = get_next_line(STDIN_FILENO);
+	if (!line)
+		return (NULL);
+	len = ft_strlen(line);
+	if (len > 0 && line[len - 1] == '\n')
+		line[len - 1] = '\0';
+	return (line);
+}
+
 void	update_exit_status_with_signal(t_shell *shell)
 {
 	if (g_signal)

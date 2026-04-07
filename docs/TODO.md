@@ -1,5 +1,4 @@
 # High-level TODO
-
 - [x] Input loop
 - [x] Lexer
 - [x] Parser / AST
@@ -20,140 +19,92 @@
 - [x] Check that all errors go to stderr
 - [x] Multiline commands (enabled by deactivating bracketed paste)
 - [x] Unexported variables
-- [ ] Wildcards
-- [ ] Prio
-- [ ] Syntax errors
-- [ ] Signals
-- [ ] Heredocs
-- [ ] Auto-tests for heredocs
-- [ ] Auto-tests for unexported variables
-- [ ] Finish up tester
+- [x] Auto-tests for heredocs
+- [x] Auto-tests for unexported variables
+- [x] Wildcards
+- [ ] Comments (so I can display descriptions in my tester)
 - [ ] Cleaning and leaks
+- [ ] Various fixes (see below)
+- [ ] Tester
 - [ ] Check comments on the 2 PRs
-- [ ] Tests
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Cleaning and leaks
 
+## To free
+
+- [ ] env (TODO: check logic)
+- [ ] prompt (TODO: check logic)
+- [ ] lexer tokens
+- [ ] ast_root
+- [ ] Implement ft_strjoinfree
+
 ## TODO
 
 - [ ] Clean code
+- [ ] Improve function names (e.g. `handle...`)
+- [ ] Choose SUCCESS/FAILURE or 1/0
+- [ ] Choose `if (function(arg) == FAILURE)` or `if (!function(arg))`
 - [ ] Clean exit statuses
 - [ ] Leaks
 - [ ] Nominette
 
-## Ideas
+--------------------------------------------------------------------------------------------------------------------------------------------
 
-- [ ] Prefer SUCCESS/FAILURE or 1/0 ?
-- [ ] `if (function(arg) == FAILURE)` or `if (!function(arg))`
+# Wildcards
+
+- Fix rm $TESTER_DIR/outfiles/* (redir tests)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Prio
+# Unexported variables
 
-- [x] Add line numbers to errors (passing for the ones in tester)
-- [ ] Handle tabulations in lexer ?
+- [ ] Test (in pipes, child vs. parent, if line displays in non-interactive mode (misht))
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# Variables
+
+- [ ] a=1 b=2 cmd -> in cmd environment, disappear after, but are not expanded (it's done before)!
+- [ ] a=1 b=2 -> In parent environment (but not yet exported)
 - [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
-- [ ] `1>&2` makes our minishell crash
-- [ ] Closed fds (the command can fail or have an unexpected behavior)
 - [ ] Test assignment & command on a same line (w/ and w/o export)
-- [ ] `$>` gives a dirty error in mish
-- [ ] Redirections w/o commands (not necessary?)
-- [ ] Symbolic links (cf. lstat)
 - [ ] `_` shows up when we do `export` but it does not in bash
-- [ ] Ameliorer le nom des fonctions (surtout toutes celles qui s'appellent handle)
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# Redirections
+
+- [ ] &>
+- [ ] >&
+- [ ] 1>&2 makes our minishell crash (this should mean calling dup2)
+- [ ] >&- closes a file desctiptor
+- [ ] Weird redirections (1<, ...)
+- [ ] Closed fds (the command can fail or have an unexpected behavior)
+- [ ] Fd leaks
+- [ ] Add more tests for redirections w/o commands
+- [ ] TESTS: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
+- [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Heredocs
 
-```bash
-cat << eof
-hello
-world
-eof
-# OK!
-
-a="world"
-cat << eof
-hello $a
-eof
-# OK!
-
-a="world"
-cat << 'eof'
-hello $a
-$?
-eof
-# OK!
-
-a="world"
-cat << "eof"
-hello $a
-$?
-eof
-# OK!
-
-cat << eof
-not eof
- eof
-eof
-# OK!
-
-cat << eof
-
-eof
-# OK!
-
-false
-cat << eof
-$?
-eof
-# OK!
-
-# TODO: redirection
-cat << eof > /tmp/out.txt
-saved
-eof
-cat /tmp/out.txt
-rm /tmp/out.txt
-
-# TODO: pipe
-cat << eof | tr a-z A-Z
-hello world
-eof
-
-```
-
-```bash
-# OK!
-cat << eof
-<c-d>
-```
-
-```bash
-# TODO: SIGINT (FAILURE (main))
-cat << eof
-hello
-<c-c>
-echo $?
-```
-
 - [x] Fix line numbers
 - [x] Quoted EOF should prevent expansion
 - [x] Send warning when heredoc receives a ctrl-D
-- [ ] Tests
-- [ ] Compliance with global variable guidelines
-- [ ] Tester (manual + implement auto ?)
+- [x] Tester
 - [ ] Very minor issue: quand je remonte l'historique de mon shell dans le heredoc, j'ai juste la premiere ligne alors que bash donne tout
+- [ ] Compliance with global variable guidelines
 - [ ] Taille du pipe buffer du pipe
-    Le pipe a une taille max (65536 octets = 64 Ko sous linux).
-    En collant un heredoc enorme, on remplit le pipe (write(fd[1], line, len)).
-    Une fois plein, write() va se bloquer (block) en attendant que l'autre cote soit lu...
-    Mais la commande n'etant pas lance, le minishell va freeze (deadlock).
-    Parade 1: Tout garder en mémoire (gros char *, liste chaînée) au debut et ne creer et remplir le pipe qu'au moment du fork() juste avant l'exécution
-    Parade 2: Faire un fork() pendant la collecte du heredoc : l'enfant lit le prompt et écrit dans le pipe, et le parent attend (pas compris)
+        Le pipe a une taille max (65536 bytes = 64 Ko sous linux).
+        Pablo ne pouvait lire que 1024 bytes pour sa premiere eval, donc on est pas mal nous.
+        En collant un heredoc enorme, on remplit le pipe (write(fd[1], line, len)).
+        Une fois plein, write() va se bloquer (block) en attendant que l'autre cote soit lu...
+        Mais la commande n'etant pas lance, le minishell va freeze (deadlock).
+        Parade 1: Tout garder en mémoire (gros char *, liste chaînée) au debut et ne creer et remplir le pipe qu'au moment du fork() juste avant l'exécution
+        Parade 2: Faire un fork() pendant la collecte du heredoc : l'enfant lit le prompt et écrit dans le pipe, et le parent attend (pas compris)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -169,65 +120,57 @@ I am lost.
 - [ ] ^C on sleep 10 gives a double prompt
         -> not anymore apparently (because of illegal macros?)
         -> fork not closed? (https://42born2code.slack.com/archives/CMX2R5JSW/p1681215508224769)
+- [x] ^D after signal
+- [ ] Could do: print process group when doing SIGQUIT
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Syntax errors
+# Syntax
 
-How should we handle syntax errors ?
-
-- Work in mish, not in bash:
+- [ ] `$>` gives a dirty error in mish
+- [ ] Pass tester
+- [ ] Work in mish, not in bash:
     - Unclosed quotes (not required by subject)
     - Commands starting with `&&`, `||` or `|`
     - Multiple parentheses `(((ls)))`
+- [ ] Error message for `.`
+- [ ] Error message for `;`
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Tests
+# Tester
 
-- [x] `export a====4`
-- [x] Heredoc: quoted EOF prevent expansion
-- [x] Heredoc: SQ are expanded
-- [x] Heredoc: $?
-- [x] Heredoc: delimiters `$a` and `'$a'`
-- [ ] Heredoc: multiline
-- [ ] Redirs & fds (file does not exist, weird ones like 1<, ...)
-- [ ] Redirs: multiple redirections (e.g. `echo peri > 1 > 2`)
-- [ ] Redirs: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
-- [ ] Redirs: Command + redir + end of command (e.g. `echo Hello > file World`)
-- [ ] Edge cases (link in README)
-- [ ] Tester: re-check outfiles
-- [ ] Tester: all bonus tests
-- [ ] Tester: manual tests
-- [ ] Tester: all auto tests that I can
-- [ ] Tester: unexported variables (in pipes, child vs. parent, if line displays in non-interactive mode (misht))
-- [ ] Tester: cd (all cases)
+- [ ] Edge cases (Link in README)
+- [ ] cd (all cases)
+- [ ] Remove duplicates
+- [ ] Manual tests
+- [ ] Final review
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# To review
+
+- [ ] Volatile sig_atomic_t
+- [ ] Comprendre pourquoi on utilise readline (et pas GNL?)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Could do
 
-- [ ] Weird redirections
+- [ ] Symbolic links (cf. lstat)
+- [ ] Script mode
+- [ ] Handle tabs in lexer
 - [ ] Update $SHLVL
-- [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
 - [ ] In env, bash shows `\E` and mish shows `^[` in variables like LESSTERMCAP
-- [ ] Other execution modes (`bash -c`, `bash script`)
-- [ ] Comments (#)
-- [ ] Error message for `.`
-- [ ] Error message for `;`
-- [ ] Print process group when doing SIGQUIT
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Won't do
 
-- Error message for `.`
 - `bash -c`
 - Positional parameters ($0, $1...)
-- $$
+- Process ID of the current shell ($$)
 - Aliases and .mishrc
 - IFS
-- Indicate line of errors in non-interactive mode
-- Most bash variables (`_`, `!`, `!!`)
 - Pipefail
 - Noclobber redirections

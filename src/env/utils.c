@@ -24,7 +24,8 @@ char	*get_env_variable_value(char *key, t_env *env)
 	return (var->value);
 }
 
-// pourquoi on passe par un tmp ?
+// NOTE: apparamment y'a de gravc bugs logiques ici
+// Pourquoi on passe par un tmp ?
 char	**env_list_to_array(t_env *env)
 {
 	t_env	*tmp;

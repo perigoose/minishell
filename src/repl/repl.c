@@ -1,30 +1,5 @@
 #include "minishell.h"
 
-static char	*read_line_interactive(t_shell *shell)
-{
-	char	*line;
-
-	build_prompt(shell);
-	line = readline(shell->prompt);
-	free(shell->prompt);
-	return (line);
-}
-
-static char	*read_line_non_interactive(void)
-{
-	char	*line;
-	int		len;
-
-	line = get_next_line(STDIN_FILENO);
-	if (line)
-	{
-		len = ft_strlen(line);
-		if (len > 0 && line[len - 1] == '\n')
-			line[len - 1] = '\0';
-	}
-	return (line);
-}
-
 // TODO: free_ast(ast) if ast was built and we had an error in collect_heredocs
 static int	parse_and_execute_line(char *line, t_shell *shell)
 {
@@ -56,12 +31,12 @@ void	shell_repl(t_shell *shell)
 			builtin_exit(shell, NULL);
 			return ;
 		}
+		shell->line_number++;
 		if (!*line)
 		{
 			free(line);
 			continue ;
 		}
-		shell->line_number++;
 		if (shell->is_interactive && *line)
 			add_history(line);
 		shell->exit_status = parse_and_execute_line(line, shell);

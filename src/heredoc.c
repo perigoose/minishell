@@ -1,11 +1,21 @@
 #include "minishell.h"
 
 // TODO: Remplacer countfd sans variable globale?
-// -> exit(line_count) in the child
-// -> we catch it in the parent with WEXITSTATUS(status)
-// Limit: exit() encodes on 8 bits → max 255 lines (but it's fine for a minishell)
-
+// 			- exit(line_count) in the child
+// 			- we catch it in the parent with WEXITSTATUS(status)
+// 			Limit: exit() encodes on 8 bits → max 255 lines (but it's fine for a minishell)
 // TODO: Rename write_fd to heredoc_fd ?
+
+static void	err_heredoc_eof(t_shell *shell, t_redir *redir)
+{
+	ft_putstr_fd("mish: ", 2);
+	if (!shell->is_interactive)
+		ft_dprintf(2, "line %d: ", shell->line_number);
+	ft_dprintf(2, "warning: here-document at line %d ", shell->line_number);
+	ft_dprintf(2, "delimited by end-of-file (wanted `%s')\n", redir->file);
+}
+
+// Shared: expand + write a single heredoc line
 static void	write_heredoc_line(char *line, t_redir *redir, int write_fd, t_shell *shell)
 {
 	char	*expanded;
@@ -20,7 +30,9 @@ static void	write_heredoc_line(char *line, t_redir *redir, int write_fd, t_shell
 	free(line);
 }
 
-static void	heredoc_child(t_redir *redir, int write_fd, int count_fd, t_shell *shell)
+// Shared: read loop (only the read function differs)
+// read_fn returns a malloc'd line without newline, or NULL on EOF
+static int	heredoc_read_loop(t_redir *redir, int write_fd, t_shell *shell, char *(*read_fn)(void))
 {
 	char	*line;
 	int		count;
@@ -28,11 +40,10 @@ static void	heredoc_child(t_redir *redir, int write_fd, int count_fd, t_shell *s
 	count = 0;
 	while (1)
 	{
-		line = readline("> ");
+		line = read_fn();
 		if (!line)
 		{
-			ft_dprintf(2, "mish: warning: here-document at line %d delimited by"
-				"end-of-file (wanted `%s')\n", shell->line_number, redir->file);
+			err_heredoc_eof(shell, redir);
 			break ;
 		}
 		if (!ft_strncmp(line, redir->file, ft_strlen(redir->file) + 1))
@@ -43,6 +54,22 @@ static void	heredoc_child(t_redir *redir, int write_fd, int count_fd, t_shell *s
 		write_heredoc_line(line, redir, write_fd, shell);
 		count++;
 	}
+	return (count);
+}
+
+/* ******************* */
+/*     INTERACTIVE     */
+/* ******************* */
+static char *read_heredoc_interactive(void)
+{
+	return (readline("> "));
+}
+
+static void	heredoc_child(t_redir *redir, int write_fd, int count_fd, t_shell *shell)
+{
+	int	count;
+
+	count = heredoc_read_loop(redir, write_fd, shell, read_heredoc_interactive);
 	write(count_fd, &count, sizeof(int));
 	close(write_fd);
 	exit(0);
@@ -61,13 +88,13 @@ static pid_t	fork_heredoc(t_redir *redir, int pipefd[2], int countfd[2], t_shell
 	if (pid == 0)
 	{
 		sig_sigint_default();
-		// avant ou apres la fonction heredoc_child ?
+		// TODO: avant ou apres la fonction heredoc_child ?
 		close(pipefd[0]);
 		close(countfd[0]);
 		heredoc_child(redir, pipefd[1], countfd[1], shell);
 	}
 	sig_sigint_ignore();
-	// Prevent infinite waiting
+	// NOTE: Prevents infinite waiting
 	close(pipefd[1]);
 	close(countfd[1]);
 	return (pid);
@@ -97,7 +124,7 @@ static int	wait_heredoc(pid_t pid, int readfd, int countfd[2], t_shell *shell)
 
 // Forking the heredoc prevents the pipe full buffer issue
 // Heredoc is saved in heredoc_fd for later
-static int	handle_heredoc(t_redir *redir, t_shell *shell)
+static int	handle_heredoc_interactive(t_redir *redir, t_shell *shell)
 {
 	int		pipefd[2];
 	int		countfd[2];
@@ -121,6 +148,38 @@ static int	handle_heredoc(t_redir *redir, t_shell *shell)
 		return (FAILURE);
 	redir->heredoc_fd = pipefd[0];
 	return (SUCCESS);
+}
+
+/* *********************** */
+/*     NON-INTERACTIVE     */
+/* *********************** */
+
+static int	handle_heredoc_non_interactive(t_redir *redir, t_shell *shell)
+{
+	int		pipefd[2];
+	int		count;
+
+	if (pipe(pipefd) == -1)
+	{
+		perror("pipe");
+		return (FAILURE);
+	}
+	count = heredoc_read_loop(redir, pipefd[1], shell, read_line_non_interactive);
+	close(pipefd[1]);
+	shell->line_number += count;
+	redir->heredoc_fd = pipefd[0];
+	return(SUCCESS);
+}
+
+/* **************** */
+/*     DISPATCH     */
+/* **************** */
+
+static int	handle_heredoc(t_redir *redir, t_shell *shell)
+{
+	if (shell->is_interactive)
+		return (handle_heredoc_interactive(redir, shell));
+	return (handle_heredoc_non_interactive(redir, shell));
 }
 
 int	collect_heredocs(t_node *node, t_shell *shell)

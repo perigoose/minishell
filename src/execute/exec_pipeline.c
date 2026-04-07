@@ -33,9 +33,6 @@ static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd
 	}
 	cmd = (t_cmd *)cmd_list->content;
 	expand_argv(cmd, shell);
-	// la aussi, comme pour les commandes simples, des checks sont surement redondants
-	if (!cmd->argv || !cmd->argv[0] || !*cmd->argv[0])
-		exit(0);
 	// NOTE: Pour `a=1 echo b`, bash assigne a=1 temporairement puis exécute echo b.
 	// Pour un minishell classique, si is_pure_assignment est faux, on passe directement à la commande.
 	// L'assignation est alors traitée comme un argument invalide de la commande.
@@ -48,12 +45,10 @@ static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd
 		exec_pure_assignements(cmd, shell);
 		exit(0);
 	}
-	if (handle_redirections(cmd->redirs, shell) == FAILURE)
-		exit(1);
 	// TODO: il faudra decaler argv ici si on a `a=1 cmd` pour aller a la commande
 	if (is_builtin(cmd->argv[0]))
-		exit(run_builtin_func(cmd, shell));
-	exec_simple_command(cmd, shell);
+		exit(exec_builtin_parent(cmd, shell));
+	executor_child(cmd, shell);
 }
 
 // TODO: Re-check the journey of the different fds in my head (with the fd table)

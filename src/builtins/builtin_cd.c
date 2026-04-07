@@ -1,73 +1,59 @@
 #include "minishell.h"
 
-static char	*get_cd_path(t_shell *shell, char **argv)
+char	*get_home_path(t_shell *shell)
 {
 	char	*path;
 
-	if (!argv[1] || (argv[1][0] == '~' && !argv[1][1]))
+	path = get_env_variable_value("HOME", shell->env);
+	if (!path)
 	{
-		path = get_env_variable_value("HOME", shell->env);
-		if (!path)
-		{
-			ft_putendl_fd("mish: cd: HOME not set", 2);
-			return (NULL);
-		}
-	}
-	// NOTE: It works now! Check in the AST how we manage to keep a null string
-	else if (!*argv[1])
-	{
-		ft_putendl_fd("mish: cd: null directory", 2);
+		ft_putendl_fd("mish: cd: HOME not set", 2);
 		return (NULL);
 	}
-	else if (argv[1][0] == '-' && !argv[1][1])
-	{
-		path = get_env_variable_value("OLDPWD", shell->env);
-		if (!path)
-		{
-			ft_putendl_fd("mish: cd: OLDPWD not set", 2);
-			return (NULL);
-		}
-		ft_putendl_fd(path, 2);
-	}
-	else
-		path = argv[1];
 	return (path);
 }
 
-// TODO: mutualize with exit function ?
-static int	err_cd_too_many_arguments(t_shell *shell)
+char	*get_old_pwd_path(t_shell *shell)
 {
-	ft_putstr_fd("mish: ", 2);
-	if (!shell->is_interactive)
-		ft_dprintf(2, "line %d: ", shell->line_number);
-	ft_putendl_fd("cd: too many arguments", 2);
-	return (2);
+	char	*path;
+
+	path = get_env_variable_value("OLDPWD", shell->env);
+	if (!path)
+	{
+		ft_putendl_fd("mish: cd: OLDPWD not set", 2);
+		return (NULL);
+	}
+	ft_putendl_fd(path, 1);
+	return (path);
 }
 
-// TODO: find a better name
-static int	err_cd_perror(char **argv, t_shell *shell)
+// QU: else if (!*argv[1]) -> check in AST how we manage to keep a null string
+static char	*get_cd_path(t_shell *shell, t_cmd *cmd)
 {
-	ft_putstr_fd("mish: ", 2);
-	if (!shell->is_interactive)
-		ft_dprintf(2, "line %d: ", shell->line_number);
-	ft_putstr_fd("cd: ", 2);
-	perror(argv[1]);
-	return (1);
+	char	**argv = cmd->argv;
+
+	if (!argv[1] || (argv[1][0] == '~' && !argv[1][1] && !was_quoted(cmd, 1)))
+		return (get_home_path(shell));
+	else if (!*argv[1])
+		return (err_cd_null_directory(shell));
+	else if (argv[1][0] == '-' && !argv[1][1])
+		return (get_old_pwd_path(shell));
+	return (argv[1]);
 }
 
-int	builtin_cd(t_shell *shell, char **argv)
+int	builtin_cd(t_shell *shell, t_cmd *cmd)
 {
 	char	*path;
 	char	cwd[PATH_MAX];
 
-	if (argv[1] && argv[2])
+	if (cmd->argv[1] && cmd->argv[2])
 		return (err_cd_too_many_arguments(shell));
-	path = get_cd_path(shell, argv);
+	path = get_cd_path(shell, cmd);
 	if (!path)
 		return (1);
 	getcwd(cwd, PATH_MAX);
 	if (chdir(path) == -1)
-		return(err_cd_perror(argv, shell));
+		return (err_cd_perror(cmd->argv, shell));
 	env_set(&shell->env, "OLDPWD", cwd, 1);
 	getcwd(cwd, PATH_MAX);
 	env_set(&shell->env, "PWD", cwd, 1);
