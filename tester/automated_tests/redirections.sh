@@ -1,14 +1,15 @@
+# Can probably be simplified?
 grep hi <$TESTER_DIR/test_files/infile
 ###
-grep hi "<inside_quotes" <    $TESTER_DIR/test_files/infile
+grep hi "<inside_quotes" <   $TESTER_DIR/test_files/infile
 ###
-grep hi <       $TESTER_DIR/test_files/infile
+grep hi <   $TESTER_DIR/test_files/infile
 ###
 echo hi <$TESTER_DIR/test_files/infile bye bye
 ###
 grep music <$TESTER_DIR/test_files/infile_big <$TESTER_DIR/test_files/infile
 ###
-echo <"$TESTER_DIR/test_files/infile" "bonjour       42"
+echo <"$TESTER_DIR/test_files/infile" "hello   world"
 ###
 cat <"$TESTER_DIR/test_files/file name with spaces"
 ###
@@ -44,7 +45,7 @@ cat <missing
 ###
 cat <missing | cat
 ###
-cat <missing | echo oi
+cat <missing | echo hi
 ###
 cat <missing | cat <"$TESTER_DIR/test_files/infile"
 ###
@@ -52,9 +53,9 @@ echo <123 <456 hi | echo 42
 ###
 ls >$TESTER_DIR/outfiles/outfile01
 ###
-ls >         $TESTER_DIR/outfiles/outfile01
+ls >   $TESTER_DIR/outfiles/outfile01
 ###
-echo hi >         $TESTER_DIR/outfiles/outfile01 bye
+echo hi >   $TESTER_DIR/outfiles/outfile01 bye
 ###
 ls >$TESTER_DIR/outfiles/outfile01 >$TESTER_DIR/outfiles/outfile02
 ###
@@ -62,7 +63,7 @@ ls >$TESTER_DIR/outfiles/outfile01 >$TESTER_DIR/test_files/invalid_permission
 ###
 ls >"$TESTER_DIR/outfiles/outfile with spaces"
 ###
-ls >"$TESTER_DIR/outfiles/outfile""1""2""3""4""5"
+ls >"$TESTER_DIR/outfiles/outfile""1""2"
 ###
 ls >"$TESTER_DIR/outfiles/outfile01" >$TESTER_DIR/test_files/invalid_permission >"$TESTER_DIR/outfiles/outfile02"
 ###
@@ -108,7 +109,7 @@ cat >$TESTER_DIR/outfiles/outfile01 <missing >$TESTER_DIR/test_files/invalid_per
 ###
 ls >>$TESTER_DIR/outfiles/outfile01
 ###
-ls >>      $TESTER_DIR/outfiles/outfile01
+ls >>   $TESTER_DIR/outfiles/outfile01
 ###
 ls >>$TESTER_DIR/outfiles/outfile01 >$TESTER_DIR/outfiles/outfile01
 ###
@@ -151,3 +152,7 @@ echo hi | echo >>$TESTER_DIR/outfiles/outfile01 bye >$TESTER_DIR/test_files/inva
 cat <$MISH_DIR/include/minishell.h>$TESTER_DIR/outfiles/outfile
 ###
 cat <$MISH_DIR/include/minishell.h|ls
+###
+> hello
+ls hello
+rm hello

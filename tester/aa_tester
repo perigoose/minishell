@@ -1,30 +1,30 @@
 #!/usr/bin/env bash
 
 export MISH_DIR="$HOME/code/minishell"
-export TESTER_DIR="$MISH_DIR/minishell_tester"
+export TESTER_DIR="$MISH_DIR/tester"
 MISH="$MISH_DIR/minishell"
 
 # Run a specific test if the file name was specified
 if [[ $1 ]]; then
-	test_lists=($TESTER_DIR/automated_tests/$1.sh)
+	test_lists=("$TESTER_DIR/automated_tests/$1.sh")
 else
 	test_lists=(
-		# "$TESTER_DIR/automated_tests/and_or.sh"
-		# "$TESTER_DIR/automated_tests/builtins_echo.sh"
-		# "$TESTER_DIR/automated_tests/builtins_exit.sh"
-		# "$TESTER_DIR/automated_tests/builtins_other.sh"
-		# "$TESTER_DIR/automated_tests/extras.sh"
-		# "$TESTER_DIR/automated_tests/heredoc.sh"
-		# "$TESTER_DIR/automated_tests/pipes.sh"
+		"$TESTER_DIR/automated_tests/and_or.sh"
+		"$TESTER_DIR/automated_tests/builtins_echo.sh"
+		"$TESTER_DIR/automated_tests/builtins_exit.sh"
+		"$TESTER_DIR/automated_tests/builtins_other.sh"
+		"$TESTER_DIR/automated_tests/extra.sh"
+		"$TESTER_DIR/automated_tests/heredoc.sh"
+		"$TESTER_DIR/automated_tests/pipes.sh"
 		"$TESTER_DIR/automated_tests/redirections.sh"
-		# "$TESTER_DIR/automated_tests/syntax.sh"
-		# "$TESTER_DIR/automated_tests/variables_and_env.sh"
-		# "$TESTER_DIR/automated_tests/wildcards.sh"
-		# "$TESTER_DIR/automated_tests/zz.sh"
+		"$TESTER_DIR/automated_tests/variables_and_env.sh"
+		"$TESTER_DIR/automated_tests/wildcards.sh"
+		"$TESTER_DIR/automated_tests/zz.sh"
+		"$TESTER_DIR/automated_tests/zz_syntax.sh"
 	)
 fi
 
-chmod 000 $MISH_DIR/minishell_tester/test_files/invalid_permission
+chmod 000 "$TESTER_DIR/test_files/invalid_permission"
 
 dirs=("outfiles" "mish_outfiles" "bash_outfiles")
 for dir in "${dirs[@]}"; do
@@ -34,7 +34,7 @@ for dir in "${dirs[@]}"; do
 done
 
 cleanup() {
-    chmod 666 "$MISH_DIR/minishell_tester/test_files/invalid_permission"
+    chmod 666 "$TESTER_DIR/test_files/invalid_permission"
 }
 
 trap cleanup EXIT
@@ -62,9 +62,9 @@ run_test() {
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
 	rm -rf "$TESTER_DIR/mish_outfiles/"*
-	MISH_OUTPUT=$(echo -e "$tested" | $MISH)
+	MISH_OUTPUT=$(echo -e "$tested" | $MISH 2>/dev/null)
 	MISH_EXIT_CODE=$?
-	MISH_ERROR_MSG=$(trap "" PIPE && echo -e "$tested" | $MISH 2>&1 > /dev/null | sed -E 's/^mi//' )
+	MISH_ERROR_MSG=$(trap '' PIPE && echo -e "$tested" | $MISH 2>&1 >/dev/null | sed -E 's/^mi//' )
 	# Mish outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/mish_outfiles" &>/dev/null
 
@@ -73,9 +73,9 @@ run_test() {
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
 	rm -rf "$TESTER_DIR/bash_outfiles/"*
-	BASH_OUTPUT=$(echo -e "$tested" | bash)
+	BASH_OUTPUT=$(echo -e "$tested" | bash 2>/dev/null)
 	BASH_EXIT_CODE=$?
-	BASH_ERROR_MSG=$(trap "" PIPE && echo -e "$tested" | bash 2>&1 > /dev/null | sed -E 's/^ba//')
+	BASH_ERROR_MSG=$(trap '' PIPE && echo -e "$tested" | bash 2>&1 >/dev/null | sed -E 's/^ba//')
 	# Bash outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/bash_outfiles" &>/dev/null
 
@@ -124,7 +124,7 @@ run_test() {
 
 NL=$'\n'
 
-for testfile in ${test_lists[*]}; do
+for testfile in "${test_lists[@]}"; do
 
 	section_name="${testfile##*/}"
 	section_name="${section_name%.sh}"
