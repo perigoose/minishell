@@ -54,3 +54,23 @@ eof
 cat << eof | tr a-z A-Z
 hello world
 eof
+###
+cat << eof
+'$HOME'
+eof
+###
+a=1
+cat << $a
+ $a
+$a
+###
+a=1
+cat << '$a'
+ $a
+$a
+###
+cat << eo'f'
+$USER
+'e'of
+'eof'
+eof

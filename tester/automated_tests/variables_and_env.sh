@@ -88,6 +88,9 @@ env | grep a=
 export a==
 env | grep a=
 ###
+export a====4
+env | grep a=
+###
 a=
 export a
 env | grep a=

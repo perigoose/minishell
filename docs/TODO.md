@@ -24,11 +24,7 @@
 - [x] Wildcards
 - [ ] Comments (so I can display descriptions in my tester)
 - [ ] Cleaning and leaks
-- [ ] Variables
-- [ ] Redirections
-- [ ] Heredocs
-- [ ] Signals
-- [ ] Syntax
+- [ ] Various fixes (see below)
 - [ ] Tester
 - [ ] Check comments on the 2 PRs
 
@@ -56,6 +52,18 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
+# Wildcards
+
+- Fix rm $TESTER_DIR/outfiles/* (redir tests)
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# Unexported variables
+
+- [ ] Test (in pipes, child vs. parent, if line displays in non-interactive mode (misht))
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
 # Variables
 
 - [ ] a=1 b=2 cmd -> in cmd environment, disappear after, but are not expanded (it's done before)!
@@ -70,12 +78,14 @@
 
 - [ ] &>
 - [ ] >&
-- [ ] `1>&2` makes our minishell crash (this should mean calling dup2)
+- [ ] 1>&2 makes our minishell crash (this should mean calling dup2)
+- [ ] >&- closes a file desctiptor
+- [ ] Weird redirections (1<, ...)
 - [ ] Closed fds (the command can fail or have an unexpected behavior)
 - [ ] Fd leaks
+- [ ] Add more tests for redirections w/o commands
+- [ ] TESTS: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
 - [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
-- [ ] Weird redirections
-- [ ] Redirections w/o commands (not necessary?)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -130,28 +140,11 @@ I am lost.
 
 # Tester
 
-- [x] `export a====4`
-- [x] Heredoc: quoted EOF prevent expansion
-- [x] Heredoc: SQ are expanded
-- [x] Heredoc: $?
-- [x] Heredoc: delimiters `$a` and `'$a'`
-- [x] Heredoc: multiline
-- [x] Redirs: `> a` without nothing creates the file a
-- [ ] Redirs & fds (file does not exist, weird ones like 1<, ...)
-- [ ] Redirs: multiple redirections (e.g. `echo lucas > 1 > 2`)
-- [ ] Redirs: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
-- [ ] Redirs: Command + redir + end of command (e.g. `echo Hello > file World`)
-- [ ] Redirs: >&- closes a file desctiptor
-- [ ] Edge cases (link in README)
-- [ ] Tester: re-check outfiles
-- [ ] Tester: all bonus tests
-- [ ] Tester: manual tests
-- [ ] Tester: all auto tests that I can
-- [ ] Tester: unexported variables (in pipes, child vs. parent, if line displays in non-interactive mode (misht))
-- [ ] Tester: cd (all cases)
-- [ ] Tester: remove duplicates
-- [ ] Tester: manual tests (and automate what I can)
-- [ ] Tester: review everything
+- [ ] Edge cases (Link in README)
+- [ ] cd (all cases)
+- [ ] Remove duplicates
+- [ ] Manual tests
+- [ ] Final review
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
