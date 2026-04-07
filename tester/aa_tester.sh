@@ -34,7 +34,7 @@ for dir in "${dirs[@]}"; do
 done
 
 cleanup() {
-    chmod 666 "$TESTER_DIR/test_files/invalid_permission"
+	chmod 666 "$TESTER_DIR/test_files/invalid_permission"
 }
 
 trap cleanup EXIT
@@ -64,7 +64,7 @@ run_test() {
 	rm -rf "$TESTER_DIR/mish_outfiles/"*
 	MISH_OUTPUT=$(echo -e "$tested" | $MISH 2>/dev/null)
 	MISH_EXIT_CODE=$?
-	MISH_ERROR_MSG=$(trap '' PIPE && echo -e "$tested" | $MISH 2>&1 >/dev/null | sed -E 's/^mi//' )
+	MISH_ERROR_MSG=$(trap '' PIPE && echo -e "$tested" | $MISH 2>&1 >/dev/null | sed -E 's/^mi//')
 	# Mish outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/mish_outfiles" &>/dev/null
 
@@ -83,12 +83,12 @@ run_test() {
 
 	echo -ne "\e[1;33mTest $total_tests: \e[m"
 
-	[[
-		"$MISH_OUTPUT" == "$BASH_OUTPUT"
-		&& "$MISH_EXIT_CODE" == "$BASH_EXIT_CODE"
-		&& "$MISH_ERROR_MSG" == "$BASH_ERROR_MSG"
-		&& -z "$OUTFILES_DIFF"
-	]]
+	[[ 
+		"$MISH_OUTPUT" == "$BASH_OUTPUT" &&
+		"$MISH_EXIT_CODE" == "$BASH_EXIT_CODE" &&
+		"$MISH_ERROR_MSG" == "$BASH_ERROR_MSG" &&
+		-z "$OUTFILES_DIFF" ]]
+
 	is_test_success=$?
 
 	if [[ $is_test_success -eq 0 ]]; then
@@ -133,17 +133,14 @@ for testfile in "${test_lists[@]}"; do
 	echo -e "\e[1;30;46m $section_name \e[m\n"
 
 	tested=""
-	while IFS= read -r line ; do
+	while IFS= read -r line; do
 		if [[ "$line" == "###" ]]; then
 			run_test "$tested"
 			tested=""
-		# Skip comments
-		elif [[ "$line" =~ ^# ]]; then
-			continue
 		else
 			tested="${tested:+$tested$NL}$line"
 		fi
-	done < "$testfile"
+	done <"$testfile"
 	# Handle last test
 	run_test "$tested"
 done

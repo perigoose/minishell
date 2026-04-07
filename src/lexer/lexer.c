@@ -41,6 +41,19 @@ static void	add_token_back(t_token **tokens, t_token *new)
 	tmp->next = new;
 }
 
+void	identify_token_type(char **line, t_token *token)
+{
+	is_pipe(line, token);
+	is_or(line, token);
+	is_and(line, token);
+	is_redir_in(line, token);
+	is_heredoc(line, token);
+	is_redir_out(line, token);
+	is_append(line, token);
+	is_paren(line, token);
+	read_word_token(line, token);
+}
+
 t_token	*lexer(char *line)
 {
 	t_token	*tokens;
@@ -54,16 +67,10 @@ t_token	*lexer(char *line)
 			line++;
 			continue ;
 		}
+		if (*line == '#')
+			break ;
 		new = new_token();
-		is_pipe(&line, new);
-		is_or(&line, new);
-		is_and(&line, new);
-		is_redir_in(&line, new);
-		is_heredoc(&line, new);
-		is_redir_out(&line, new);
-		is_append(&line, new);
-		is_paren(&line, new);
-		read_word_token(&line, new);
+		identify_token_type(&line, new);
 		add_token_back(&tokens, new);
 	}
 	return (tokens);

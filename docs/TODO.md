@@ -22,7 +22,7 @@
 - [x] Auto-tests for heredocs
 - [x] Auto-tests for unexported variables
 - [x] Wildcards
-- [ ] Comments (so I can display descriptions in my tester)
+- [x] Comments (so I can display descriptions in my tester)
 - [ ] Cleaning and leaks
 - [ ] Various fixes (see below)
 - [ ] Tester
