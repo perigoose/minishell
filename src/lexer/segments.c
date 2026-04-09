@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   utils_words.c                                      :+:      :+:    :+:   */
+/*   segments.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 11:17:51 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/24 10:14:46 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/09 14:27:58 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,7 @@ static void	read_quoted_segment(char **line, t_token *new)
 	if (**line == quote)
 		(*line)++;
 	buf[i] = '\0';
-	add_word_segment_back(&new->segments, new_word_segment(ft_strdup(buf), quote_type));
+	add_segment_back(&new->segments, new_segment(ft_strdup(buf), quote_type));
 }
 
 static void	read_unquoted_segment(char **line, t_token *new)
@@ -51,7 +51,7 @@ static void	read_unquoted_segment(char **line, t_token *new)
 	while (**line && is_word_char(**line) && i < MAX_TOKEN_SIZE - 1)
 		buf[i++] = *(*line)++;
 	buf[i] = '\0';
-	add_word_segment_back(&new->segments, new_word_segment(ft_strdup(buf), UNQUOTED));
+	add_segment_back(&new->segments, new_segment(ft_strdup(buf), UNQUOTED));
 }
 
 void	read_word_token(char **line, t_token *new)
@@ -72,5 +72,5 @@ void	read_word_token(char **line, t_token *new)
 			read_unquoted_segment(line, new);
 	}
 	// Q: Pourquoi on a besoin d'avoir un content et on ne reconstruit pas simplement le mot au moment de l'expansion?
-	new->content = join_word_segments(new->segments);
+	new->content = join_segments(new->segments);
 }

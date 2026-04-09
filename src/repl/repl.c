@@ -12,22 +12,23 @@
 
 #include "minishell.h"
 
-// TODO: free_ast(ast) if ast was built and we had an error in collect_heredocs
 static int	parse_and_execute_line(char *line, t_shell *shell)
 {
 	t_token	*tokens;
 	t_node	*ast;
 
 	tokens = lexer(line);
-	free(line);
-	ast = parse_and_or(&tokens);
+	ast = parser(&tokens);
+	free_tokens(tokens);
 	if (!ast || collect_heredocs(ast, shell) == FAILURE)
-		return (err_indefinite_to_update());
-	return (exec_node(ast, shell));
+	{
+		free_ast(ast);
+		return (err_syntax(shell));
+	}
+	return (execute_node(ast, shell));
 }
 
-// if (!line):
-// interactive -> EOF (= ctrl+D), non-interactive -> End of pipe / file
+// `line` is NULL when EOF.
 void	shell_repl(t_shell *shell)
 {
 	char	*line;
@@ -49,9 +50,10 @@ void	shell_repl(t_shell *shell)
 			free(line);
 			continue ;
 		}
-		if (shell->is_interactive && *line)
+		if (shell->is_interactive)
 			add_history(line);
 		shell->exit_status = parse_and_execute_line(line, shell);
+		free(line);
 		update_exit_status_with_signal(shell);
 	}
 }

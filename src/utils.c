@@ -25,21 +25,6 @@ char	*ft_char_to_str(char c)
 	return (str);
 }
 
-void	free_array(char **array)
-{
-	char	**tmp_array;
-
-	if (!array)
-		return ;
-	tmp_array = array;
-	while (*array)
-	{
-		free(*array);
-		array++;
-	}
-	free(tmp_array);
-}
-
 int    ft_arrlen(char **arr)
 {
     int i;
@@ -49,6 +34,7 @@ int    ft_arrlen(char **arr)
         i++;
     return (i);
 }
+
 
 // ne faut-il pas proteger les strdup ?
 // est-ce qu'on peut simplifer le dernier while ?

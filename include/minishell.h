@@ -70,19 +70,21 @@ typedef enum e_quote_type
 	DOUBLE_QUOTED,
 }	t_quote_type;
 
-typedef struct s_word_segment
+// A segment is a part of a word (e.g. 'hello'1"world"2)
+// Several segments form a word
+typedef struct s_segment
 {
-	char					*str;
-	t_quote_type			quote_type;
-	struct s_word_segment	*next;
+	char				*str;
+	t_quote_type		quote_type;
+	struct s_segment	*next;
 
-}	t_word_segment;
+}	t_segment;
 
 typedef struct s_token
 {
 	t_token_type		type;
 	char				*content;
-	t_word_segment		*segments;
+	t_segment			*segments;
 	struct s_token		*next;
 }	t_token;
 
@@ -113,7 +115,7 @@ typedef struct s_cmd
 {
 	char			**argv;	// ['echo', '-n', NULL]
 	t_redir			*redirs;
-	t_word_segment	**arg_segments;
+	t_segment		**segment_array;
 }	t_cmd;
 
 // Nodes are operators
@@ -307,10 +309,23 @@ int				match_pattern(char *pattern, char *str);
 
 // expansion/wildcards_quotes.c
 void			decode_stars(char *str);
-void			encode_quoted_stars(t_word_segment *segment);
+void			encode_quoted_stars(t_segment *segment);
 
 // expansion/wildcards_redir.c
 int    			expand_redir_wildcards(t_redir *redir, t_shell *shell);
+
+/* ************ */
+/*     free     */
+/* ************ */
+
+// free/free.c
+void			free_array(char **array);
+void			free_tokens(t_token *tokens);
+void			free_ast(t_node *node);
+
+// free/free_cmd.c
+void			free_segments(t_segment *segments);
+void			free_cmd(t_cmd *cmd);
 
 /* *************** */
 /*     heredoc     */
@@ -326,26 +341,25 @@ int				collect_heredocs(t_node *ast, t_shell *shell);
 // lexer/lexer.c
 t_token			*lexer(char *line);
 
-// lexer/utils_basic.c
-void			is_pipe(char **line, t_token *new);
-void			is_or(char **line, t_token *new);
-void			is_and(char **line, t_token *new);
-void			is_paren(char **line, t_token *new);
-
-// lexer/utils_redirs.c
+// lexer/redirs_utils.c
 void			is_redir_in(char **line, t_token *new);
 void			is_heredoc(char **line, t_token *new);
 void			is_redir_out(char **line, t_token *new);
 void			is_append(char **line, t_token *new);
 
-// lexer/utils_words.c
+// lexer/segments.c
 void			read_word_token(char **line, t_token *new);
 
-// lexer/word_segments.c
-char			*join_word_segments(t_word_segment *segments);
-void			free_word_segments(t_word_segment *segments);
-void			add_word_segment_back(t_word_segment **segments, t_word_segment *new);
-t_word_segment	*new_word_segment(char *str, t_quote_type quote_type);
+// lexer/segments_utils.c
+void			add_segment_back(t_segment **segments, t_segment *new);
+t_segment		*new_segment(char *str, t_quote_type quote_type);
+char			*join_segments(t_segment *segments);
+
+// lexer/utils.c
+void			is_pipe(char **line, t_token *new);
+void			is_or(char **line, t_token *new);
+void			is_and(char **line, t_token *new);
+void			is_paren(char **line, t_token *new);
 
 /* ************ */
 /*     REPL     */
@@ -364,6 +378,7 @@ void			update_exit_status_with_signal(t_shell *shell);
 /*     Other     */
 /* ************* */
 
+
 // signals.c
 int				handle_child_status(int status);
 void			sig_sigint_ignore(void);
@@ -381,7 +396,6 @@ const char		*get_node_name(int type);
 
 // utils.c
 char			*ft_char_to_str(char c);
-void			free_array(char **array);
 int			    ft_arrlen(char **arr);
 char			**join_arrays(char **arr1, char **arr2);
 

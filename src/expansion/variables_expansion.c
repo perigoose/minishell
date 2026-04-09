@@ -85,7 +85,7 @@ char	*expand_raw(char *str, t_shell *shell)
 }
 
 // Expand a single segment based on its quote_type
-static char	*expand_segments(t_word_segment *segments, t_shell *shell)
+static char	*expand_segments(t_segment *segments, t_shell *shell)
 {
 	char	*result;
 	char	*expanded;
@@ -112,11 +112,11 @@ static void	remove_argv_at(t_cmd *cmd, int i)
 	while (cmd->argv[i + 1])
 	{
 		cmd->argv[i] = cmd->argv[i + 1];
-		cmd->arg_segments[i] = cmd->arg_segments[i + 1];
+		cmd->segment_array[i] = cmd->segment_array[i + 1];
 		i++;
 	}
 	cmd->argv[i] = NULL;
-	cmd->arg_segments[i] = NULL;
+	cmd->segment_array[i] = NULL;
 }
 
 void	variable_expansion(t_cmd *cmd, t_shell *shell)
@@ -127,8 +127,8 @@ void	variable_expansion(t_cmd *cmd, t_shell *shell)
 	i = 0;
 	while (cmd->argv && cmd->argv[i])
 	{
-		if (cmd->arg_segments && cmd->arg_segments[i])
-			expanded = expand_segments(cmd->arg_segments[i], shell);
+		if (cmd->segment_array && cmd->segment_array[i])
+			expanded = expand_segments(cmd->segment_array[i], shell);
 		else
 			expanded = expand_raw(cmd->argv[i], shell);
 		free(cmd->argv[i]);
@@ -155,9 +155,9 @@ void	expand_argv(t_cmd *cmd, t_shell *shell)
 	if (!cmd || !cmd->argv)
 		return ;
 	i = 0;
-	while (cmd->arg_segments && cmd->arg_segments[i])
+	while (cmd->segment_array && cmd->segment_array[i])
 	{
-		encode_quoted_stars(cmd->arg_segments[i]);
+		encode_quoted_stars(cmd->segment_array[i]);
 		i++;
 	}
 	variable_expansion(cmd, shell);

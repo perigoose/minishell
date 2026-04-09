@@ -20,7 +20,7 @@
 // fait ses expansions, puis les re-transforme.
 // C'est brillant car ça évite de complexifier l'algorithme de matching.
 
-void	encode_quoted_stars(t_word_segment *segment)
+void	encode_quoted_stars(t_segment *segment)
 {
 	int	i;
 

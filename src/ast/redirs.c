@@ -21,7 +21,7 @@
 // Tant que refcount > 0, read() bloque — il attend des données.
 // C'est pour ça que dans minishell, si on ne ferme pas le bon côté du pipe
 // dans le parent ou l'enfant , ton process se retrouve bloqué indéfiniment.
-static int	has_eof_quotes(t_word_segment *segments)
+static int	has_eof_quotes(t_segment *segments)
 {
 	while (segments)
 	{

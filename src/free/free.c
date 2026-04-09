@@ -1,0 +1,50 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   free.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/04/09 12:21:44 by lrussier          #+#    #+#             */
+/*   Updated: 2026/04/09 12:21:44 by lrussier         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "minishell.h"
+
+void	free_array(char **array)
+{
+	char	**tmp;
+
+	if (!array)
+		return ;
+	tmp = array;
+	while (*array)
+		free(*array++);
+	free(tmp);
+}
+
+void	free_tokens(t_token *tokens)
+{
+	t_token	*tmp;
+
+	while (tokens)
+	{
+		tmp = tokens->next;
+		free(tokens->content);
+		free_segments(tokens->segments);
+		free(tokens);
+		tokens = tmp;
+	}
+}
+
+void	free_ast(t_node *node)
+{
+	if (!node)
+		return ;
+	free_ast(node->left);
+	free_ast(node->right);
+	if (node->cmd)
+		free_cmd(node->cmd);
+	free(node);
+}

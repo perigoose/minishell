@@ -1,22 +1,22 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   word_segments.c                                    :+:      :+:    :+:   */
+/*   segments_utils.c                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/07 14:27:14 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/07 14:27:14 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/09 14:28:00 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-t_word_segment	*new_word_segment(char *str, t_quote_type quote_type)
+t_segment	*new_segment(char *str, t_quote_type quote_type)
 {
-	t_word_segment	*segment;
+	t_segment	*segment;
 
-	segment = malloc(sizeof(t_word_segment));
+	segment = malloc(sizeof(t_segment));
 	if (!segment)
 		return (NULL);
 	segment->str = str;
@@ -25,9 +25,9 @@ t_word_segment	*new_word_segment(char *str, t_quote_type quote_type)
 	return (segment);
 }
 
-void	add_word_segment_back(t_word_segment **segments, t_word_segment *new)
+void	add_segment_back(t_segment **segments, t_segment *new)
 {
-	t_word_segment	*last;
+	t_segment	*last;
 
 	if (!*segments)
 	{
@@ -40,7 +40,7 @@ void	add_word_segment_back(t_word_segment **segments, t_word_segment *new)
 	last->next = new;
 }
 
-char	*join_word_segments(t_word_segment *segments)
+char	*join_segments(t_segment *segments)
 {
 	char	*result;
 	char	*tmp;
@@ -54,17 +54,4 @@ char	*join_word_segments(t_word_segment *segments)
 		segments = segments->next;
 	}
 	return (result);
-}
-
-void	free_word_segments(t_word_segment *segments)
-{
-	t_word_segment	*tmp;
-
-	while (segments)
-	{
-		tmp = segments->next;
-		free(segments->str);
-		free(segments);
-		segments = tmp;
-	}
 }
