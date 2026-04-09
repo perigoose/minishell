@@ -39,24 +39,6 @@ static int	parse_exit_status(char *str, long long *exit_status)
 	return (SUCCESS);
 }
 
-static int	err_exit_numeric_argument(char *arg, t_shell *shell)
-{
-	ft_putstr_fd("mish: ", 2);
-	if (!shell->is_interactive)
-		ft_dprintf(2, "line %d: ", shell->line_number);
-	ft_dprintf(2, "exit: %s: numeric argument required\n", arg);
-	return (2);
-}
-
-static int	err_exit_too_many_arguments(t_shell *shell)
-{
-	ft_putstr_fd("mish: ", 2);
-	if (!shell->is_interactive)
-		ft_dprintf(2, "line %d: ", shell->line_number);
-	ft_putendl_fd("exit: too many arguments", 2);
-	return (2);
-}
-
 int	builtin_exit(t_shell *shell, char **argv)
 {
 	long long	status;

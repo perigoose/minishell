@@ -62,9 +62,9 @@ run_test() {
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
 	rm -rf "$TESTER_DIR/mish_outfiles/"*
-	MISH_OUTPUT=$(echo -e "$tested" | $MISH 2>/dev/null)
+	MISH_OUTPUT=$(printf "%s" "$tested" | $MISH 2>/dev/null)
 	MISH_EXIT_CODE=$?
-	MISH_ERROR_MSG=$(trap '' PIPE && echo -e "$tested" | $MISH 2>&1 >/dev/null | sed -E 's/^mi//')
+	MISH_ERROR_MSG=$(trap '' PIPE && printf "%s" "$tested" | $MISH 2>&1 >/dev/null | sed -E 's/^mi//')
 	# Mish outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/mish_outfiles" &>/dev/null
 
@@ -73,9 +73,9 @@ run_test() {
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
 	rm -rf "$TESTER_DIR/bash_outfiles/"*
-	BASH_OUTPUT=$(echo -e "$tested" | bash 2>/dev/null)
+	BASH_OUTPUT=$(printf "%s" "$tested" | bash 2>/dev/null)
 	BASH_EXIT_CODE=$?
-	BASH_ERROR_MSG=$(trap '' PIPE && echo -e "$tested" | bash 2>&1 >/dev/null | sed -E 's/^ba//')
+	BASH_ERROR_MSG=$(trap '' PIPE && printf "%s" "$tested" | bash 2>&1 >/dev/null | sed -E 's/^ba//')
 	# Bash outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/bash_outfiles" &>/dev/null
 
@@ -138,10 +138,11 @@ for testfile in "${test_lists[@]}"; do
 			run_test "$tested"
 			tested=""
 		else
+			# tested: "line1\nline2\nline3"
 			tested="${tested:+$tested$NL}$line"
 		fi
 	done <"$testfile"
-	# Handle last test
+	# Run last test
 	run_test "$tested"
 done
 

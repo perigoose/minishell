@@ -12,6 +12,15 @@
 
 #include "minishell.h"
 
+// pipe fd[1] (ecriture) : refcount = 1
+//   -> process A se termine, close(fd[1])
+//   -> refcount = 0
+//   -> kernel marque le pipe "plus d'ecrivain"
+//   -> prochain read(fd[0]) retourne 0
+//
+// Tant que refcount > 0, read() bloque — il attend des données.
+// C'est pour ça que dans minishell, si on ne ferme pas le bon côté du pipe
+// dans le parent ou l'enfant , ton process se retrouve bloqué indéfiniment.
 static int	has_eof_quotes(t_word_segment *segments)
 {
 	while (segments)

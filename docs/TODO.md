@@ -44,6 +44,7 @@
 
 # Variables
 
+- [ ] Commandes et variable sur la meme ligne?
 - [ ] a=1 b=2 cmd -> in cmd environment, disappear after, but are not expanded (it's done before)!
 - [ ] a=1 b=2 -> In parent environment (but not yet exported)
 - [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
@@ -132,6 +133,7 @@ I am lost.
 
 ## TODO
 
+- [ ] Protect all mallocs
 - [ ] Clean code
 - [ ] Improve function names (e.g. `handle...`)
 - [ ] Choose SUCCESS/FAILURE or 1/0
@@ -144,6 +146,7 @@ I am lost.
 
 # Tester
 
+- [ ] Add tests with literal character '\n'
 - [ ] Edge cases (Link in README)
 - [ ] cd (all cases)
 - [ ] Remove duplicates

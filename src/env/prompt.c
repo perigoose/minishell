@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-char	*get_display_path(t_shell *shell)
+static char	*get_display_path(t_shell *shell)
 {
 	char	cwd[PATH_MAX];
 	char	*home;

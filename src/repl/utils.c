@@ -14,7 +14,6 @@
 
 void	init_minishell(t_shell *shell, char **envp)
 {
-	// TODO: Protect malloc?
 	shell->env = env_init(envp);
 	shell->is_running = 1;
 	shell->exit_status = 0;
@@ -26,10 +25,10 @@ char	*read_line_interactive(t_shell *shell)
 {
 	char	*line;
 
-	// TODO: Protect malloc?
 	build_prompt(shell);
 	line = readline(shell->prompt);
 	free(shell->prompt);
+	shell->prompt = NULL;
 	return (line);
 }
 
@@ -54,11 +53,4 @@ void	update_exit_status_with_signal(t_shell *shell)
 		shell->exit_status = 128 + g_signal;
 		g_signal = 0;
 	}
-}
-
-int	err_indefinite_to_update(void)
-{
-	ft_putendl_fd("FAILURE (main)", 2);
-	ft_putendl_fd("mish: syntax error", 2);
-	return (33);
 }

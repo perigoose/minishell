@@ -21,7 +21,7 @@ t_node	*parse_parentheses(t_token **token)
 	if (*token && (*token)->type == LEFT_PAREN)
 	{
 		*token = (*token)->next;
-		node = parse_and_or(token);
+		node = parser(token);
 		if (!node)
 			return (NULL);
 		if (!*token || (*token)->type != RIGHT_PAREN)
@@ -60,7 +60,7 @@ t_node	*parse_pipeline(t_token **token)
 	return (left);
 }
 
-t_node	*parse_and_or(t_token **token)
+t_node	*parser(t_token **token)
 {
 	t_node	*left;
 	t_node	*node;

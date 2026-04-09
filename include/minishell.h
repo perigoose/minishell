@@ -117,7 +117,7 @@ typedef struct s_cmd
 }	t_cmd;
 
 // Nodes are operators
-// They need to have 2 children in the AST (LHS and RHS)
+// They must have 2 children in the AST (LHS and RHS)
 typedef struct s_node
 {
 	t_node_type		type;
@@ -158,7 +158,7 @@ typedef struct s_shell
 /* *********** */
 
 // ast/branches.c
-t_node			*parse_and_or(t_token **token);
+t_node			*parser(t_token **token);
 t_node			*parse_parentheses(t_token **token);
 t_node			*parse_pipeline(t_token **token);
 
@@ -181,29 +181,29 @@ int				handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token);
 /*     builtins     */
 /* **************** */
 
-// builtins/builtins_cd.c
+// builtins/builtin_cd.c
 int				builtin_cd(t_shell *shell, t_cmd *cmd);
 
-// builtins/builtins_echo.c
+// builtins/builtin_echo.c
 int				builtin_echo(char **argv);
 
-// builtins/builtins_env.c
+// builtins/builtin_env.c
 int				builtin_env(t_shell *shell);
 
-// builtins/builtins_exit.c
+// builtins/builtin_exit.c
 int				builtin_exit(t_shell *shell, char **argv);
 
-// builtins/builtins_export.c
+// builtins/builtin_export.c
 int				is_valid_identifier(char *str);
 int				builtin_export(t_shell *shell, char **argv);
 
 // builtins/builtin_export_utils.c
 int				print_export(t_shell *shell);
 
-// builtins/builtins_pwd.c
+// builtins/builtin_pwd.c
 int				builtin_pwd(void);
 
-// builtins/builtins_unset.c
+// builtins/builtin_unset.c
 int				builtin_unset(t_shell *shell, char **argv);
 
 /* *********** */
@@ -217,6 +217,9 @@ t_env			*env_init(char **envp);
 void			env_clear(t_env *env);
 void			env_set(t_env **env, char *key, char *value, int exported);
 
+// env/prompt.c
+void			build_prompt(t_shell *shell);
+
 // env/utils.c
 t_env			*get_env_variable(char *var, t_env *env);
 char			*get_env_variable_value(char *var, t_env *env);
@@ -227,23 +230,31 @@ void			env_remove(t_env **env, char *var);
 /*     errors     */
 /* ************** */
 
+// errors/builtin_exit_errors.c
+int				err_exit_numeric_argument(char *arg, t_shell *shell);
+int				err_exit_too_many_arguments(t_shell *shell);
+
+// errors/builtin_cd_errors.c
+int				err_cd_too_many_arguments(t_shell *shell);
+int				err_cd_perror(char **argv, t_shell *shell);
+void			*err_cd_null_directory(t_shell *shell);
+
 // errors/cmd_errors.c
 int				err_cmd_no_permission(char *cmd_name, t_shell *shell);
 int				err_cmd_no_such_file(char *cmd_name, t_shell *shell);
 int				err_cmd_is_dir(char *cmd_name, t_shell *shell);
 int				err_cmd_not_found(char *cmd_name, t_shell *shell);
 
-// errors/builtin_errors.c
-int				err_cd_too_many_arguments(t_shell *shell);
-int				err_cd_perror(char **argv, t_shell *shell);
-void			*err_cd_null_directory(t_shell *shell);
+// errors/errors.c
+void			print_error_prefix(t_shell *shell);
+int				err_syntax(t_shell *shell);
 
 /* *************** */
 /*     execute     */
 /* *************** */
 
 // execute/dispatch.c
-int				exec_node(t_node *node, t_shell *shell);
+int				execute_node(t_node *node, t_shell *shell);
 
 // execute/exec_and_or.c
 int				exec_and(t_node *node, t_shell *shell);
@@ -301,6 +312,13 @@ void			encode_quoted_stars(t_word_segment *segment);
 // expansion/wildcards_redir.c
 int    			expand_redir_wildcards(t_redir *redir, t_shell *shell);
 
+/* *************** */
+/*     heredoc     */
+/* *************** */
+
+// heredoc/heredoc.c
+int				collect_heredocs(t_node *ast, t_shell *shell);
+
 /* ************* */
 /*     lexer     */
 /* ************* */
@@ -341,17 +359,10 @@ void			init_minishell(t_shell *shell, char **envp);
 char			*read_line_interactive(t_shell *shell);
 char			*read_line_non_interactive(void);
 void			update_exit_status_with_signal(t_shell *shell);
-int				err_indefinite_to_update(void);
 
 /* ************* */
 /*     Other     */
 /* ************* */
-
-// heredoc.c
-int				collect_heredocs(t_node *ast, t_shell *shell);
-
-// prompt.c
-void			build_prompt(t_shell *shell);
 
 // signals.c
 int				handle_child_status(int status);

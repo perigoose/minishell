@@ -20,7 +20,6 @@ int	main(int argc, char **argv, char **envp)
 
 	(void)argv;
 	(void)argc;
-	// TODO: Protect malloc?
 	init_minishell(&shell, envp);
 	if (shell.is_interactive)
 		sig_setup_parent_signals();
