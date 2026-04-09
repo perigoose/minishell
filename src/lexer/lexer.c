@@ -19,7 +19,7 @@ static t_token	*new_token(void)
 	new = malloc(sizeof(t_token));
 	if (!new)
 		return (NULL);
-	new->type = 0;
+	new->type = -1;
 	new->content = NULL;
 	new->segments = NULL;
 	new->next = NULL;
@@ -41,17 +41,16 @@ static void	add_token_back(t_token **tokens, t_token *new)
 	tmp->next = new;
 }
 
-void	identify_token_type(char **line, t_token *token)
+static int	try_operator(char **line, t_token *token)
 {
-	is_pipe(line, token);
-	is_or(line, token);
-	is_and(line, token);
-	is_redir_in(line, token);
-	is_heredoc(line, token);
-	is_redir_out(line, token);
-	is_append(line, token);
-	is_paren(line, token);
-	read_word_token(line, token);
+	return (try_pipe(line, token)
+		|| try_or(line, token)
+		|| try_and(line, token)
+		|| try_heredoc(line, token)
+		|| try_redir_in(line, token)
+		|| try_append(line, token)
+		|| try_redir_out(line, token)
+		|| try_paren(line, token));
 }
 
 t_token	*lexer(char *line)
@@ -62,7 +61,7 @@ t_token	*lexer(char *line)
 	tokens = NULL;
 	while (*line)
 	{
-		if (*line == ' ')
+		if (*line == ' ' || *line == '\t')
 		{
 			line++;
 			continue ;
@@ -70,7 +69,8 @@ t_token	*lexer(char *line)
 		if (*line == '#')
 			break ;
 		new = new_token();
-		identify_token_type(&line, new);
+		if (!try_operator(&line, new))
+			lex_word(&line, new);
 		add_token_back(&tokens, new);
 	}
 	return (tokens);

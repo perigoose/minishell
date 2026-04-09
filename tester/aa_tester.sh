@@ -83,7 +83,7 @@ run_test() {
 
 	echo -ne "\e[1;33mTest $total_tests: \e[m"
 
-	[[ 
+	[[
 		"$MISH_OUTPUT" == "$BASH_OUTPUT" &&
 		"$MISH_EXIT_CODE" == "$BASH_EXIT_CODE" &&
 		"$MISH_ERROR_MSG" == "$BASH_ERROR_MSG" &&

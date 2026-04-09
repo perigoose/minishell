@@ -12,7 +12,6 @@
 
 #include "minishell.h"
 
-// TODO: Add to libft ?
 char	*ft_char_to_str(char c)
 {
 	char	*str;

@@ -5,72 +5,53 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/02/23 11:17:51 by lrussier          #+#    #+#             */
-/*   Updated: 2026/04/09 14:27:58 by lrussier         ###   ########.fr       */
+/*   Created: 2026/03/07 14:27:14 by lrussier          #+#    #+#             */
+/*   Updated: 2026/04/09 18:04:35 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-// TODO: A-t-on besoin de la premiere condition 'c' ?
-static int	is_word_char(char c)
+t_segment	*new_segment(char *str, t_quote_type quote_type)
 {
-	return (!ft_strchr("<>|&()", c) && c != ' ' && c != '\'' && c != '"');
+	t_segment	*segment;
+
+	segment = malloc(sizeof(t_segment));
+	if (!segment)
+		return (NULL);
+	segment->str = str;
+	segment->quote_type = quote_type;
+	segment->next = NULL;
+	return (segment);
 }
 
-// TODO: Handle SQ inside DQ (and the opposite)
-// TODO: Do we keep MAX_TOKEN_SIZE ? If so, apply it to other tokens as well ?
-// TODO: What happens in case of EOL before ending the quotes (Heredocs, multi-line) or invalid input?
-static void	read_quoted_segment(char **line, t_token *new)
+void	add_segment_back(t_segment **segments, t_segment *new)
 {
-	char			quote;
-	int				i;
-	char			buf[MAX_TOKEN_SIZE];
-	t_quote_type	quote_type;
+	t_segment	*last;
 
-	quote = *(*line)++;
-	if (quote == '\'')
-		quote_type = SINGLE_QUOTED;
-	else
-		quote_type = DOUBLE_QUOTED;
-	i = 0;
-	while (**line && **line != quote && i < MAX_TOKEN_SIZE - 1)
-		buf[i++] = *(*line)++;
-	if (**line == quote)
-		(*line)++;
-	buf[i] = '\0';
-	add_segment_back(&new->segments, new_segment(ft_strdup(buf), quote_type));
-}
-
-static void	read_unquoted_segment(char **line, t_token *new)
-{
-	int		i;
-	char	buf[MAX_TOKEN_SIZE];
-
-	i = 0;
-	while (**line && is_word_char(**line) && i < MAX_TOKEN_SIZE - 1)
-		buf[i++] = *(*line)++;
-	buf[i] = '\0';
-	add_segment_back(&new->segments, new_segment(ft_strdup(buf), UNQUOTED));
-}
-
-void	read_word_token(char **line, t_token *new)
-{
-	// Probablement necessaire (comparer avec autres tokens)
-	if (new->type)
-		return ;
-	// Peut-etre pas necessaire ?
-	// Il va y avoir un probleme si on commence l'input par une parenthese non?
-	if (!**line || **line == ' ' || ft_strchr("<>|&()", **line))
-		return ;
-	new->type = WORD;
-	while (**line && **line != ' ' && !ft_strchr("<>|&()", **line))
+	if (!*segments)
 	{
-		if (**line == '\'' || **line == '"')
-			read_quoted_segment(line, new);
-		else
-			read_unquoted_segment(line, new);
+		*segments = new;
+		return ;
 	}
-	// Q: Pourquoi on a besoin d'avoir un content et on ne reconstruit pas simplement le mot au moment de l'expansion?
-	new->content = join_segments(new->segments);
+	last = *segments;
+	while (last->next)
+		last = last->next;
+	last->next = new;
+}
+
+char	*join_segments(t_segment *segments)
+{
+	char	*result;
+	char	*tmp;
+
+	result = ft_strdup("");
+	while (segments)
+	{
+		tmp = ft_strjoin(result, segments->str);
+		free(result);
+		result = tmp;
+		segments = segments->next;
+	}
+	return (result);
 }

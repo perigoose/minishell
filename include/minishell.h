@@ -33,11 +33,15 @@
 /*     MACROS     */
 /* ************** */
 
-# define LLONG_MAX		9223372036854775807LL
-# define PATH_MAX		4096					// from yy (check if value makes sense)
-# define FAILURE		0
-# define SUCCESS		1
-# define MAX_TOKEN_SIZE	1024
+# define LLONG_MAX	9223372036854775807LL
+# define BUF_SIZE	4096
+# define FAILURE	0
+# define SUCCESS	1
+# ifdef __APPLE__
+#  define PATH_MAX 1024
+# else
+#  define PATH_MAX 4096
+# endif
 
 /* *************** */
 /*     SIGNALS     */
@@ -338,28 +342,28 @@ int				collect_heredocs(t_node *ast, t_shell *shell);
 /*     lexer     */
 /* ************* */
 
+// lexer/control_operators.c
+int			try_pipe(char **line, t_token *new);
+int			try_or(char **line, t_token *new);
+int			try_and(char **line, t_token *new);
+int			try_paren(char **line, t_token *new);
+
 // lexer/lexer.c
 t_token			*lexer(char *line);
 
-// lexer/redirs_utils.c
-void			is_redir_in(char **line, t_token *new);
-void			is_heredoc(char **line, t_token *new);
-void			is_redir_out(char **line, t_token *new);
-void			is_append(char **line, t_token *new);
+// lexer/redir_operators.c
+int			try_redir_in(char **line, t_token *new);
+int			try_heredoc(char **line, t_token *new);
+int			try_redir_out(char **line, t_token *new);
+int			try_append(char **line, t_token *new);
 
 // lexer/segments.c
-void			read_word_token(char **line, t_token *new);
-
-// lexer/segments_utils.c
 void			add_segment_back(t_segment **segments, t_segment *new);
 t_segment		*new_segment(char *str, t_quote_type quote_type);
 char			*join_segments(t_segment *segments);
 
-// lexer/utils.c
-void			is_pipe(char **line, t_token *new);
-void			is_or(char **line, t_token *new);
-void			is_and(char **line, t_token *new);
-void			is_paren(char **line, t_token *new);
+// lexer/words.c
+void			lex_word(char **line, t_token *new);
 
 /* ************ */
 /*     REPL     */

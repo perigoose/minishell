@@ -23,8 +23,11 @@
 - [x] Auto-tests for unexported variables
 - [x] Wildcards
 - [x] Comments
+- [x] Handle tabs in lexer
+- lex words / segments: https://claude.ai/chat/e3bc9a96-f0f3-4f95-9aed-92664b314c51
 - [ ] Various fixes (see below)
 - [ ] Cleaning and leaks
+- [ ] Mettre les fonctions utiles pour le futur dans ma libft
 - [ ] Tester
 - [ ] Check comments on the 2 PRs
 
@@ -58,7 +61,7 @@
 - [ ] >&
 - [ ] 1>&2 makes our minishell crash (this should mean calling dup2)
 - [ ] >&- closes a file desctiptor
-- [ ] Weird redirections (1<, ...)
+- [ ] Weird redirections (1<, for heredocs as well 2<<...)
 - [ ] Closed fds (the command can fail or have an unexpected behavior)
 - [ ] Fd leaks
 - [ ] Add more tests for redirections w/o commands
@@ -112,6 +115,7 @@ I am lost.
     - Multiple parentheses `(((ls)))`
 - [ ] Error message for `.`
 - [ ] Error message for `;`
+- [ ] Quotes: else a la fin dans read_quoted_segment (tester en I, NI, heredoc)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -159,6 +163,7 @@ I am lost.
 
 - [ ] Volatile sig_atomic_t
 - [ ] Comprendre pourquoi on utilise readline (et pas GNL?)
+- [ ] A-t-on vraiment besoin de content ET segments?
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -166,7 +171,6 @@ I am lost.
 
 - [ ] Symbolic links (cf. lstat)
 - [ ] Script mode
-- [ ] Handle tabs in lexer
 - [ ] Update $SHLVL
 - [ ] In env, bash shows `\E` and mish shows `^[` in variables like LESSTERMCAP
 
