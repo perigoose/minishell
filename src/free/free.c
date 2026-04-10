@@ -12,6 +12,10 @@
 
 #include "minishell.h"
 
+// Pas fan de ma separation des fichiers free
+// Mettre le free dans l'endroit ou je cree ?
+// ou mieux redecouper ici?
+
 void	free_array(char **array)
 {
 	char	**tmp;
@@ -23,6 +27,21 @@ void	free_array(char **array)
 		free(*array++);
 	free(tmp);
 }
+
+void	free_env(t_env *env)
+{
+	t_env	*tmp;
+
+	while (env)
+	{
+		tmp = env->next;
+		free(env->key);
+		free(env->value);
+		free(env);
+		env = tmp;
+	}
+}
+
 
 void	free_tokens(t_token *tokens)
 {

@@ -12,50 +12,50 @@
 
 #include "minishell.h"
 
-int	try_pipe(char **line, t_token *new)
+int	try_pipe(char **line, t_token *token)
 {
 	if (**line == '|' && *(*line + 1) != '|')
 	{
-		new->type = PIPE;
+		token->type = PIPE;
 		(*line)++;
 		return (1);
 	}
 	return (0);
 }
 
-int	try_or(char **line, t_token *new)
+int	try_or(char **line, t_token *token)
 {
 	if (**line == '|' && *(*line + 1) == '|')
 	{
-		new->type = OR;
+		token->type = OR;
 		*line += 2;
 		return (1);
 	}
 	return (0);
 }
 
-int	try_and(char **line, t_token *new)
+int	try_and(char **line, t_token *token)
 {
 	if (**line == '&' && *(*line + 1) == '&')
 	{
-		new->type = AND;
+		token->type = AND;
 		*line += 2;
 		return (1);
 	}
 	return (0);
 }
 
-int	try_paren(char **line, t_token *new)
+int	try_paren(char **line, t_token *token)
 {
 	if (**line == '(')
 	{
-		new->type = LEFT_PAREN;
+		token->type = LEFT_PAREN;
 		(*line)++;
 		return (1);
 	}
 	else if (**line == ')')
 	{
-		new->type = RIGHT_PAREN;
+		token->type = RIGHT_PAREN;
 		(*line)++;
 		return (1);
 	}

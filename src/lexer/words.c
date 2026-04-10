@@ -12,12 +12,16 @@
 
 #include "minishell.h"
 
-static void	lex_quoted_segment(char **line, t_token *new)
+// TODO: Error handling:
+// 	- I can also put ft_strdup(buf) on a dedicated line
+// 	- Error syntax with an else after last quote detection
+static void	lex_quoted_segment(char **line, t_token *token)
 {
 	char			quote;
 	int				i;
 	char			buf[BUF_SIZE];
 	t_quote_type	quote_type;
+	t_segment		*new;
 
 	quote = *(*line)++;
 	if (quote == '\'')
@@ -30,19 +34,22 @@ static void	lex_quoted_segment(char **line, t_token *new)
 	if (**line == quote)
 		(*line)++;
 	buf[i] = '\0';
-	add_segment_back(&new->segments, new_segment(ft_strdup(buf), quote_type));
+	new = new_segment(ft_strdup(buf), quote_type);
+	add_segment_back(&token->segments, new);
 }
 
-static void	lex_unquoted_segment(char **line, t_token *new)
+static void	lex_unquoted_segment(char **line, t_token *token)
 {
-	int		i;
-	char	buf[BUF_SIZE];
+	int			i;
+	char		buf[BUF_SIZE];
+	t_segment	*new;
 
 	i = 0;
 	while (**line && !ft_strchr("<>|&() \t'\"", **line) && i <= BUF_SIZE - 2)
 		buf[i++] = *(*line)++;
 	buf[i] = '\0';
-	add_segment_back(&new->segments, new_segment(ft_strdup(buf), UNQUOTED));
+	new = new_segment(ft_strdup(buf), UNQUOTED);
+	add_segment_back(&token->segments, new);
 }
 
 void	lex_word(char **line, t_token *token)

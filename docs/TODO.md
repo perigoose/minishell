@@ -24,11 +24,19 @@
 - [x] Wildcards
 - [x] Comments
 - [x] Handle tabs in lexer
+- [ ] Tester les export de plusieurs variables pour voir si le CHILD les voit bien
+      (e.g. python get environ qui buggait hier) et le mettre dans le tester
+- [ ] Tests recursifs ? (mish qui appelle mish et donc on peut faire des tests dans le child)
+      Lien avec le point d'au dessus
+- [ ] Continuer review (on est a env)
 - [ ] Various fixes (see below)
 - [ ] Cleaning and leaks
 - [ ] Mettre les fonctions utiles pour le futur dans ma libft
+- [ ] Re-clean Claude: naming conventions (fonctions harmonisees, pluriel/singulier, ordre des arguments dans les fonctions)
+- [ ] Re-clean Claude: error handling (mostly malloc)
 - [ ] Tester
 - [ ] Check comments on the 2 PRs
+- [ ] Review README
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

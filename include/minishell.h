@@ -40,9 +40,9 @@
 # define FAILURE	0
 # define SUCCESS	1
 # ifdef __APPLE__
-#  define PATH_MAX 1024
+#  define PATH_MAX 	1024
 # elif __linux__
-#  define PATH_MAX 4096
+#  define PATH_MAX 	4096
 # else
 #  error "Unsupported OS"
 # endif
@@ -221,20 +221,19 @@ int				builtin_unset(t_shell *shell, char **argv);
 /* *********** */
 
 // env/init.c
-t_env			*env_new(char *key, char *value, int is_exported);
-void			env_add_back(t_env **env, t_env *new);
-t_env			*env_init(char **envp);
-void			env_clear(t_env *env);
-void			env_set(t_env **env, char *key, char *value, int exported);
+t_env			*new_env_var(char *key, char *value, int is_exported);
+void			add_env_var_back(t_env **env, t_env *new);
+t_env			*init_env(char **envp);
+void			set_env_var(t_env **env, char *key, char *value, int exported);
 
 // env/prompt.c
 void			build_prompt(t_shell *shell);
 
 // env/utils.c
-t_env			*get_env_variable(char *var, t_env *env);
-char			*get_env_variable_value(char *var, t_env *env);
+t_env			*get_env_var(t_env *env, char *var);
+char			*get_env_var_value(t_env *env, char *var);
 char			**env_list_to_array(t_env *env);
-void			env_remove(t_env **env, char *var);
+void			remove_env_var(t_env **env, char *var);
 
 /* ************** */
 /*     errors     */
@@ -328,6 +327,7 @@ int    			expand_redir_wildcards(t_redir *redir, t_shell *shell);
 
 // free/free.c
 void			free_array(char **array);
+void			free_env(t_env *env);
 void			free_tokens(t_token *tokens);
 void			free_ast(t_node *node);
 
@@ -347,19 +347,19 @@ int				collect_heredocs(t_node *ast, t_shell *shell);
 /* ************* */
 
 // lexer/control_operators.c
-int			try_pipe(char **line, t_token *new);
-int			try_or(char **line, t_token *new);
-int			try_and(char **line, t_token *new);
-int			try_paren(char **line, t_token *new);
+int			try_pipe(char **line, t_token *token);
+int			try_or(char **line, t_token *token);
+int			try_and(char **line, t_token *token);
+int			try_paren(char **line, t_token *token);
 
 // lexer/lexer.c
 t_token			*lexer(char *line);
 
 // lexer/redir_operators.c
-int			try_redir_in(char **line, t_token *new);
-int			try_heredoc(char **line, t_token *new);
-int			try_redir_out(char **line, t_token *new);
-int			try_append(char **line, t_token *new);
+int			try_redir_in(char **line, t_token *token);
+int			try_heredoc(char **line, t_token *token);
+int			try_redir_out(char **line, t_token *token);
+int			try_append(char **line, t_token *token);
 
 // lexer/segments.c
 void			add_segment_back(t_segment **segments, t_segment *new);

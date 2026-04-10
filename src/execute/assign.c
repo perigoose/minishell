@@ -43,7 +43,7 @@ void	exec_pure_assignements(t_cmd *cmd, t_shell *shell)
 			j++;
 		key = ft_substr(cmd->argv[i], 0, j);
 		value = ft_strdup(cmd->argv[i] + j + 1);
-		env_set(&shell->env, key, value, 0);
+		set_env_var(&shell->env, key, value, 0);
 		free(key);
 		free(value);
 		i++;

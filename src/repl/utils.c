@@ -14,7 +14,7 @@
 
 void	init_minishell(t_shell *shell, char **envp)
 {
-	shell->env = env_init(envp);
+	shell->env = init_env(envp);
 	shell->is_running = 1;
 	shell->exit_status = 0;
 	shell->line_number = 0;

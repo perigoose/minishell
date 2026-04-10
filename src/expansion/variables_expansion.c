@@ -29,7 +29,7 @@ static char	*get_variable_value(char *key, t_shell *shell)
 {
 	char	*value;
 
-	value = get_env_variable_value(key, shell->env);
+	value = get_env_var_value(shell->env, key);
 	if (!value)
 		return (ft_strdup(""));
 	return (ft_strdup(value));

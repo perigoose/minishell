@@ -2,7 +2,6 @@
 
 export MISH_DIR="$HOME/code/minishell"
 export TESTER_DIR="$MISH_DIR/tester"
-MISH="$MISH_DIR/minishell"
 
 # Run a specific test if the file name was specified
 if [[ $1 ]]; then
@@ -62,9 +61,9 @@ run_test() {
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
 	rm -rf "$TESTER_DIR/mish_outfiles/"*
-	MISH_OUTPUT=$(printf "%s" "$tested" | $MISH 2>/dev/null)
+	MISH_OUTPUT=$(printf "%s" "$tested" | mish 2>/dev/null)
 	MISH_EXIT_CODE=$?
-	MISH_ERROR_MSG=$(trap '' PIPE && printf "%s" "$tested" | $MISH 2>&1 >/dev/null | sed -E 's/^mi//')
+	MISH_ERROR_MSG=$(trap '' PIPE && printf "%s" "$tested" | mish 2>&1 >/dev/null | sed -E 's/^mi//')
 	# Mish outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/mish_outfiles" &>/dev/null
 

@@ -21,10 +21,11 @@ static char	*get_display_path(t_shell *shell)
 
 	if (!getcwd(cwd, sizeof(cwd)))
 		ft_strlcpy(cwd, "(error when retrieving current working directory)", 50);
-	home = get_env_variable_value("HOME", shell->env);
+	home = get_env_var_value(shell->env, "HOME");
 	if (!home)
 		return (ft_strdup(cwd));
 	home_len = ft_strlen(home);
+	// + 1 non ?
 	if (!ft_strncmp(cwd, home, home_len))
 	{
 		relative_path = ft_strjoin("~", cwd + home_len);
@@ -41,7 +42,7 @@ void	build_prompt(t_shell *shell)
 	char	*user;
 	char	*cwd;
 
-	user = get_env_variable_value("USER", shell->env);
+	user = get_env_var_value(shell->env, "USER");
 	if (!user)
 		user = "user";
 	cwd = get_display_path(shell);

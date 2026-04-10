@@ -1,9 +1,9 @@
 a=1
-$MISH_DIR/minishell
+mish
 echo $a
 env | grep a=
 #------------------------------------------------------------------------------------------------------------------------------------------
 export a=1
-$MISH_DIR/minishell
+mish
 echo $a
 env | grep a=

@@ -28,17 +28,17 @@ static t_token	*new_token(void)
 
 static void	add_token_back(t_token **tokens, t_token *new)
 {
-	t_token	*tmp;
+	t_token	*last;
 
 	if (!*tokens)
 	{
 		*tokens = new;
 		return ;
 	}
-	tmp = *tokens;
-	while (tmp->next)
-		tmp = tmp->next;
-	tmp->next = new;
+	last = *tokens;
+	while (last->next)
+		last = last->next;
+	last->next = new;
 }
 
 static int	try_operator(char **line, t_token *token)

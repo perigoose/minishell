@@ -12,72 +12,72 @@
 
 #include "minishell.h"
 
-int	try_heredoc(char **line, t_token *new)
+int	try_heredoc(char **line, t_token *token)
 {
 	if (ft_isdigit(**line) && *(*line + 1) == '<' && *(*line + 2) == '<')
 	{
-		new->type = HEREDOC;
-		new->content = ft_char_to_str(**line);
+		token->type = HEREDOC;
+		token->content = ft_char_to_str(**line);
 		*line += 3;
 		return (1);
 	}
 	else if (**line == '<' && *(*line + 1) == '<')
 	{
-		new->type = HEREDOC;
+		token->type = HEREDOC;
 		*line += 2;
 		return (1);
 	}
 	return (0);
 }
 
-int	try_redir_in(char **line, t_token *new)
+int	try_redir_in(char **line, t_token *token)
 {
 	if (ft_isdigit(**line) && *(*line + 1) == '<' && *(*line + 2) != '<')
 	{
-		new->content = ft_char_to_str(**line);
-		new->type = REDIR_IN;
+		token->content = ft_char_to_str(**line);
+		token->type = REDIR_IN;
 		*line += 2;
 		return (1);
 	}
 	else if (**line == '<' && *(*line + 1) != '<')
 	{
-		new->type = REDIR_IN;
+		token->type = REDIR_IN;
 		(*line)++;
 		return (1);
 	}
 	return (0);
 }
 
-int	try_append(char **line, t_token *new)
+int	try_append(char **line, t_token *token)
 {
 	if (ft_isdigit(**line) && *(*line + 1) == '>' && *(*line + 2) == '>')
 	{
-		new->type = APPEND;
-		new->content = ft_char_to_str(**line);
+		token->type = APPEND;
+		token->content = ft_char_to_str(**line);
 		*line += 3;
 		return (1);
 	}
 	else if (**line == '>' && *(*line + 1) == '>')
 	{
-		new->type = APPEND;
+		token->type = APPEND;
 		*line += 2;
 		return (1);
 	}
 	return (0);
 }
 
-int	try_redir_out(char **line, t_token *new)
+int	try_redir_out(char **line, t_token *token)
 {
 	if (ft_isdigit(**line) && *(*line + 1) == '>' && *(*line + 2) != '>')
 	{
-		new->type = REDIR_OUT;
-		new->content = ft_char_to_str(**line);
+		token->type = REDIR_OUT;
+		token->content = ft_char_to_str(**line);
 		*line += 2;
 		return (1);
 	}
 	else if (**line == '>' && *(*line + 1) != '>')
 	{
-		new->type = REDIR_OUT;
+		token->type = REDIR_OUT;
 		(*line)++;
 		return (1);
 	}

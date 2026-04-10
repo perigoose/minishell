@@ -46,7 +46,7 @@ static void	export_assign(t_shell *shell, char *arg)
 	equal = ft_strchr(arg, '=');
 	key = ft_substr(arg, 0, equal - arg);
 	value = ft_strdup(equal + 1);
-	env_set(&shell->env, key, value, 1);
+	set_env_var(&shell->env, key, value, 1);
 	free(key);
 	free(value);
 }
@@ -56,7 +56,7 @@ static void	export_mark(t_shell *shell, char *arg)
 {
 	t_env	*node;
 
-	node = get_env_variable(arg, shell->env);
+	node = get_env_var(shell->env, arg);
 	if (node)
 		node->is_exported = 1;
 }

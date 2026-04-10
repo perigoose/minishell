@@ -40,12 +40,17 @@ void	add_segment_back(t_segment **segments, t_segment *new)
 	last->next = new;
 }
 
+// TODO: if !segments won't happen (depends on error handling upstream),
+// 		 let's re-simplify the function
 char	*join_segments(t_segment *segments)
 {
 	char	*result;
 	char	*tmp;
 
-	result = ft_strdup("");
+	if (!segments)
+		return (ft_strdup(""));
+	result = ft_strdup(segments->str);
+	segments = segments->next;
 	while (segments)
 	{
 		tmp = ft_strjoin(result, segments->str);
