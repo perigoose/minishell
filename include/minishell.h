@@ -21,7 +21,9 @@
 # include <dirent.h>
 # include <fcntl.h>
 # include <signal.h>
-# include <stdio.h> // macro FILE needed by brew readline on macOS
+# ifdef __APPLE__
+#  include <stdio.h>
+# endif
 # include <stdlib.h>
 # include <unistd.h>
 # include <sys/stat.h>
@@ -39,8 +41,10 @@
 # define SUCCESS	1
 # ifdef __APPLE__
 #  define PATH_MAX 1024
-# else
+# elif __linux__
 #  define PATH_MAX 4096
+# else
+#  error "Unsupported OS"
 # endif
 
 /* *************** */

@@ -46,10 +46,10 @@ void	build_prompt(t_shell *shell)
 		user = "user";
 	cwd = get_display_path(shell);
 	// TODO: Remove (this is just to test line numbers)
-	shell->prompt = ft_strjoin("\001\e[91m\002[", ft_itoa(shell->line_number));
+	// shell->prompt = ft_strjoin("\001\e[91m\002[", ft_itoa(shell->line_number));
+	// shell->prompt = ft_strjoin(shell->prompt, " ]");
 	// TODO: update to ft_strjoinfree?
-	shell->prompt = ft_strjoin(shell->prompt, "] \001\e[1;30;41m\002");
-	shell->prompt = ft_strjoin(shell->prompt, user);
+	shell->prompt = ft_strjoin("\001\e[1;30;41m\002", user);
 	shell->prompt = ft_strjoin(shell->prompt, "@minishell\001\e[22;33;49m\002 ");
 	shell->prompt = ft_strjoin(shell->prompt, cwd);
 	if (shell->exit_status)

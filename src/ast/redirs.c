@@ -21,7 +21,11 @@
 // Tant que refcount > 0, read() bloque — il attend des données.
 // C'est pour ça que dans minishell, si on ne ferme pas le bon côté du pipe
 // dans le parent ou l'enfant , ton process se retrouve bloqué indéfiniment.
-static int	has_eof_quotes(t_segment *segments)
+//
+// TODO: utiliser OPEN_MAX/RLIMIT_NOFILE ?
+
+// If one of its segments is quoted
+static int	is_eof_quoted(t_segment *segments)
 {
 	while (segments)
 	{
@@ -52,7 +56,7 @@ static t_redir	*new_redir(t_token *token)
 		redir->fd_org = ft_atoi(token->content);
 	redir->file = ft_strdup(token->next->content);
 	redir->is_eof_quoted = 0;
-	if (has_eof_quotes(token->next->segments))
+	if (is_eof_quoted(token->next->segments))
 		redir->is_eof_quoted = 1;
 	return (redir);
 }

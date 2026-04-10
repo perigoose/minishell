@@ -24,7 +24,6 @@
 - [x] Wildcards
 - [x] Comments
 - [x] Handle tabs in lexer
-- lex words / segments: https://claude.ai/chat/e3bc9a96-f0f3-4f95-9aed-92664b314c51
 - [ ] Various fixes (see below)
 - [ ] Cleaning and leaks
 - [ ] Mettre les fonctions utiles pour le futur dans ma libft
@@ -72,10 +71,7 @@
 
 # Heredocs
 
-- [x] Fix line numbers
-- [x] Quoted EOF should prevent expansion
-- [x] Send warning when heredoc receives a ctrl-D
-- [x] Tester
+- [ ] Add manual tests for line numbers (ctrl-D, etc.)
 - [ ] Compliance with global variable guidelines
 - [ ] Taille du pipe buffer du pipe
         Le pipe a une taille max (65536 bytes = 64 Ko sous linux).
@@ -154,6 +150,7 @@ I am lost.
 - [ ] Edge cases (Link in README)
 - [ ] cd (all cases)
 - [ ] Remove duplicates
+- [ ] Tests for line numbers (and maybe add a LINENO variable to test things)
 - [ ] Manual tests
 - [ ] Final review
 
