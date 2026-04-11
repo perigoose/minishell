@@ -76,10 +76,6 @@ int	count_exported_env_var(t_env *env)
 // This function is used to convert the linked list to an array,
 // in order to be able to use it in execve for child commands,
 // i.e to have environment variables available for child commands
-
-// CHECK: Variables without tmp->value (`a=` est bien dans le child: OK)
-// 		  mais quelle fn le fait ? (probablement car env->value = "")
-// TODO: Remplacer par les strjoin par des strjoinfree ?
 char	**env_list_to_array(t_env *env)
 {
 	char	**envp;

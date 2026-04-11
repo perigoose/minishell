@@ -127,21 +127,11 @@ I am lost.
 
 # Cleaning and leaks
 
-## To free
-
-- [ ] env (TODO: check logic)
-- [ ] prompt (TODO: check logic)
-- [ ] lexer tokens
-- [ ] ast_root
-- [ ] Implement ft_strjoinfree
-
-## TODO
-
-- [ ] Protect all mallocs
 - [ ] Clean code
 - [ ] Improve function names (e.g. `handle...`)
-- [ ] Choose SUCCESS/FAILURE or 1/0
 - [ ] Choose `if (function(arg) == FAILURE)` or `if (!function(arg))`
+- [ ] Choose SUCCESS/FAILURE or 1/0
+- [ ] Protect all mallocs
 - [ ] Clean exit statuses
 - [ ] Leaks
 - [ ] Nominette
