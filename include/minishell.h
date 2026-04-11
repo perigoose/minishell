@@ -53,9 +53,9 @@
 
 extern volatile sig_atomic_t	g_signal;
 
-/* *********************** */
-/*     STRUCTS (LEXER)     */
-/* *********************** */
+/* ************************** */
+/*     STRUCTURES (LEXER)     */
+/* ************************** */
 
 typedef enum e_token_type
 {
@@ -96,9 +96,9 @@ typedef struct s_token
 	struct s_token		*next;
 }	t_token;
 
-/* ********************* */
-/*     STRUCTS (AST)     */
-/* ********************* */
+/* ************************ */
+/*     STRUCTURES (AST)     */
+/* ************************ */
 
 typedef enum e_node_type
 {
@@ -136,9 +136,9 @@ typedef struct s_node
 	t_cmd			*cmd;
 }	t_node;
 
-/* *********************** */
-/*     STRUCTS (SHELL)     */
-/* *********************** */
+/* ************************** */
+/*     STRUCTURES (SHELL)     */
+/* ************************** */
 
 typedef struct s_env
 {

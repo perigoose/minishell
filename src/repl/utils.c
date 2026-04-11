@@ -12,13 +12,25 @@
 
 #include "minishell.h"
 
+void set_shlvl(t_shell *shell)
+{
+	char	*shlvl_str;
+	int 	shlvl_int;
+
+	shlvl_str = get_env_var_value(shell->env, "SHLVL");
+	if (!shlvl_str)
+		shlvl_int = 1;
+	else
+		shlvl_int = ft_atoi(shlvl_str) + 1;
+	shlvl_str = ft_itoa(shlvl_int);
+	set_env_var(&shell->env, "SHLVL", shlvl_str, 1);
+	free(shlvl_str);
+}
+
 void	init_minishell(t_shell *shell, char **envp)
 {
-	int shlvl;
-
 	shell->env = init_env(envp);
-	shlvl = ft_atoi(get_env_var_value(shell->env, "SHLVL")) + 1;
-	set_env_var(&shell->env, "SHLVL", ft_itoa(shlvl), 1);
+	set_shlvl(shell);
 	set_env_var(&shell->env, "0", "mish", 0);
 	shell->is_running = 1;
 	shell->exit_status = 0;

@@ -26,7 +26,6 @@ t_env	*new_env_var(char *key, char *value, int is_exported)
 	return (node);
 }
 
-// idem qu'au dessus
 void	add_env_var_back(t_env **env, t_env *new)
 {
 	t_env	*last;

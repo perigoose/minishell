@@ -25,12 +25,11 @@
 - [x] Comments
 - [x] Handle tabs in lexer
 - [x] Update $SHLVL
-- [ ] Continuer review (on est a env)
 - [ ] Various fixes (see below)
 - [ ] Cleaning and leaks
 - [ ] Mettre les fonctions utiles pour le futur dans ma libft
 - [ ] Re-clean Claude: naming conventions (fonctions harmonisees, pluriel/singulier, ordre des arguments dans les fonctions)
-- [ ] Re-clean Claude: error handling (mostly malloc)
+- [ ] Re-clean Claude: error handling (mostly malloc, ft_strjoins, itoa non proteges)
 - [ ] Tester
 - [ ] Check comments on the 2 PRs
 - [ ] Review README
@@ -180,9 +179,10 @@ I am lost.
 # Won't do
 
 - `bash -c`
-- Positional parameters ($0, $1...)
+- Positional parameters ($1...)
 - Process ID of the current shell ($$)
 - Aliases and .mishrc
 - IFS
 - Pipefail
 - Noclobber redirections
+- SHLVL becomes negative if it is INT_MAX in the parent shell
