@@ -24,10 +24,7 @@
 - [x] Wildcards
 - [x] Comments
 - [x] Handle tabs in lexer
-- [ ] Tester les export de plusieurs variables pour voir si le CHILD les voit bien
-      (e.g. python get environ qui buggait hier) et le mettre dans le tester
-- [ ] Tests recursifs ? (mish qui appelle mish et donc on peut faire des tests dans le child)
-      Lien avec le point d'au dessus
+- [x] Update $SHLVL
 - [ ] Continuer review (on est a env)
 - [ ] Various fixes (see below)
 - [ ] Cleaning and leaks
@@ -176,7 +173,6 @@ I am lost.
 
 - [ ] Symbolic links (cf. lstat)
 - [ ] Script mode
-- [ ] Update $SHLVL
 - [ ] In env, bash shows `\E` and mish shows `^[` in variables like LESSTERMCAP
 
 --------------------------------------------------------------------------------------------------------------------------------------------

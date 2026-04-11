@@ -14,7 +14,12 @@
 
 void	init_minishell(t_shell *shell, char **envp)
 {
+	int shlvl;
+
 	shell->env = init_env(envp);
+	shlvl = ft_atoi(get_env_var_value(shell->env, "SHLVL")) + 1;
+	set_env_var(&shell->env, "SHLVL", ft_itoa(shlvl), 1);
+	set_env_var(&shell->env, "0", "mish", 0);
 	shell->is_running = 1;
 	shell->exit_status = 0;
 	shell->line_number = 0;
