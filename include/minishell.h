@@ -126,8 +126,16 @@ typedef struct s_cmd
 	t_segment		**segment_array;
 }	t_cmd;
 
-// Nodes are operators
-// They must have 2 children in the AST (LHS and RHS)
+// Nodes are:
+// 		- operators -> branches (&&, ||, |)
+// 		- or commands -> leaves
+//
+//       &&
+//      /  \
+//    ls    |
+//         / \
+//      cat   grep
+//
 typedef struct s_node
 {
 	t_node_type		type;
@@ -180,6 +188,7 @@ int				handle_redir_token(t_cmd *cmd, t_token **token);
 
 // ast/utils.c
 int				is_control_operator_token(int type);
+int				is_control_operator_or_rparen_token(int type);
 int				is_redir_token(int type);
 int				is_word_or_quoted_token(int type);
 t_node			*new_node(t_node_type type);
@@ -256,7 +265,9 @@ int				err_cmd_not_found(char *cmd_name, t_shell *shell);
 
 // errors/errors.c
 void			print_error_prefix(t_shell *shell);
-int				err_syntax(t_shell *shell);
+int				err_syntax(t_token *token, t_shell *shell) ;
+int				err_syntax_prev(t_token *token, t_shell *shell);
+int				err_heredoc_tmp(t_shell *shell);
 
 /* *************** */
 /*     execute     */
@@ -386,6 +397,8 @@ void			update_exit_status_with_signal(t_shell *shell);
 /*     Other     */
 /* ************* */
 
+// syntax.c
+int				syntax_check(t_token *tokens, t_shell *shell);
 
 // signals.c
 int				handle_child_status(int status);

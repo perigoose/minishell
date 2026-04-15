@@ -25,6 +25,7 @@
 - [x] Comments
 - [x] Handle tabs in lexer
 - [x] Update $SHLVL
+- [ ] Syntax (WIP: en train de changer les token->content en token->fd pour les heredocs et les redirs)
 - [ ] Various fixes (see below)
 - [ ] Cleaning and leaks
 - [ ] Mettre les fonctions utiles pour le futur dans ma libft
@@ -36,9 +37,23 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
+# Syntax
+
+- [ ] Probablement: changer token->content en token->fd ou token->file pour les heredocs / redir
+- [ ] `$>` gives a dirty error in mish
+- [ ] Work in mish, not in bash:
+    - Unclosed quotes (not required by subject)
+    - Commands starting with `&&`, `||` or `|`
+    - Multiple parentheses `(((ls)))`
+- [ ] Quotes: else a la fin dans read_quoted_segment (tester en I, NI, heredoc)
+- [ ] Tester
+- [ ] Cleanup
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
 # Wildcards
 
-- Fix rm $TESTER_DIR/outfiles/* (redir tests)
+- Fix ls dir/*
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -105,19 +120,6 @@ I am lost.
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Syntax
-
-- [ ] `$>` gives a dirty error in mish
-- [ ] Pass tester
-- [ ] Work in mish, not in bash:
-    - Unclosed quotes (not required by subject)
-    - Commands starting with `&&`, `||` or `|`
-    - Multiple parentheses `(((ls)))`
-- [ ] Error message for `.`
-- [ ] Error message for `;`
-- [ ] Quotes: else a la fin dans read_quoted_segment (tester en I, NI, heredoc)
-
---------------------------------------------------------------------------------------------------------------------------------------------
 
 # Other
 
@@ -163,6 +165,7 @@ I am lost.
 - [ ] Symbolic links (cf. lstat)
 - [ ] Script mode
 - [ ] In env, bash shows `\E` and mish shows `^[` in variables like LESSTERMCAP
+- [ ] cat <<-EOF
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

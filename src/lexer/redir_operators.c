@@ -17,7 +17,8 @@ int	try_heredoc(char **line, t_token *token)
 	if (ft_isdigit(**line) && *(*line + 1) == '<' && *(*line + 2) == '<')
 	{
 		token->type = HEREDOC;
-		token->content = ft_char_to_str(**line);
+		token->content = "<<";
+		token->fd = ft_char_to_str(**line);
 		*line += 3;
 		return (1);
 	}
@@ -34,7 +35,8 @@ int	try_redir_in(char **line, t_token *token)
 {
 	if (ft_isdigit(**line) && *(*line + 1) == '<' && *(*line + 2) != '<')
 	{
-		token->content = ft_char_to_str(**line);
+		token->content = "<";
+		token->fd = ft_char_to_str(**line);
 		token->type = REDIR_IN;
 		*line += 2;
 		return (1);

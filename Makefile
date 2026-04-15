@@ -59,7 +59,7 @@ all: $(NAME)
 bonus: all
 
 $(NAME): $(LIBFT) $(OBJS)
-	@echo "\033[32m[LINKING] Build $@ binary:\033[m"
+	@echo "\x1b[1;32m[LINKING] Build $@ binary:\x1b[m"
 	$(CC) $(CFLAGS) $(INCLUDES) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
@@ -67,35 +67,35 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 	$(CC) $(CFLAGS) $(INCLUDES) -MMD -MP -c $< -o $@
 
 $(LIBFT):
-	@echo "\033[33mMake libft:\033[m"
+	@echo "\x1b[1;33mMake libft:\x1b[m"
 	$(MAKE) -C $(LIBFT_DIR) --silent $(if $(OPTIMIZED),OPTIMIZED=1) $(if $(DEBUG_OPTIMIZED),DEBUG_OPTIMIZED=1) $(if $(DEBUG),DEBUG=1) $(if $(SAN),SAN=1)
 
 opti:
-	@echo "\033[1;7;36m-> [OPTIMIZED MODE] <-\033[m"
+	@echo "\x1b[1;7;36m-> [OPTIMIZED MODE] <-\x1b[m"
 	$(MAKE) OPTIMIZED=1
 
 debugopti:
-	@echo "\033[1;7;36m-> [DEBUG OPTIMIZED MODE] <-\033[m"
+	@echo "\x1b[1;7;36m-> [DEBUG OPTIMIZED MODE] <-\x1b[m"
 	$(MAKE) DEBUG_OPTIMIZED=1
 
 debug:
-	@echo "\033[1;7;36m-> [DEBUG MODE] <-\033[m"
+	@echo "\x1b[1;7;36m-> [DEBUG MODE] <-\x1b[m"
 	$(MAKE) DEBUG=1
 
 san:
-	@echo "\033[1;7;36m-> [SANITIZE MODE] <-\033[m"
+	@echo "\x1b[1;7;36m-> [SANITIZE MODE] <-\x1b[m"
 	$(MAKE) SAN=1
 
 clean:
-	@echo "\033[31mclean:\033[m"
+	@echo "\x1b[1;31mclean:\x1b[m"
 	rm -rf $(OBJ_DIR)
-	@echo "\033[33mclean libft:\033[m"
+	@echo "\x1b[1;33mclean libft:\x1b[m"
 	$(MAKE) -C $(LIBFT_DIR) clean --silent
 
 fclean: clean
-	@echo "\033[31mfclean:\033[m"
+	@echo "\x1b[1;31mfclean:\x1b[m"
 	rm -rf $(NAME)
-	@echo "\033[33mfclean libft:\033[m"
+	@echo "\x1b[1;33mfclean libft:\x1b[m"
 	$(MAKE) -C $(LIBFT_DIR) fclean --silent
 
 re: fclean all
@@ -109,7 +109,7 @@ redebug: fclean debug
 resan: fclean san
 
 ptest: $(LIBFT) $(PARSING_TEST_SRCS)
-	@echo "\033[1;7;36m[PARSING TEST] Test lexer and AST :\033[m"
+	@echo "\x1b[1;7;36m[PARSING TEST] Test lexer and AST :\x1b[m"
 	$(CC) $(CFLAGS) -g $(INCLUDES) $(PARSING_TEST_SRCS) $(LDFLAGS) $(LIBS) -o ptest
 
 ptestclean:
