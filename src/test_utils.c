@@ -36,6 +36,7 @@ void	print_tokens(t_token *tokens)
 		ft_putendl_fd("No tokens!", 1);
 	while (tokens)
 	{
+		// this test is invalid now I think
 		if (tokens->content && !is_redir_token(tokens->type))
 			ft_printf("\033[31m%s\033[0m\n", tokens->content);
 		else if (tokens->content && is_redir_token(tokens->type))

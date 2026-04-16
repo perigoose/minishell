@@ -14,6 +14,6 @@ int	main(int argc, char **argv, char **envp)
 	shell_repl(&shell);
 	if (shell.is_interactive)
 		rl_clear_history();
-	env_clear(shell.env);
+	free_env(shell.env);
 	return (shell.exit_status);
 }

@@ -4,7 +4,7 @@ char	*get_home_path(t_shell *shell)
 {
 	char	*path;
 
-	path = get_env_variable_value("HOME", shell->env);
+	path = get_env_var_value(shell->env, "HOME");
 	if (!path)
 	{
 		ft_putendl_fd("mish: cd: HOME not set", 2);
@@ -17,7 +17,7 @@ char	*get_old_pwd_path(t_shell *shell)
 {
 	char	*path;
 
-	path = get_env_variable_value("OLDPWD", shell->env);
+	path = get_env_var_value(shell->env, "OLDPWD");
 	if (!path)
 	{
 		ft_putendl_fd("mish: cd: OLDPWD not set", 2);
@@ -54,8 +54,8 @@ int	builtin_cd(t_shell *shell, t_cmd *cmd)
 	getcwd(cwd, PATH_MAX);
 	if (chdir(path) == -1)
 		return (err_cd_perror(cmd->argv, shell));
-	env_set(&shell->env, "OLDPWD", cwd, 1);
+	set_env_var(&shell->env, "OLDPWD", cwd, 1);
 	getcwd(cwd, PATH_MAX);
-	env_set(&shell->env, "PWD", cwd, 1);
+	set_env_var(&shell->env, "PWD", cwd, 1);
 	return (0);
 }

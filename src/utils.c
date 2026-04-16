@@ -1,6 +1,5 @@
 #include "minishell.h"
 
-// TODO: Add to libft ?
 char	*ft_char_to_str(char c)
 {
 	char	*str;
@@ -13,29 +12,14 @@ char	*ft_char_to_str(char c)
 	return (str);
 }
 
-void	free_array(char **array)
+int	ft_arrlen(char **arr)
 {
-	char	**tmp_array;
+	int	i;
 
-	if (!array)
-		return ;
-	tmp_array = array;
-	while (*array)
-	{
-		free(*array);
-		array++;
-	}
-	free(tmp_array);
-}
-
-int    ft_arrlen(char **arr)
-{
-    int i;
-
-    i = 0;
-    while (arr && arr[i])
-        i++;
-    return (i);
+	i = 0;
+	while (arr && arr[i])
+		i++;
+	return (i);
 }
 
 // ne faut-il pas proteger les strdup ?
@@ -61,4 +45,3 @@ char	**join_arrays(char **arr1, char **arr2)
 	new_arr[i] = NULL;
 	return (new_arr);
 }
-

@@ -2,11 +2,11 @@
 
 int	was_quoted(t_cmd *cmd, int i)
 {
-	t_word_segment	*seg;
+	t_segment	*seg;
 
-	if (!cmd->arg_segments || !cmd->arg_segments[i])
+	if (!cmd->segment_array || !cmd->segment_array[i])
 		return (0);
-	seg = cmd->arg_segments[i];
+	seg = cmd->segment_array[i];
 	while (seg)
 	{
 		if (seg->quote_type != UNQUOTED)

@@ -66,7 +66,7 @@ static int	expand_single_redir_wildcard(t_redir *redir, t_shell *shell)
 		redir->file = ft_strdup(matches[0]);
 	}
 	free_array(matches);
-	return (SUCCESS);
+	return (1);
 }
 
 // TODO: Many edge cases

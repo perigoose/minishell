@@ -13,13 +13,15 @@ static t_env	*dup_env(t_env *env)
 			value = ft_strdup(env->value);
 		else
 			value = NULL;
-		node = env_new(ft_strdup(env->key), value, env->is_exported);
+		// pourquoi ne pas utiliser une fonctionnplus haut niveau ici ?
+		// histoire de l'ownership qui est pris par new_env (notamment de value attention!!)
+		node = new_env_var(ft_strdup(env->key), value, env->is_exported);
 		if (!node)
 		{
-			env_clear(cpy);
+			free_env(cpy);
 			return (NULL);
 		}
-		env_add_back(&cpy, node);
+		add_env_var_back(&cpy, node);
 		env = env->next;
 	}
 	return (cpy);
@@ -56,6 +58,7 @@ static void	sort_env(t_env *env)
 		i_len = ft_strlen(i->key);
 		while (j)
 		{
+			// i_len + 1 non ?
 			if (ft_strncmp(i->key, j->key, i_len) > 0)
 				swap_env_nodes(i, j);
 			j = j->next;
@@ -85,6 +88,6 @@ int	print_export(t_shell *shell)
 		}
 		cur = cur->next;
 	}
-	env_clear(cpy);
+	free_env(cpy);
 	return (0);
 }
