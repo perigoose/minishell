@@ -9,3 +9,5 @@ env | grep USER || grep hello
 ls -a && echo pim | echo pam | echo poum && cowsay poum
 #------------------------------------------------------------------------------------------------------------------------------------------
 grep -R "TODO" $MISH_DIR/src && echo "Still a lot TODO" || (echo "Finally, nothing TODO" && echo "grep has failed")
+#------------------------------------------------------------------------------------------------------------------------------------------
+(echo 1 || echo 2) && (echo 3 && echo 4)
