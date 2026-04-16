@@ -21,7 +21,7 @@ void	print_error_prefix(t_shell *shell)
 		ft_dprintf(2, "line %d: ", shell->line_number);
 }
 
-int	err_syntax(t_token *token, t_shell *shell)
+int	err_syntax(t_token *token, char *line, t_shell *shell)
 {
 	print_error_prefix(shell);
 	ft_putstr_fd("syntax error near unexpected token ", 2);
@@ -29,13 +29,18 @@ int	err_syntax(t_token *token, t_shell *shell)
 		ft_dprintf(2, "`%s'\n", token->content);
 	else
 		ft_putendl_fd("`newline'", 2);
+	if (!shell->is_interactive)
+	{
+		print_error_prefix(shell);
+		ft_dprintf(2, "`%s'\n", line);
+	}
 	return (2);
 }
 
-int	err_syntax_next_all(char *line, t_shell *shell)
+int	err_syntax_unsupported_character(t_token *token, t_shell *shell)
 {
 	print_error_prefix(shell);
-	ft_dprintf(2, "`%s'\n", line);
+	ft_dprintf(2, "special character `%s' is not supported\n", token->content);
 	return (2);
 }
 

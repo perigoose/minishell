@@ -25,6 +25,7 @@
 - [x] Comments
 - [x] Handle tabs in lexer
 - [x] Update $SHLVL
+- [ ] https://claude.ai/chat/bc787681-a2df-47a2-828b-3330863d6c1b
 - [ ] Syntax
 - [ ] Fix gros probleme
 - [ ] Various fixes (see below)
@@ -33,7 +34,7 @@
 - [ ] BR
 - [ ] Re-clean Claude: naming conventions (fonctions harmonisees, pluriel/singulier, ordre des arguments dans les fonctions)
 - [ ] Re-clean Claude: error handling (mostly malloc, ft_strjoins, itoa non proteges)
-- [ ] Tester
+- [ ] Tester (including mish_only and readme edge cases)
 - [ ] Check comments on the 2 PRs
 - [ ] Review README
 

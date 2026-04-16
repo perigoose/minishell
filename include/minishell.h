@@ -69,6 +69,7 @@ typedef enum e_token_type
 	REDIR_OUT,		// >
 	HEREDOC,		// <<
 	APPEND,			// >>
+	INVALID
 }	t_token_type;
 
 typedef enum e_quote_type
@@ -265,9 +266,9 @@ int				err_cmd_is_dir(char *cmd_name, t_shell *shell);
 int				err_cmd_not_found(char *cmd_name, t_shell *shell);
 
 // errors/errors.c
+int				err_syntax_unsupported_character(t_token *token, t_shell *shell);
 void			print_error_prefix(t_shell *shell);
-int				err_syntax(t_token *token, t_shell *shell) ;
-int				err_syntax_next_all(char *line, t_shell *shell);
+int				err_syntax(t_token *token, char *line, t_shell *shell) ;
 int				err_heredoc_tmp(t_shell *shell);
 
 /* *************** */
