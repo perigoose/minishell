@@ -20,6 +20,7 @@ static t_token	*new_token(void)
 	if (!new)
 		return (NULL);
 	new->type = -1;
+	new->fd = -1;
 	new->content = NULL;
 	new->segments = NULL;
 	new->next = NULL;

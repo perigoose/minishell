@@ -20,7 +20,7 @@ static int	parse_and_execute_line(char *line, t_shell *shell)
 	t_node	*ast;
 
 	tokens = lexer(line);
-	if (!syntax_check(tokens, shell))
+	if (!syntax_check(tokens, line, shell))
 	{
 		free_tokens(tokens);
 		return (2);

@@ -38,13 +38,6 @@ int	is_redir_token(int type)
 		|| type == APPEND);
 }
 
-int	is_word_or_quoted_token(int type)
-{
-	return (type == WORD
-		|| type == SINGLE_QUOTED
-		|| type == DOUBLE_QUOTED);
-}
-
 t_node	*new_node(t_node_type type)
 {
 	t_node	*node;

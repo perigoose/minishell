@@ -61,9 +61,12 @@ run_test() {
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
 	rm -rf "$TESTER_DIR/mish_outfiles/"*
-	MISH_OUTPUT=$(printf "%s" "$tested" | mish 2>/dev/null)
+	MISH_ERR=$(mktemp)
+	MISH_OUTPUT=$(printf "%s" "$tested" | mish 2>"$MISH_ERR"; ret=$?; printf 'x'; exit $ret)
 	MISH_EXIT_CODE=$?
-	MISH_ERROR_MSG=$(trap '' PIPE && printf "%s" "$tested" | mish 2>&1 >/dev/null | sed -E 's/^mi//')
+	MISH_OUTPUT="${MISH_OUTPUT%x}"
+	MISH_ERROR_MSG=$(sed -E 's/^mi//' < "$MISH_ERR"; printf 'x')
+	MISH_ERROR_MSG="${MISH_ERROR_MSG%x}"
 	# Mish outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/mish_outfiles" &>/dev/null
 
@@ -72,9 +75,12 @@ run_test() {
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
 	rm -rf "$TESTER_DIR/bash_outfiles/"*
-	BASH_OUTPUT=$(printf "%s" "$tested" | bash 2>/dev/null)
+	BASH_ERR=$(mktemp)
+	BASH_OUTPUT=$(printf "%s" "$tested" | bash 2>"$BASH_ERR"; ret=$?; printf 'x'; exit $ret)
 	BASH_EXIT_CODE=$?
-	BASH_ERROR_MSG=$(trap '' PIPE && printf "%s" "$tested" | bash 2>&1 >/dev/null | sed -E 's/^ba//')
+	BASH_OUTPUT="${BASH_OUTPUT%x}"
+	BASH_ERROR_MSG=$(sed -E 's/^ba//' < "$BASH_ERR"; printf 'x')
+	BASH_ERROR_MSG="${BASH_ERROR_MSG%x}"
 	# Bash outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/bash_outfiles" &>/dev/null
 
@@ -98,8 +104,8 @@ run_test() {
 	fi
 
 	echo -e "\e[2;3m$tested \e[m\n"
-	echo -e "\e[1;31mMISH [$MISH_EXIT_CODE]\n\e[m$MISH_OUTPUT"
-	echo -e "\e[1;32mBASH [$BASH_EXIT_CODE]\n\e[m$BASH_OUTPUT\n"
+	printf "\e[1;31mMISH [%s]\n\e[m%s" "$MISH_EXIT_CODE" "$MISH_OUTPUT"
+	printf "\e[1;32mBASH [%s]\n\e[m%s\n" "$BASH_EXIT_CODE" "$BASH_OUTPUT"
 
 	if [[ "$OUTFILES_DIFF" ]]; then
 		echo -e "$OUTFILES_DIFF"
@@ -110,8 +116,8 @@ run_test() {
 	fi
 
 	if [[ "$MISH_ERROR_MSG" || "$BASH_ERROR_MSG" ]]; then
-		echo -e "\e[1;31mMISH error\e[22;35m\n$MISH_ERROR_MSG\e[m"
-		echo -e "\e[1;32mBASH error\e[22;35m\n$BASH_ERROR_MSG\e[m\n"
+		printf "\e[1;31mMISH error\e[22;35m\n%s\e[m" "$MISH_ERROR_MSG"
+		printf "\e[1;32mBASH error\e[22;35m\n%s\e[m\n" "$BASH_ERROR_MSG"
 	fi
 
 	if [[ $is_test_success -eq 1 ]]; then

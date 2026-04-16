@@ -91,6 +91,7 @@ typedef struct s_segment
 typedef struct s_token
 {
 	t_token_type		type;
+	int					fd;
 	char				*content;
 	t_segment			*segments;
 	struct s_token		*next;
@@ -185,12 +186,12 @@ t_node			*parse_simple_cmd(t_token **token);
 
 // ast/redirs.c
 int				handle_redir_token(t_cmd *cmd, t_token **token);
+int				is_single_quoted(t_segment *segments);
 
 // ast/utils.c
 int				is_control_operator_token(int type);
 int				is_control_operator_or_rparen_token(int type);
 int				is_redir_token(int type);
-int				is_word_or_quoted_token(int type);
 t_node			*new_node(t_node_type type);
 
 // ast/words.c
@@ -266,7 +267,7 @@ int				err_cmd_not_found(char *cmd_name, t_shell *shell);
 // errors/errors.c
 void			print_error_prefix(t_shell *shell);
 int				err_syntax(t_token *token, t_shell *shell) ;
-int				err_syntax_prev(t_token *token, t_shell *shell);
+int				err_syntax_next_all(char *line, t_shell *shell);
 int				err_heredoc_tmp(t_shell *shell);
 
 /* *************** */
@@ -398,7 +399,7 @@ void			update_exit_status_with_signal(t_shell *shell);
 /* ************* */
 
 // syntax.c
-int				syntax_check(t_token *tokens, t_shell *shell);
+int				syntax_check(t_token *tokens, char *line, t_shell *shell);
 
 // signals.c
 int				handle_child_status(int status);

@@ -115,4 +115,5 @@ env | grep c=
 env | grep e=
 #------------------------------------------------------------------------------------------------------------------------------------------
 # To test `export`, we need to shave off a few results:
+# WARNING: potential race condition here
 export | sort | grep -v SHLVL | grep -v "-x _" | grep -v "-x LESS_TERMCAP"

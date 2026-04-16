@@ -42,7 +42,6 @@ void	free_env(t_env *env)
 	}
 }
 
-
 void	free_tokens(t_token *tokens)
 {
 	t_token	*tmp;

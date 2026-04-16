@@ -12,6 +12,8 @@
 
 #include "minishell.h"
 
+// TODO: cleanup and rename these functions
+
 void	print_error_prefix(t_shell *shell)
 {
 	ft_putstr_fd("mish: ", 2);
@@ -22,20 +24,18 @@ void	print_error_prefix(t_shell *shell)
 int	err_syntax(t_token *token, t_shell *shell)
 {
 	print_error_prefix(shell);
+	ft_putstr_fd("syntax error near unexpected token ", 2);
 	if (token)
-		// TODO: regarder pourquoi ca marche sans '\n' a la fin !! a cause de readline ?
-		// 		 le test de comparaison de messages d'erreurs devrait le detecter mon ?
-		ft_dprintf(2, "syntax error near unexpected token `%s'", token->content);
+		ft_dprintf(2, "`%s'\n", token->content);
 	else
-		ft_putendl_fd("syntax error near unexpected token `newline'", 2);
+		ft_putendl_fd("`newline'", 2);
 	return (2);
 }
 
-// TODO: see if I merge with the previous function
-int	err_syntax_prev(t_token *token, t_shell *shell)
+int	err_syntax_next_all(char *line, t_shell *shell)
 {
 	print_error_prefix(shell);
-	ft_dprintf(2, "`%s'", token->content);
+	ft_dprintf(2, "`%s'\n", line);
 	return (2);
 }
 

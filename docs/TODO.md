@@ -26,6 +26,7 @@
 - [x] Handle tabs in lexer
 - [x] Update $SHLVL
 - [ ] Syntax (WIP: en train de changer les token->content en token->fd pour les heredocs et les redirs)
+- [ ] Fix gros probleme
 - [ ] Various fixes (see below)
 - [ ] Cleaning and leaks
 - [ ] Mettre les fonctions utiles pour le futur dans ma libft
@@ -48,7 +49,18 @@
 - [ ] Quotes: else a la fin dans read_quoted_segment (tester en I, NI, heredoc)
 - [ ] Tester
 - [ ] Cleanup
+- [ ] Syntax error for unclosed token
 
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# Gros probleme
+
+```c
+char	*p = "test";
+
+free(p);
+tester avec `echo ls | mish 2>&1` et `2>file
+```
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Wildcards
