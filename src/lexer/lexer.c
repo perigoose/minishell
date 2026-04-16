@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/26 15:23:41 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/24 10:05:17 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/09 14:17:53 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,8 @@ static t_token	*new_token(void)
 	new = malloc(sizeof(t_token));
 	if (!new)
 		return (NULL);
-	new->type = 0;
+	new->type = -1;
+	new->fd = -1;
 	new->content = NULL;
 	new->segments = NULL;
 	new->next = NULL;
@@ -28,17 +29,29 @@ static t_token	*new_token(void)
 
 static void	add_token_back(t_token **tokens, t_token *new)
 {
-	t_token	*tmp;
+	t_token	*last;
 
 	if (!*tokens)
 	{
 		*tokens = new;
 		return ;
 	}
-	tmp = *tokens;
-	while (tmp->next)
-		tmp = tmp->next;
-	tmp->next = new;
+	last = *tokens;
+	while (last->next)
+		last = last->next;
+	last->next = new;
+}
+
+static int	try_operator(char **line, t_token *token)
+{
+	return (try_pipe(line, token)
+		|| try_or(line, token)
+		|| try_and(line, token)
+		|| try_heredoc(line, token)
+		|| try_redir_in(line, token)
+		|| try_append(line, token)
+		|| try_redir_out(line, token)
+		|| try_paren(line, token));
 }
 
 t_token	*lexer(char *line)
@@ -49,21 +62,16 @@ t_token	*lexer(char *line)
 	tokens = NULL;
 	while (*line)
 	{
-		if (*line == ' ')
+		if (*line == ' ' || *line == '\t')
 		{
 			line++;
 			continue ;
 		}
+		if (*line == '#')
+			break ;
 		new = new_token();
-		is_pipe(&line, new);
-		is_or(&line, new);
-		is_and(&line, new);
-		is_redir_in(&line, new);
-		is_heredoc(&line, new);
-		is_redir_out(&line, new);
-		is_append(&line, new);
-		is_paren(&line, new);
-		read_word_token(&line, new);
+		if (!try_operator(&line, new))
+			lex_word(&line, new);
 		add_token_back(&tokens, new);
 	}
 	return (tokens);

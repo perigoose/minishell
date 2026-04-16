@@ -17,9 +17,9 @@ int	exec_and(t_node *node, t_shell *shell)
 {
 	int	exit_status;
 
-	exit_status = exec_node(node->left, shell);
+	exit_status = execute_node(node->left, shell);
 	if (!exit_status)
-		exit_status = exec_node(node->right, shell);
+		exit_status = execute_node(node->right, shell);
 	return (exit_status);
 }
 
@@ -27,8 +27,8 @@ int	exec_or(t_node *node, t_shell *shell)
 {
 	int	exit_status;
 
-	exit_status = exec_node(node->left, shell);
+	exit_status = execute_node(node->left, shell);
 	if (exit_status)
-		exit_status = exec_node(node->right, shell);
+		exit_status = execute_node(node->right, shell);
 	return (exit_status);
 }

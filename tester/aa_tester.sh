@@ -2,7 +2,6 @@
 
 export MISH_DIR="$HOME/code/minishell"
 export TESTER_DIR="$MISH_DIR/tester"
-MISH="$MISH_DIR/minishell"
 
 # Run a specific test if the file name was specified
 if [[ $1 ]]; then
@@ -10,17 +9,17 @@ if [[ $1 ]]; then
 else
 	test_lists=(
 		"$TESTER_DIR/automated_tests/and_or.sh"
-		"$TESTER_DIR/automated_tests/builtins_echo.sh"
-		"$TESTER_DIR/automated_tests/builtins_exit.sh"
-		"$TESTER_DIR/automated_tests/builtins_other.sh"
+		"$TESTER_DIR/automated_tests/builtin_echo.sh"
+		"$TESTER_DIR/automated_tests/builtin_exit.sh"
+		"$TESTER_DIR/automated_tests/builtin_other.sh"
+		"$TESTER_DIR/automated_tests/env.sh"
 		"$TESTER_DIR/automated_tests/extra.sh"
 		"$TESTER_DIR/automated_tests/heredoc.sh"
-		"$TESTER_DIR/automated_tests/pipes.sh"
-		"$TESTER_DIR/automated_tests/redirections.sh"
-		"$TESTER_DIR/automated_tests/variables_and_env.sh"
-		"$TESTER_DIR/automated_tests/wildcards.sh"
+		"$TESTER_DIR/automated_tests/pipe.sh"
+		"$TESTER_DIR/automated_tests/redir.sh"
+		"$TESTER_DIR/automated_tests/syntax.sh"
+		"$TESTER_DIR/automated_tests/wildcard.sh"
 		"$TESTER_DIR/automated_tests/zz.sh"
-		"$TESTER_DIR/automated_tests/zz_syntax.sh"
 	)
 fi
 
@@ -34,7 +33,7 @@ for dir in "${dirs[@]}"; do
 done
 
 cleanup() {
-    chmod 666 "$TESTER_DIR/test_files/invalid_permission"
+	chmod 666 "$TESTER_DIR/test_files/invalid_permission"
 }
 
 trap cleanup EXIT
@@ -62,9 +61,12 @@ run_test() {
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
 	rm -rf "$TESTER_DIR/mish_outfiles/"*
-	MISH_OUTPUT=$(echo -e "$tested" | $MISH 2>/dev/null)
+	MISH_ERR=$(mktemp)
+	MISH_OUTPUT=$(printf "%s" "$tested" | mish 2>"$MISH_ERR"; ret=$?; printf 'x'; exit $ret)
 	MISH_EXIT_CODE=$?
-	MISH_ERROR_MSG=$(trap '' PIPE && echo -e "$tested" | $MISH 2>&1 >/dev/null | sed -E 's/^mi//' )
+	MISH_OUTPUT="${MISH_OUTPUT%x}"
+	MISH_ERROR_MSG=$(sed -E 's/^mi//' < "$MISH_ERR"; printf 'x')
+	MISH_ERROR_MSG="${MISH_ERROR_MSG%x}"
 	# Mish outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/mish_outfiles" &>/dev/null
 
@@ -73,9 +75,12 @@ run_test() {
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
 	rm -rf "$TESTER_DIR/bash_outfiles/"*
-	BASH_OUTPUT=$(echo -e "$tested" | bash 2>/dev/null)
+	BASH_ERR=$(mktemp)
+	BASH_OUTPUT=$(printf "%s" "$tested" | bash 2>"$BASH_ERR"; ret=$?; printf 'x'; exit $ret)
 	BASH_EXIT_CODE=$?
-	BASH_ERROR_MSG=$(trap '' PIPE && echo -e "$tested" | bash 2>&1 >/dev/null | sed -E 's/^ba//')
+	BASH_OUTPUT="${BASH_OUTPUT%x}"
+	BASH_ERROR_MSG=$(sed -E 's/^ba//' < "$BASH_ERR"; printf 'x')
+	BASH_ERROR_MSG="${BASH_ERROR_MSG%x}"
 	# Bash outfiles
 	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/bash_outfiles" &>/dev/null
 
@@ -84,11 +89,11 @@ run_test() {
 	echo -ne "\e[1;33mTest $total_tests: \e[m"
 
 	[[
-		"$MISH_OUTPUT" == "$BASH_OUTPUT"
-		&& "$MISH_EXIT_CODE" == "$BASH_EXIT_CODE"
-		&& "$MISH_ERROR_MSG" == "$BASH_ERROR_MSG"
-		&& -z "$OUTFILES_DIFF"
-	]]
+		"$MISH_OUTPUT" == "$BASH_OUTPUT" &&
+		"$MISH_EXIT_CODE" == "$BASH_EXIT_CODE" &&
+		"$MISH_ERROR_MSG" == "$BASH_ERROR_MSG" &&
+		-z "$OUTFILES_DIFF" ]]
+
 	is_test_success=$?
 
 	if [[ $is_test_success -eq 0 ]]; then
@@ -99,8 +104,8 @@ run_test() {
 	fi
 
 	echo -e "\e[2;3m$tested \e[m\n"
-	echo -e "\e[1;31mMISH [$MISH_EXIT_CODE]\n\e[m$MISH_OUTPUT"
-	echo -e "\e[1;32mBASH [$BASH_EXIT_CODE]\n\e[m$BASH_OUTPUT\n"
+	printf "\e[1;31mMISH [%s]\n\e[m%s" "$MISH_EXIT_CODE" "$MISH_OUTPUT"
+	printf "\e[1;32mBASH [%s]\n\e[m%s\n" "$BASH_EXIT_CODE" "$BASH_OUTPUT"
 
 	if [[ "$OUTFILES_DIFF" ]]; then
 		echo -e "$OUTFILES_DIFF"
@@ -111,8 +116,8 @@ run_test() {
 	fi
 
 	if [[ "$MISH_ERROR_MSG" || "$BASH_ERROR_MSG" ]]; then
-		echo -e "\e[1;31mMISH error\e[22;35m\n$MISH_ERROR_MSG\e[m"
-		echo -e "\e[1;32mBASH error\e[22;35m\n$BASH_ERROR_MSG\e[m\n"
+		printf "\e[1;31mMISH error\e[22;35m\n%s\e[m" "$MISH_ERROR_MSG"
+		printf "\e[1;32mBASH error\e[22;35m\n%s\e[m\n" "$BASH_ERROR_MSG"
 	fi
 
 	if [[ $is_test_success -eq 1 ]]; then
@@ -133,18 +138,16 @@ for testfile in "${test_lists[@]}"; do
 	echo -e "\e[1;30;46m $section_name \e[m\n"
 
 	tested=""
-	while IFS= read -r line ; do
-		if [[ "$line" == "###" ]]; then
+	while IFS= read -r line; do
+		if [[ "$line" == "#-"* ]]; then
 			run_test "$tested"
 			tested=""
-		# Skip comments
-		elif [[ "$line" =~ ^# ]]; then
-			continue
 		else
+			# tested: "line1\nline2\nline3"
 			tested="${tested:+$tested$NL}$line"
 		fi
-	done < "$testfile"
-	# Handle last test
+	done <"$testfile"
+	# Run last test
 	run_test "$tested"
 done
 

@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-t_env	*env_new(char *key, char *value, int is_exported)
+t_env	*new_env_var(char *key, char *value, int is_exported)
 {
 	t_env	*node;
 
@@ -26,25 +26,25 @@ t_env	*env_new(char *key, char *value, int is_exported)
 	return (node);
 }
 
-void	env_add_back(t_env **env, t_env *new)
+void	add_env_var_back(t_env **env, t_env *new)
 {
-	t_env	*tmp;
+	t_env	*last;
 
 	if (!*env)
 	{
 		*env = new;
 		return ;
 	}
-	tmp = *env;
-	while (tmp->next)
-		tmp = tmp->next;
-	tmp->next = new;
+	last = *env;
+	while (last->next)
+		last = last->next;
+	last->next = new;
 }
 
-// TODO: protect malloc errors
-t_env	*env_init(char **envp)
+t_env	*init_env(char **envp)
 {
 	t_env	*env;
+	t_env	*new;
 	char	*key;
 	char	*value;
 	char	*equal;
@@ -55,33 +55,20 @@ t_env	*env_init(char **envp)
 		equal = ft_strchr(*envp, '=');
 		key = ft_substr(*envp, 0, equal - *envp);
 		value = ft_strdup(equal + 1);
-		env_add_back(&env, env_new(key, value, 1));
+		new = new_env_var(key, value, 1);
+		add_env_var_back(&env, new);
 		envp++;
 	}
 	return (env);
 }
 
-void	env_clear(t_env *env)
-{
-	t_env	*tmp;
-
-	while (env)
-	{
-		tmp = env->next;
-		free(env->key);
-		free(env->value);
-		free(env);
-		env = tmp;
-	}
-}
-
-// TODO: last line is a bit uggly
-// TODO: error management ?
-void	env_set(t_env **env, char *key, char *value, int is_exported)
+// TODO: error handling (and further split if needed)
+void	set_env_var(t_env **env, char *key, char *value, int is_exported)
 {
 	t_env	*var;
+	t_env	*new;
 
-	var = get_env_variable(key, *env);
+	var = get_env_var(*env, key);
 	if (var)
 	{
 		free(var->value);
@@ -89,5 +76,6 @@ void	env_set(t_env **env, char *key, char *value, int is_exported)
 		var->is_exported |= is_exported;
 		return ;
 	}
-	env_add_back(env, env_new(ft_strdup(key), ft_strdup(value), is_exported));
+	new = new_env_var(ft_strdup(key), ft_strdup(value), is_exported);
+	add_env_var_back(env, new);
 }

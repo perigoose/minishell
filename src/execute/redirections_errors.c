@@ -31,6 +31,8 @@ int	err_redir_dup2(t_shell *shell)
 	return (0);
 }
 
+// Pas intelligent le concept de FAILURE ici
+// (ni meme d'avoir un return car on l'utilise pas vraiment comme exit code)
 int	err_redir_ambiguous(t_redir *redir, char **matches, t_shell *shell)
 {
 	ft_putstr_fd("mish: ", 2);

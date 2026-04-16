@@ -12,78 +12,84 @@
 
 #include "minishell.h"
 
+// TODO: Throw syntax errors (e.g. ls)
 // TODO: Prevent segfault with `()`
-// TODO: Multiple parentheses (2 or more) are arithmetic evaluations and are not supposed to work in minishell as well
-t_node	*parse_parentheses(t_token **token)
+// TODO: Multiple parentheses (2 or more) are arithmetic evaluations
+// 	     and are not supposed to work in minishell
+
+// node->left = left -> Old ast becomes left child
+t_node	*attach_pipe(t_token **token, t_node *left)
 {
 	t_node	*node;
 
+	node = new_node(NODE_PIPE);
+	if (!node)
+		return (free_ast(left), NULL);
+	node->left = left;
+	*token = (*token)->next;
+	node->right = parse_parentheses(token);
+	if (!node->right)
+		return (free_ast(node), NULL);
+	return (node);
+}
+
+t_node	*attach_and_or(t_token **token, t_node *left)
+{
+	t_node	*node;
+
+	if ((*token)->type == AND)
+		node = new_node(NODE_AND);
+	else
+		node = new_node(NODE_OR);
+	if (!node)
+		return(free_ast(left), NULL);
+	node->left = left;
+	*token = (*token)->next;
+	node->right = parse_pipeline(token);
+	if (!node->right)
+		return(free_ast(node), NULL);
+	return (node);
+}
+
+t_node	*parse_group(t_token **token)
+{
+	t_node	*inner;
+
+	*token = (*token)->next;
+	inner = parser(token);
+	if (!inner)
+		return (NULL);
+	if (!*token || (*token)->type != RIGHT_PAREN)
+		return (free_ast(inner), NULL);
+	*token = (*token)->next;
+	return (inner);
+}
+
+t_node	*parse_parentheses(t_token **token)
+{
 	if (*token && (*token)->type == LEFT_PAREN)
-	{
-		*token = (*token)->next;
-		node = parse_and_or(token);
-		if (!node)
-			return (NULL);
-		if (!*token || (*token)->type != RIGHT_PAREN)
-			return (NULL);
-		*token = (*token)->next;
-		return (node);
-	}
+		parse_group(token);
 	return (parse_simple_cmd(token));
 }
 
-// TODO: Throw parsing error in case of unfinished commands (e.g. `ls |`) ?
+// Return left (= root for next round)
 t_node	*parse_pipeline(t_token **token)
 {
 	t_node	*left;
-	t_node	*node;
 
 	left = parse_parentheses(token);
-	if (!left)
-		return (NULL);
-	while (*token && (*token)->type == PIPE)
-	{
-		node = new_node(NODE_PIPE);
-		if (!node)
-			return (NULL);
-		// Old tree becomes left child
-		node->left = left;
-		*token = (*token)->next;
-		// Parses the new command
-		node->right = parse_parentheses(token);
-		if (!node->right)
-			// TODO: free left
-			return (NULL);
-		// IMPORTANT: Left becomes the current node for the next round
-		left = node;
-	}
+	while (left && *token && (*token)->type == PIPE)
+		left = attach_pipe(token, left);
 	return (left);
 }
 
-t_node	*parse_and_or(t_token **token)
+// Return left (= root for next round)
+t_node	*parser(t_token **token)
 {
 	t_node	*left;
-	t_node	*node;
 
 	left = parse_pipeline(token);
-	if (!left)
-		return (NULL);
-	while (*token && ((*token)->type == AND || (*token)->type == OR))
-	{
-		if ((*token)->type == AND)
-			node = new_node(NODE_AND);
-		else
-			node = new_node(NODE_OR);
-		if (!node)
-			return (NULL);
-		node->left = left;
-		*token = (*token)->next;
-		node->right = parse_pipeline(token);
-		if (!node->right)
-			return (NULL);
-		// IMPORTANT: Left becomes the current node for the next round
-		left = node;
-	}
-	// Return left, as it is the root for the next round
+	while (left && *token && ((*token)->type == AND || (*token)->type == OR))
+		left = attach_and_or(token, left);
 	return (left);
 }

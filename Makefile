@@ -59,7 +59,7 @@ all: $(NAME)
 bonus: all
 
 $(NAME): $(LIBFT) $(OBJS)
-	@echo "\033[32m[LINKING] Build $@ binary:\033[m"
+	@echo "\033[1;32m[LINKING] Build $@ binary:\033[m"
 	$(CC) $(CFLAGS) $(INCLUDES) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
@@ -67,7 +67,7 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 	$(CC) $(CFLAGS) $(INCLUDES) -MMD -MP -c $< -o $@
 
 $(LIBFT):
-	@echo "\033[33mMake libft:\033[m"
+	@echo "\033[1;33mMake libft:\033[m"
 	$(MAKE) -C $(LIBFT_DIR) --silent $(if $(OPTIMIZED),OPTIMIZED=1) $(if $(DEBUG_OPTIMIZED),DEBUG_OPTIMIZED=1) $(if $(DEBUG),DEBUG=1) $(if $(SAN),SAN=1)
 
 opti:
@@ -87,15 +87,15 @@ san:
 	$(MAKE) SAN=1
 
 clean:
-	@echo "\033[31mclean:\033[m"
+	@echo "\033[1;31mclean:\033[m"
 	rm -rf $(OBJ_DIR)
-	@echo "\033[33mclean libft:\033[m"
+	@echo "\033[1;33mclean libft:\033[m"
 	$(MAKE) -C $(LIBFT_DIR) clean --silent
 
 fclean: clean
-	@echo "\033[31mfclean:\033[m"
+	@echo "\033[1;31mfclean:\033[m"
 	rm -rf $(NAME)
-	@echo "\033[33mfclean libft:\033[m"
+	@echo "\033[1;33mfclean libft:\033[m"
 	$(MAKE) -C $(LIBFT_DIR) fclean --silent
 
 re: fclean all

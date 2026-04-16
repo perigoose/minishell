@@ -11,6 +11,8 @@
 2. Add `set bracketed-paste-enabled off` to `~/.inputrc`. This is the config file for readline.
    This prevents bracketed paste, which is a feature not implemented in our minishell and prevent multi-line pasting.
 
+3. To run tests properly with `./tester/aa_tester.sh`, you need to add a symlink to minishell in your `.local/bin` first. (check if it's the same path on Linux)
+
 ## Resources
 
 ### Readings

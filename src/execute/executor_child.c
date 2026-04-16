@@ -43,10 +43,10 @@ static char	*resolve_path(char *cmd, t_env *env)
 
 	if (ft_strchr(cmd, '/'))
 		return (cmd);
-	path_var = get_env_variable_value("PATH", env);
+	path_var = get_env_var_value(env, "PATH");
 	if (!path_var)
 		return (NULL);
-	paths = ft_split(path_var + 5, ':');
+	paths = ft_split(path_var, ':');
 	if (!paths)
 		return (NULL);
 	path = select_first_valid_path(cmd, paths);

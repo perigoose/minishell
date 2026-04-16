@@ -12,50 +12,42 @@
 
 #include "minishell.h"
 
-char	*get_display_path(t_shell *shell)
+static char	*get_display_path(t_shell *shell)
 {
 	char	cwd[PATH_MAX];
 	char	*home;
 	int		home_len;
-	char	*relative_path;
 
 	if (!getcwd(cwd, sizeof(cwd)))
-		ft_strlcpy(cwd, "(error when retrieving current working directory)", 50);
-	home = get_env_variable_value("HOME", shell->env);
+		ft_strlcpy(cwd, ".", sizeof(cwd));
+	home = get_env_var_value(shell->env, "HOME");
 	if (!home)
 		return (ft_strdup(cwd));
 	home_len = ft_strlen(home);
-	if (!ft_strncmp(cwd, home, home_len))
-	{
-		relative_path = ft_strjoin("~", cwd + home_len);
-		return (relative_path);
-	}
-	// TODO: pourquoi ce chemin la? Il est pris dans quel cas ?
+	if (!ft_strncmp(cwd, home, home_len)
+		&& (cwd[home_len] == '/' || cwd[home_len] == '\0'))
+		return (ft_strjoin("~", cwd + home_len));
 	return (ft_strdup(cwd));
 }
 
-// OPTIONAL: Replace "minishell" by hostname
-// TODO: Utiliser un ft_strjoinfree a la place
 void	build_prompt(t_shell *shell)
 {
 	char	*user;
 	char	*cwd;
+	char	*prompt;
 
-	user = get_env_variable_value("USER", shell->env);
+	user = get_env_var_value(shell->env, "USER");
 	if (!user)
 		user = "user";
 	cwd = get_display_path(shell);
-	// TODO: Remove (this is just to test line numbers)
-	shell->prompt = ft_strjoin("\001\e[91m\002[", ft_itoa(shell->line_number));
-	// TODO: update to ft_strjoinfree?
-	shell->prompt = ft_strjoin(shell->prompt, "] \001\e[1;30;41m\002");
-	shell->prompt = ft_strjoin(shell->prompt, user);
-	shell->prompt = ft_strjoin(shell->prompt, "@minishell\001\e[22;33;49m\002 ");
-	shell->prompt = ft_strjoin(shell->prompt, cwd);
+	prompt = ft_strjoin("\001\e[1;30;41m\002", user);
+	prompt = ft_strjoinfree(prompt, "@minishell\001\e[22;33;49m\002 ", S1);
+	prompt = ft_strjoinfree(prompt, cwd, BOTH);
 	if (shell->exit_status)
 	{
-		shell->prompt = ft_strjoin(shell->prompt, "\001\e[31m\002 ");
-		shell->prompt = ft_strjoin(shell->prompt, ft_itoa(shell->exit_status));
+		prompt = ft_strjoinfree(prompt, "\001\e[31m\002 ", S1);
+		prompt = ft_strjoinfree(prompt, ft_itoa(shell->exit_status), BOTH);
 	}
-	shell->prompt = ft_strjoin(shell->prompt, "\001\e[m\002 $ ");
+	prompt = ft_strjoinfree(prompt, "\001\e[m\002 $ ", S1);
+	shell->prompt = prompt;
 }

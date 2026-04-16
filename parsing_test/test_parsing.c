@@ -120,7 +120,7 @@ int	main(int argc, char **argv)
 		print_tokens(tokens);
 		ft_putstr_fd("\n", 1);
 	}
-	ast = parse_and_or(&tokens);
+	ast = parser(&tokens);
 	if (ast)
 	{
 		ft_putendl_fd("\n\033[1;30;42m ABSTRACT SYNTAX TREE \033[m\n", 1);

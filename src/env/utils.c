@@ -12,90 +12,90 @@
 
 #include "minishell.h"
 
-t_env	*get_env_variable(char *key, t_env *env)
-{
-	int	key_len;
+// TODO: reorg fonctions dans env / env utils
 
-	key_len = ft_strlen(key);
+t_env	*get_env_var(t_env *env, char *key)
+{
+	int	len;
+
+	len = ft_strlen(key);
 	while (env)
 	{
-		if (!ft_strncmp(key, env->key, key_len + 1))
+		if (!ft_strncmp(key, env->key, len + 1))
 			return (env);
 		env = env->next;
 	}
 	return (NULL);
 }
 
-char	*get_env_variable_value(char *key, t_env *env)
+char	*get_env_var_value(t_env *env, char *key)
 {
 	t_env	*var;
 
-	var = get_env_variable(key, env);
+	var = get_env_var(env, key);
 	if (!var)
 		return (NULL);
 	return (var->value);
 }
 
-// NOTE: apparamment y'a de gravc bugs logiques ici
-// Pourquoi on passe par un tmp ?
+void	remove_env_var(t_env **env, char *key)
+{
+	t_env	*to_free;
+	int		len;
+
+	len = ft_strlen(key);
+	while (*env)
+	{
+		if (!ft_strncmp(key, (*env)->key, len + 1))
+		{
+			to_free = *env;
+			*env = (*env)->next;
+			free(to_free->key);
+			free(to_free->value);
+			free(to_free);
+			return ;
+		}
+		env = &(*env)->next;
+	}
+}
+
+int	count_exported_env_var(t_env *env)
+{
+	int		count;
+
+	count = 0;
+	while (env)
+	{
+		if (env->value && env->is_exported)
+			count++;
+		env = env->next;
+	}
+	return (count);
+}
+
+// This function is used to convert the linked list to an array,
+// in order to be able to use it in execve for child commands,
+// i.e to have environment variables available for child commands
 char	**env_list_to_array(t_env *env)
 {
-	t_env	*tmp;
 	char	**envp;
+	char	*joined_var;
 	int		i;
-	char	*joined;
 
-	i = 0;
-	tmp = env;
-	while (tmp)
-	{
-		i++;
-		tmp = tmp->next;
-	}
-	envp = malloc(sizeof(char *) * (i + 1));
+	envp = malloc(sizeof(char *) * (count_exported_env_var(env) + 1));
 	if (!envp)
 		return (NULL);
 	i = 0;
-	tmp = env;
-	while (tmp)
+	while (env)
 	{
-		// CHECK: Variables without tmp->value?
-		if (tmp->value && tmp->is_exported)
+		if (env->value && env->is_exported)
 		{
-			joined = ft_strjoin(tmp->key, "=");
-			envp[i] = ft_strjoin(joined, tmp->value);
-			free(joined);
+			joined_var = ft_strjoin(env->key, "=");
+			envp[i++] = ft_strjoin(joined_var, env->value);
+			free(joined_var);
 		}
-		i++;
-		tmp = tmp->next;
+		env = env->next;
 	}
 	envp[i] = NULL;
 	return (envp);
-}
-
-void	env_remove(t_env **env, char *var)
-{
-	t_env	*cur;
-	t_env	*prev;
-	int		var_len;
-
-	var_len = ft_strlen(var);
-	cur = *env;
-	prev = NULL;
-	while (cur)
-	{
-		if (ft_strncmp(cur->key, var, var_len) == 0)
-		{
-			if (prev)
-				prev->next = cur->next;
-			else
-				*env = cur->next;
-			free(cur->key);
-			free(cur->value);
-			free(cur);
-			return ;
-		}
-		prev = cur;
-		cur = cur->next;
-	}
 }

@@ -12,7 +12,33 @@
 
 #include "minishell.h"
 
-static int	has_eof_quotes(t_word_segment *segments)
+// pipe fd[1] (ecriture) : refcount = 1
+//   -> process A se termine, close(fd[1])
+//   -> refcount = 0
+//   -> kernel marque le pipe "plus d'ecrivain"
+//   -> prochain read(fd[0]) retourne 0
+//
+// Tant que refcount > 0, read() bloque — il attend des données.
+// C'est pour ça que dans minishell, si on ne ferme pas le bon côté du pipe
+// dans le parent ou l'enfant , ton process se retrouve bloqué indéfiniment.
+//
+// TODO: utiliser OPEN_MAX/RLIMIT_NOFILE ?
+
+// Cette fonction ne sert meme pas ici
+int	is_single_quoted(t_segment *segments)
+{
+	while (segments)
+	{
+		if (segments->quote_type == SINGLE_QUOTED)
+			return (1);
+		segments = segments->next;
+	}
+	return (0);
+}
+
+// If one of its segments is quoted
+// TODO: migrer ailleurs?
+static int	is_quoted(t_segment *segments)
 {
 	while (segments)
 	{
@@ -38,12 +64,12 @@ static t_redir	*new_redir(t_token *token)
 		redir->fd_org = 0;
 	if (redir->type == REDIR_OUT || redir->type == APPEND)
 		redir->fd_org = 1;
-	// TODO: protect for errors here (in case content has an invalid value)
-	if (token->content)
-		redir->fd_org = ft_atoi(token->content);
+	// TODO: peut-etre que le check >= 0 peut arriver directement plus tard ? Ou dans syntax !
+	if (token->fd >= 0)
+		redir->fd_org = token->fd;
 	redir->file = ft_strdup(token->next->content);
 	redir->is_eof_quoted = 0;
-	if (has_eof_quotes(token->next->segments))
+	if (is_quoted(token->next->segments))
 		redir->is_eof_quoted = 1;
 	return (redir);
 }
@@ -76,7 +102,7 @@ static int	append_redir(t_cmd *cmd, t_token *token)
 
 int	handle_redir_token(t_cmd *cmd, t_token **token)
 {
-	if (!(*token)->next || !is_word_or_quoted_token((*token)->next->type))
+	if (!(*token)->next || (*token)->next->type != WORD)
 	// TODO: We'll probably throw a parsing error here (like in bash or zsh)
 		return (0);
 	if (!append_redir(cmd, *token))

@@ -12,8 +12,17 @@
 
 #include "minishell.h"
 
-// TODO: Maybe rename theses utils as the name kind of conflicts with lexer function names
+// TODO: mettre dans token utils a la place de ast utils ? 
+// TODO: centraliser avec fonction suivante
 int	is_control_operator_token(int type)
+{
+	return (type == PIPE
+		|| type == AND
+		|| type == OR);
+}
+
+// TODO: Maybe rename theses utils as the name kind of conflicts with lexer function names
+int	is_control_operator_or_rparen_token(int type)
 {
 	return (type == PIPE
 		|| type == AND
@@ -27,13 +36,6 @@ int	is_redir_token(int type)
 		|| type == REDIR_OUT
 		|| type == HEREDOC
 		|| type == APPEND);
-}
-
-int	is_word_or_quoted_token(int type)
-{
-	return (type == WORD
-		|| type == SINGLE_QUOTED
-		|| type == DOUBLE_QUOTED);
 }
 
 t_node	*new_node(t_node_type type)
