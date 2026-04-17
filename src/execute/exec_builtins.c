@@ -26,19 +26,19 @@ int	is_builtin(char *cmd_name)
 static int	executor_builtin(t_cmd *cmd, t_shell *shell)
 {
 	if (!ft_strncmp("echo", cmd->argv[0], 5))
-		return (builtin_echo(cmd->argv));
+		return (my_echo(cmd->argv));
 	else if (!ft_strncmp("cd", cmd->argv[0], 3))
-		return (builtin_cd(shell, cmd));
+		return (my_cd(shell, cmd));
 	else if (!ft_strncmp("pwd", cmd->argv[0], 4))
-		return (builtin_pwd());
+		return (my_pwd());
 	else if (!ft_strncmp("export", cmd->argv[0], 7))
-		return (builtin_export(shell, cmd->argv));
+		return (my_export(shell, cmd->argv));
 	else if (!ft_strncmp("unset", cmd->argv[0], 6))
-		return (builtin_unset(shell, cmd->argv));
+		return (my_unset(shell, cmd->argv));
 	else if (!ft_strncmp("env", cmd->argv[0], 4))
-		return (builtin_env(shell));
+		return (my_env(shell));
 	else if (!ft_strncmp("exit", cmd->argv[0], 5))
-		return (builtin_exit(shell, cmd->argv));
+		return (my_exit(shell, cmd->argv));
 	return (1);
 }
 

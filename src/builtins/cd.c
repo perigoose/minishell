@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   builtin_cd.c                                       :+:      :+:    :+:   */
+/*   cd.c                                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 14:50:27 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/19 14:50:27 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/17 18:31:38 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,7 +53,7 @@ static char	*get_cd_path(t_shell *shell, t_cmd *cmd)
 	return (argv[1]);
 }
 
-int	builtin_cd(t_shell *shell, t_cmd *cmd)
+int	my_cd(t_shell *shell, t_cmd *cmd)
 {
 	char	*path;
 	char	cwd[PATH_MAX];

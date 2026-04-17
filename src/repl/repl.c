@@ -50,7 +50,7 @@ void	shell_repl(t_shell *shell)
 			line = read_line_non_interactive();
 		if (!line)
 		{
-			builtin_exit(shell, NULL);
+			my_exit(shell, NULL);
 			return ;
 		}
 		shell->line_number++;

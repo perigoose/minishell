@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   builtin_export.c                                   :+:      :+:    :+:   */
+/*   export.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 14:50:43 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/19 14:50:43 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/17 18:31:46 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,7 +61,7 @@ static void	export_mark(t_shell *shell, char *arg)
 		node->is_exported = 1;
 }
 
-int	builtin_export(t_shell *shell, char **argv)
+int	my_export(t_shell *shell, char **argv)
 {
 	int	status;
 

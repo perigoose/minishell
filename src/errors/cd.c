@@ -1,22 +1,23 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   builtin_cd_errors.c                                :+:      :+:    :+:   */
+/*   cd.c                                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 15:54:05 by lrussier          #+#    #+#             */
-/*   Updated: 2026/04/09 11:10:42 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/17 18:32:31 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	err_cd_too_many_arguments(t_shell *shell)
+// TODO: on est bien au niveau du code de retour ou peut mieux faire?
+void	*err_cd_null_directory(t_shell *shell)
 {
 	print_error_prefix(shell);
-	ft_putendl_fd("cd: too many arguments", 2);
-	return (2);
+	ft_putendl_fd("cd: null directory", 2);
+	return (NULL);
 }
 
 // TODO: find a better name
@@ -28,9 +29,9 @@ int	err_cd_perror(char **argv, t_shell *shell)
 	return (1);
 }
 
-void	*err_cd_null_directory(t_shell *shell)
+int	err_cd_too_many_arguments(t_shell *shell)
 {
 	print_error_prefix(shell);
-	ft_putendl_fd("cd: null directory", 2);
-	return (NULL);
+	ft_putendl_fd("cd: too many arguments", 2);
+	return (2);
 }

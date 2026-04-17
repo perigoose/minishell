@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   builtin_exit.c                                     :+:      :+:    :+:   */
+/*   exit.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 14:50:39 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/19 14:50:39 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/17 18:31:44 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,7 @@ static int	parse_exit_status(char *str, long long *exit_status)
 	return (SUCCESS);
 }
 
-int	builtin_exit(t_shell *shell, char **argv)
+int	my_exit(t_shell *shell, char **argv)
 {
 	long long	status;
 

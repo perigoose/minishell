@@ -44,10 +44,10 @@ static int	check_pair(t_token *prev, t_token *token, char *line, t_shell *sh)
 		if (!next || is_ctrl_op_or_rparen(next->type))
 			return (err_syntax(next, line, sh));
 		if (!is_valid_before_lparen(prev))
-			return (err_syntax_parens_usage(sh));
+			return (err_syntax_paren_usage(sh));
 	}
 	if (token->type == RIGHT_PAREN && !is_valid_after_rparen(next))
-		return (err_syntax_parens_usage(sh));
+		return (err_syntax_paren_usage(sh));
 	return (1);
 }
 

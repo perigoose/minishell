@@ -1,16 +1,28 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   redirections.c                                     :+:      :+:    :+:   */
+/*   redirs.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 15:28:15 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/24 15:36:55 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/17 18:34:49 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
+
+// pipe fd[1] (ecriture) : refcount = 1
+//   -> process A se termine, close(fd[1])
+//   -> refcount = 0
+//   -> kernel marque le pipe "plus d'ecrivain"
+//   -> prochain read(fd[0]) retourne 0
+//
+// Tant que refcount > 0, read() bloque — il attend des données.
+// C'est pour ça que dans minishell, si on ne ferme pas le bon côté du pipe
+// dans le parent ou l'enfant , ton process se retrouve bloqué indéfiniment.
+//
+// TODO: utiliser OPEN_MAX/RLIMIT_NOFILE ?
 
 static int	apply_heredoc_redir(t_redir *redir)
 {
@@ -98,7 +110,8 @@ int	handle_redirections(t_redir *redirs, t_shell *shell)
 		redirs->file = expanded;
 		if (expand_single_redir_wildcard(redirs, shell) == FAILURE)
 			return (FAILURE);
-		// TEST: If a file is called '&sthg', it should be fine because the shell will go with fd mode except if the filename is quoted !
+		// TEST: If a file is called '&sthg', it should be fine because the shell will
+		// 		 go with fd mode except if the filename is quoted !
 		// FIX: A heredoc could also meet this condition
 		if (redirs->file[0] == '&')
 			ret = apply_fd_redir(redirs);

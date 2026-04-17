@@ -50,9 +50,9 @@ void	print_tokens(t_token *tokens)
 	while (tokens)
 	{
 		// this test is invalid now I think
-		if (tokens->content && !is_redir_token(tokens->type))
+		if (tokens->content && !is_redir(tokens->type))
 			ft_printf("\033[31m%s\033[0m\n", tokens->content);
-		else if (tokens->content && is_redir_token(tokens->type))
+		else if (tokens->content && is_redir(tokens->type))
 			ft_printf("%s\033[1;33m%s\033[0m\n", tokens->content, get_token_name(tokens->type));
 		else
 			ft_printf("\033[1;33m%s\033[0m\n", get_token_name(tokens->type));

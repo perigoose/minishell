@@ -1,26 +1,21 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   builtin_pwd.c                                      :+:      :+:    :+:   */
+/*   unset.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/03/04 15:30:02 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/10 15:48:06 by lrussier         ###   ########.fr       */
+/*   Created: 2026/03/19 14:50:53 by lrussier          #+#    #+#             */
+/*   Updated: 2026/04/17 18:31:51 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	builtin_pwd(void)
+int	my_unset(t_shell *shell, char **argv)
 {
-	char	cwd[4096];
-
-	if (getcwd(cwd, sizeof(cwd)) == NULL)
-	{
-		perror("pwd");
-		return (1);
-	}
-	ft_putendl_fd(cwd, 1);
+	argv++;
+	while (*argv)
+		remove_env_var(&shell->env, *argv++);
 	return (0);
 }
