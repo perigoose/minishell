@@ -27,7 +27,9 @@ static int	parse_and_execute_line(char *line, t_shell *shell)
 	}
 	ast = parser(&tokens);
 	free_tokens(tokens);
-	if (!ast || !collect_heredocs(ast, shell))
+	if (!ast)
+		return (1);
+	if (!collect_heredocs(ast, shell))
 	{
 		free_ast(ast);
 		return (err_heredoc_tmp(shell));

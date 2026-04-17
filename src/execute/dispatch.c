@@ -16,16 +16,19 @@
 // NOTE: Builtins execute directly in the parent (no fork)
 int	execute_node(t_node *node, t_shell *shell)
 {
+	int	status;
+
 	// TODO: Is this fine and necessary?
 	if (!node)
-		return (1);
+		status = 1;
 	if (node->type == NODE_AND)
-		return (exec_and(node, shell));
+		status = exec_and(node, shell);
 	else if (node->type == NODE_OR)
-		return (exec_or(node, shell));
+		status = exec_or(node, shell);
 	else if (node->type == NODE_PIPE)
-		return (exec_pipeline(node, shell));
+		status = exec_pipeline(node, shell);
 	else if (node->type == NODE_CMD)
-		return (exec_command(node, shell));
-	return (1);
+		status = exec_command(node, shell);
+	shell->exit_status = status;
+	return (status);
 }

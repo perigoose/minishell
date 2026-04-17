@@ -30,7 +30,7 @@ int	is_ctrl_op_or_rparen(int type)
 		|| type == RIGHT_PAREN);
 }
 
-int	is_redir_token(int type)
+int	is_redir(int type)
 {
 	return (type == REDIR_IN
 		|| type == REDIR_OUT

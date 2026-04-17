@@ -47,7 +47,7 @@ int	err_syntax_invalid_token(t_token *token, t_shell *shell)
 int	err_syntax_parens_usage(t_shell *shell)
 {
 	print_error_prefix(shell);
-	ft_putendl_fd("parentheses can only group `&&' or `||' expressions", 2);
+	ft_putendl_fd("parentheses can only group `&&' or `||' sequences", 2);
 	return (0);
 }
 

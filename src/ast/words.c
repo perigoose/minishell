@@ -60,7 +60,7 @@ static int	grow_arrays(t_cmd *cmd, int len, t_token *token)
 	return (1);
 }
 
-int	handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token)
+int	add_word_to_cmd(t_cmd *cmd, t_token **token)
 {
 	int	len;
 

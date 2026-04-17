@@ -179,24 +179,21 @@ typedef struct s_shell
 
 // ast/branches.c
 t_node			*parser(t_token **token);
-t_node			*parse_parentheses(t_token **token);
-t_node			*parse_pipeline(t_token **token);
 
 // ast/leaves.c
 t_node			*parse_simple_cmd(t_token **token);
 
 // ast/redirs.c
-int				handle_redir_token(t_cmd *cmd, t_token **token);
-int				is_single_quoted(t_segment *segments);
+int				add_redir_to_cmd(t_cmd *cmd, t_token **token);
 
 // ast/utils.c
 int				is_ctrl_op(int type);
 int				is_ctrl_op_or_rparen(int type);
-int				is_redir_token(int type);
+int				is_redir(int type);
 t_node			*new_node(t_node_type type);
 
 // ast/words.c
-int				handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token);
+int				add_word_to_cmd(t_cmd *cmd, t_token **token);
 
 /* **************** */
 /*     builtins     */
@@ -316,9 +313,6 @@ int				is_pure_assignement(t_cmd *cmd);
 void			expand_argv(t_cmd *cmd, t_shell *shell);
 char			*expand_raw(char *str, t_shell *shell);
 
-// expansion/variables_expansion_utils.c
-int	was_quoted(t_cmd *cmd, int i);
-
 // expansion/wildcards_dir.c
 char			**get_wildcard_matches(char *pattern);
 
@@ -379,6 +373,10 @@ int			try_append(char **line, t_token *token);
 void			add_segment_back(t_segment **segments, t_segment *new);
 t_segment		*new_segment(char *str, t_quote_type quote_type);
 char			*join_segments(t_segment *segments);
+
+// lexer/segments_quotes.c
+int	is_quoted(t_segment *segments);
+int	was_quoted(t_cmd *cmd, int i);
 
 // lexer/words.c
 void			lex_word(char **line, t_token *new);
