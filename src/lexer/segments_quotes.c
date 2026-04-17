@@ -32,9 +32,9 @@ int	was_quoted(t_cmd *cmd, int i)
 {
 	t_segment	*seg;
 
-	if (!cmd->segment_array || !cmd->segment_array[i])
+	if (!cmd->seg_array || !cmd->seg_array[i])
 		return (0);
-	seg = cmd->segment_array[i];
+	seg = cmd->seg_array[i];
 	while (seg)
 	{
 		if (seg->quote_type != UNQUOTED)

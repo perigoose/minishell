@@ -56,6 +56,6 @@ void	free_cmd(t_cmd *cmd)
 {
 	free_array(cmd->argv);
 	free_redirs(cmd->redirs);
-	free_segment_array(cmd->segment_array);
+	free_segment_array(cmd->seg_array);
 	free(cmd);
 }

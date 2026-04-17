@@ -125,7 +125,8 @@ typedef struct s_cmd
 {
 	char			**argv;	// ['echo', '-n', NULL]
 	t_redir			*redirs;
-	t_segment		**segment_array;
+	// TODO: rename segv?
+	t_segment		**seg_array;
 }	t_cmd;
 
 // Nodes are:

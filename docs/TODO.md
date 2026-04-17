@@ -58,6 +58,13 @@ tester avec `echo ls | mish 2>&1` et `2>file
   opendir(dir_path), match base_pattern contre les entrees, prefixer les
   matchs avec dir_path.
 
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# Other / Passe finale
+- add_word_to_cmd/grow_arrays (ast/words.c) : algorithme O(n²).
+  Chaque ajout de mot realloc tout. Utiliser un dynamic array avec
+  capacite doublante pour passer en O(n). Pas critique tant que les
+  commandes sont courtes.
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
