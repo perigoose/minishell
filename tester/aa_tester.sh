@@ -3,6 +3,34 @@
 export MISH_DIR="$HOME/code/minishell"
 export TESTER_DIR="$MISH_DIR/tester"
 
+KEEP_GOING=0
+ONLY_FAILS=0
+
+while [[ $# -gt 0 ]]; do
+	case "$1" in
+		-k|--keep-going)
+			KEEP_GOING=1
+			shift
+			;;
+		-f|--only-fails)
+			ONLY_FAILS=1
+			shift
+			;;
+		-kf|-fk)
+			KEEP_GOING=1
+			ONLY_FAILS=1
+			shift
+			;;
+		-*)
+			echo -e "Usage: $(basename "$0") [-k|--keep-going] [-f|--only-fails] [test_name]" >&2
+			exit 1
+			;;
+		*)
+			break
+			;;
+	esac
+done
+
 # Run a specific test if the file name was specified
 if [[ $1 ]]; then
 	test_lists=("$TESTER_DIR/automated_tests/$1.sh")
@@ -86,15 +114,24 @@ run_test() {
 
 	OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mish_outfiles" "$TESTER_DIR/bash_outfiles")
 
-	echo -ne "\e[1;33mTest $total_tests: \e[m"
-
+	################################
+	##    DISPLAY TEST RESULTS    ##
+	################################
 	[[
 		"$MISH_OUTPUT" == "$BASH_OUTPUT" &&
 		"$MISH_EXIT_CODE" == "$BASH_EXIT_CODE" &&
 		"$MISH_ERROR_MSG" == "$BASH_ERROR_MSG" &&
-		-z "$OUTFILES_DIFF" ]]
+		-z "$OUTFILES_DIFF"
+	]]
 
 	is_test_success=$?
+
+	if [[ $ONLY_FAILS -eq 1 && $is_test_success -eq 0 ]]; then
+		((++total_passed))
+		return
+	fi
+
+	echo -ne "\e[1;33mTest $total_tests: \e[m"
 
 	if [[ $is_test_success -eq 0 ]]; then
 		echo -e "\e[1;30;102m OK \e[m"
@@ -120,7 +157,7 @@ run_test() {
 		printf "\e[1;32mBASH error\e[22;35m\n%s\e[m\n" "$BASH_ERROR_MSG"
 	fi
 
-	if [[ $is_test_success -eq 1 ]]; then
+	if [[ $is_test_success -eq 1 && $KEEP_GOING -eq 0 ]]; then
 		exit 1
 	fi
 

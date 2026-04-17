@@ -34,6 +34,7 @@
 - [ ] BR
 - [ ] Re-clean Claude: naming conventions (fonctions harmonisees, pluriel/singulier, ordre des arguments dans les fonctions)
 - [ ] Re-clean Claude: error handling (mostly malloc, ft_strjoins, itoa non proteges)
+- [ ] Harmonize exit codes in error functions (0, exit code...)
 - [ ] Tester (including mish_only and readme edge cases)
 - [ ] Check comments on the 2 PRs
 - [ ] Review README
@@ -71,6 +72,9 @@ tester avec `echo ls | mish 2>&1` et `2>file
 # Unexported variables
 
 - [ ] Test (in pipes, child vs. parent, if line displays in non-interactive mode (misht))
+- [ ] expand_raw (variables_expansion.c) : remplacer la boucle malloc/join/free
+  par un accumulateur (buffer dynamique) ou un ft_strjoin_char dans libft.
+  Actuellement : 1 malloc + 2 strjoin + 2 free par caractere de la string.
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

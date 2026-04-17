@@ -190,8 +190,8 @@ int				handle_redir_token(t_cmd *cmd, t_token **token);
 int				is_single_quoted(t_segment *segments);
 
 // ast/utils.c
-int				is_control_operator_token(int type);
-int				is_control_operator_or_rparen_token(int type);
+int				is_ctrl_op(int type);
+int				is_ctrl_op_or_rparen(int type);
 int				is_redir_token(int type);
 t_node			*new_node(t_node_type type);
 
@@ -266,7 +266,8 @@ int				err_cmd_is_dir(char *cmd_name, t_shell *shell);
 int				err_cmd_not_found(char *cmd_name, t_shell *shell);
 
 // errors/errors.c
-int				err_syntax_unsupported_character(t_token *token, t_shell *shell);
+int				err_syntax_invalid_token(t_token *token, t_shell *shell);
+int				err_syntax_parens_usage(t_shell *shell);
 void			print_error_prefix(t_shell *shell);
 int				err_syntax(t_token *token, char *line, t_shell *shell) ;
 int				err_heredoc_tmp(t_shell *shell);

@@ -12,36 +12,79 @@
 
 #include "minishell.h"
 
-// TODO: voir si je peux faire plus propre pour renvoyer l'erreur
-static int	check_token_pair(t_token *token, t_token *next, char *line, t_shell *shell)
+static int	is_valid_before_lparen(t_token *prev)
 {
+	return (!prev
+		|| prev->type == AND
+		|| prev->type == OR
+		|| prev->type == LEFT_PAREN);
+}
+
+static int	is_valid_after_rparen(t_token *next)
+{
+	return (!next
+		|| next->type == AND
+		|| next->type == OR
+		|| next->type == RIGHT_PAREN);
+}
+
+static int	check_pair(t_token *prev, t_token *token, char *line, t_shell *sh)
+{
+	t_token	*next;
+
+	next = token->next;
 	if (token->type == INVALID)
-		return (err_syntax_unsupported_character(token, shell), 0);
-	if (is_redir_token(token->type))
-		if (!next || next->type != WORD)
-			return (err_syntax(next, line, shell), 0);
-	if (is_control_operator_token(token->type))
-		if (!next || is_control_operator_or_rparen_token(next->type))
-			return (err_syntax(next, line, shell), 0);
-	if (token->type == LEFT_PAREN && next && next->type == RIGHT_PAREN)
-		return (err_syntax(next, line, shell), 0);
+		return (err_syntax_invalid_token(token, sh));
+	if (is_redir_token(token->type) && (!next || next->type != WORD))
+		return (err_syntax(next, line, sh));
+	if (is_ctrl_op(token->type) && (!next || is_ctrl_op_or_rparen(next->type)))
+		return (err_syntax(next, line, sh));
+	if (token->type == LEFT_PAREN)
+	{
+		if (!next || is_ctrl_op_or_rparen(next->type))
+			return (err_syntax(next, line, sh));
+		if (!is_valid_before_lparen(prev))
+			return (err_syntax_parens_usage(sh));
+	}
+	if (token->type == RIGHT_PAREN && !is_valid_after_rparen(next))
+		return (err_syntax_parens_usage(sh));
+	return (1);
+}
+
+static int	check_paren_balance(t_token *tokens, char *line, t_shell *shell)
+{
+	int	depth;
+
+	depth = 0;
+	while (tokens)
+	{
+		if (tokens->type == LEFT_PAREN)
+			depth++;
+		else if (tokens->type == RIGHT_PAREN && --depth < 0)
+			return (err_syntax(tokens, line, shell));
+		tokens = tokens->next;
+	}
+	if (depth != 0)
+		return (err_syntax(NULL, line, shell));
 	return (1);
 }
 
 int	syntax_check(t_token *tokens, char *line, t_shell *shell)
 {
+	t_token	*prev;
+
 	if (!tokens)
 		return (1);
-	// TODO: peut pas etre check directement dans la fonction suivante ?
-	if (is_control_operator_or_rparen_token(tokens->type))
-	{
-		err_syntax(tokens, line, shell);
+	if (is_ctrl_op_or_rparen(tokens->type))
+		return (err_syntax(tokens, line, shell));
+	if (!check_paren_balance(tokens, line, shell))
 		return (0);
-	}
+	prev = NULL;
 	while (tokens)
 	{
-		if (!check_token_pair(tokens, tokens->next, line, shell))
+		if (!check_pair(prev, tokens, line, shell))
 			return (0);
+		prev = tokens;
 		tokens = tokens->next;
 	}
 	return (1);

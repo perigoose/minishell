@@ -68,7 +68,7 @@ t_node	*parse_group(t_token **token)
 t_node	*parse_parentheses(t_token **token)
 {
 	if (*token && (*token)->type == LEFT_PAREN)
-		parse_group(token);
+		return (parse_group(token));
 	return (parse_simple_cmd(token));
 }
 

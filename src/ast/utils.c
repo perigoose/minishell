@@ -14,7 +14,7 @@
 
 // TODO: mettre dans token utils a la place de ast utils ? 
 // TODO: centraliser avec fonction suivante
-int	is_control_operator_token(int type)
+int	is_ctrl_op(int type)
 {
 	return (type == PIPE
 		|| type == AND
@@ -22,7 +22,7 @@ int	is_control_operator_token(int type)
 }
 
 // TODO: Maybe rename theses utils as the name kind of conflicts with lexer function names
-int	is_control_operator_or_rparen_token(int type)
+int	is_ctrl_op_or_rparen(int type)
 {
 	return (type == PIPE
 		|| type == AND

@@ -34,14 +34,21 @@ int	err_syntax(t_token *token, char *line, t_shell *shell)
 		print_error_prefix(shell);
 		ft_dprintf(2, "`%s'\n", line);
 	}
-	return (2);
+	return (0);
 }
 
-int	err_syntax_unsupported_character(t_token *token, t_shell *shell)
+int	err_syntax_invalid_token(t_token *token, t_shell *shell)
 {
 	print_error_prefix(shell);
 	ft_dprintf(2, "special character `%s' is not supported\n", token->content);
-	return (2);
+	return (0);
+}
+
+int	err_syntax_parens_usage(t_shell *shell)
+{
+	print_error_prefix(shell);
+	ft_putendl_fd("parentheses can only group `&&' or `||' expressions", 2);
+	return (0);
 }
 
 // TODO: Fix with the correct error

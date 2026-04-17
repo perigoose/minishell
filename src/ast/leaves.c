@@ -20,7 +20,7 @@ t_node	*parse_simple_cmd(t_token **token)
 	node = new_node(NODE_CMD);
 	if (!node)
 		return (NULL);
-	while (*token && !is_control_operator_or_rparen_token((*token)->type))
+	while (*token && !is_ctrl_op_or_rparen((*token)->type))
 	{
 		if (is_redir_token((*token)->type))
 		{
