@@ -43,7 +43,7 @@ static t_segment	*dup_segments(t_segment *src)
 	return (head);
 }
 
-static int	alloc_bigger_arrays(int len, char ***new_argv, t_segment ***new_segs)
+static int	alloc_new_arrays(int len, char ***new_argv, t_segment ***new_segs)
 {
 	*new_argv = malloc((len + 2) * sizeof(char *));
 	if (!*new_argv)
@@ -59,7 +59,7 @@ static int	grow_cmd_argv(t_cmd *cmd, int len, t_token *token)
 	char		**new_argv;
 	t_segment	**new_segs;
 
-	if (!alloc_bigger_arrays(len, &new_argv, &new_segs))
+	if (!alloc_new_arrays(len, &new_argv, &new_segs))
 		return (0);
 	if (len > 0)
 	{

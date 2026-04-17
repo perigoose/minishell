@@ -123,9 +123,8 @@ typedef struct s_redir
 // Commands (= leaves)
 typedef struct s_cmd
 {
-	char			**argv;	// ['echo', '-n', NULL]
+	char			**argv;
 	t_redir			*redirs;
-	// TODO: rename segv?
 	t_segment		**seg_array;
 }	t_cmd;
 
@@ -188,9 +187,6 @@ t_node			*parse_simple_cmd(t_token **token);
 int				add_redir_to_cmd(t_cmd *cmd, t_token **token);
 
 // utils.c
-int				is_ctrl_op(int type);
-int				is_ctrl_op_or_rparen(int type);
-int				is_redir(int type);
 t_node			*new_node(t_node_type type);
 
 // words.c
@@ -377,6 +373,11 @@ char			*join_segments(t_segment *segments);
 // segments_quotes.c
 int				is_quoted(t_segment *segments);
 int				was_quoted(t_cmd *cmd, int i);
+
+// token_utils.c
+int				is_ctrl_op(int type);
+int				is_ctrl_op_or_rparen(int type);
+int				is_redir(int type);
 
 // words.c
 void			lex_word(char **line, t_token *new);
