@@ -18,13 +18,11 @@ static int	parse_and_execute_line(char *line, t_shell *shell)
 {
 	t_token	*tokens;
 	t_node	*ast;
+	int		status;
 
 	tokens = lexer(line);
 	if (!syntax_check(tokens, line, shell))
-	{
-		free_tokens(tokens);
-		return (2);
-	}
+		return(free_tokens(tokens), 2);
 	ast = parser(&tokens);
 	free_tokens(tokens);
 	if (!ast)
@@ -34,7 +32,9 @@ static int	parse_and_execute_line(char *line, t_shell *shell)
 		free_ast(ast);
 		return (err_heredoc_tmp(shell));
 	}
-	return (execute_node(ast, shell));
+	status = exec_node(ast, shell);
+	free_ast(ast);
+	return (status);
 }
 
 // `line` is NULL when EOF.

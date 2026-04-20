@@ -19,7 +19,7 @@ static int	add_token_to_cmd(t_cmd *cmd, t_token **token)
 	return (add_word_to_cmd(cmd, token));
 }
 
-t_node	*parse_simple_cmd(t_token **token)
+t_node	*parse_cmd(t_token **token)
 {
 	t_node	*node;
 

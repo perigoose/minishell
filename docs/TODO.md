@@ -38,6 +38,10 @@
 - [ ] Review README
 
 --------------------------------------------------------------------------------------------------------------------------------------------
+
+TODO séparé : gérer vars temporaires dans exec_command/executor_child
+
+--------------------------------------------------------------------------------------------------------------------------------------------
 # Gros probleme
 
 ```c
@@ -65,6 +69,7 @@ tester avec `echo ls | mish 2>&1` et `2>file
   Chaque ajout de mot realloc tout. Utiliser un dynamic array avec
   capacite doublante pour passer en O(n). Pas critique tant que les
   commandes sont courtes.
+- Est-ce qu'on teste les "pure assignments"?
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -171,7 +176,7 @@ I am lost.
 - [ ] Volatile sig_atomic_t
 - [ ] Comprendre pourquoi on utilise readline (et pas GNL?)
 - [ ] A-t-on vraiment besoin de content ET segments?
-- [ ] AST logic
+- [ ] All AST logic
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

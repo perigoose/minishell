@@ -17,7 +17,7 @@ static t_node	*parse_parentheses(t_token **token)
 	t_node	*inner;
 
 	if (!*token || (*token)->type != LEFT_PAREN)
-		return (parse_simple_cmd(token));
+		return (parse_cmd(token));
 	*token = (*token)->next;
 	inner = parser(token);
 	if (!inner)

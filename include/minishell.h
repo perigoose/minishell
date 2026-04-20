@@ -181,7 +181,7 @@ typedef struct s_shell
 t_node			*parser(t_token **token);
 
 // leaves.c
-t_node			*parse_simple_cmd(t_token **token);
+t_node			*parse_cmd(t_token **token);
 
 // redirs.c
 int				add_redir_to_cmd(t_cmd *cmd, t_token **token);
@@ -277,13 +277,6 @@ int				err_syntax_paren_usage(t_shell *shell);
 /*     execute     */
 /* *************** */
 
-// assign.c
-void			exec_pure_assignements(t_cmd *cmd, t_shell *shell);
-int				is_pure_assignement(t_cmd *cmd);
-
-// dispatch.c
-int				execute_node(t_node *node, t_shell *shell);
-
 // exec_and_or.c
 int				exec_and(t_node *node, t_shell *shell);
 int				exec_or(t_node *node, t_shell *shell);
@@ -292,11 +285,18 @@ int				exec_or(t_node *node, t_shell *shell);
 int				is_builtin(char *cmd_name);
 int				exec_builtin_parent(t_cmd *cmd, t_shell *shell);
 
-// exec_command.c
-int				exec_command(t_node *node, t_shell *shell);
+// exec_cmd.c
+int				exec_cmd(t_node *node, t_shell *shell);
+
+// exec_node.c
+int				exec_node(t_node *node, t_shell *shell);
 
 // exec_pipeline.c
 int				exec_pipeline(t_node *node, t_shell *shell);
+
+// exec_pure_assignment.c
+int				exec_pure_assignment(t_cmd *cmd, t_shell *shell);
+int				is_pure_assignment(t_cmd *cmd);
 
 // executor_child.c
 int				executor_child(t_cmd *cmd, t_shell *shell);

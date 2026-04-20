@@ -52,11 +52,10 @@ static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd
 	//
 	// what if there is a command after the assignement ????
 	// on exit quand meme ?
-	if (is_pure_assignement(cmd))
-	{
-		exec_pure_assignements(cmd, shell);
-		exit(0);
-	}
+	// lucas du futur: bah ce serait pas un pure assignement mec....
+	// par contre il faut qu'on gere les commandes + assignement en effet
+	if (is_pure_assignment(cmd))
+		exit(exec_pure_assignment(cmd, shell));
 	// TODO: il faudra decaler argv ici si on a `a=1 cmd` pour aller a la commande
 	if (is_builtin(cmd->argv[0]))
 		exit(exec_builtin_parent(cmd, shell));

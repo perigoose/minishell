@@ -42,6 +42,7 @@ static int	executor_builtin(t_cmd *cmd, t_shell *shell)
 	return (1);
 }
 
+// Builtins execute directly in the parent (no fork)
 int	exec_builtin_parent(t_cmd *cmd, t_shell *shell)
 {
 	int	saved_stdin;
