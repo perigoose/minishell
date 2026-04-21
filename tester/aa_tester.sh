@@ -48,12 +48,14 @@ else
 		"$TESTER_DIR/automated_tests/syntax.sh"
 		"$TESTER_DIR/automated_tests/wildcard.sh"
 		"$TESTER_DIR/automated_tests/zz.sh"
+		"$TESTER_DIR/automated_tests/zz_yes.sh"
+		"$TESTER_DIR/automated_tests/zz_no.sh"
 	)
 fi
 
 chmod 000 "$TESTER_DIR/test_files/invalid_permission"
 
-dirs=("outfiles" "mish_outfiles" "bash_outfiles")
+dirs=("outfiles" "outfiles_mish" "outfiles_bash")
 for dir in "${dirs[@]}"; do
 	if [[ ! -d "$TESTER_DIR/$dir" ]]; then
 		mkdir "$TESTER_DIR/$dir"
@@ -88,7 +90,7 @@ run_test() {
 	##    MISH TESTS    ##
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
-	rm -rf "$TESTER_DIR/mish_outfiles/"*
+	rm -rf "$TESTER_DIR/outfiles_mish/"*
 	MISH_ERR=$(mktemp)
 	MISH_OUTPUT=$(printf "%s" "$tested" | mish 2>"$MISH_ERR"; ret=$?; printf 'x'; exit $ret)
 	MISH_EXIT_CODE=$?
@@ -96,13 +98,13 @@ run_test() {
 	MISH_ERROR_MSG=$(sed -E 's/^mi//' < "$MISH_ERR"; printf 'x')
 	MISH_ERROR_MSG="${MISH_ERROR_MSG%x}"
 	# Mish outfiles
-	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/mish_outfiles" &>/dev/null
+	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/outfiles_mish" &>/dev/null
 
 	######################
 	##    BASH TESTS    ##
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
-	rm -rf "$TESTER_DIR/bash_outfiles/"*
+	rm -rf "$TESTER_DIR/outfiles_bash/"*
 	BASH_ERR=$(mktemp)
 	BASH_OUTPUT=$(printf "%s" "$tested" | bash 2>"$BASH_ERR"; ret=$?; printf 'x'; exit $ret)
 	BASH_EXIT_CODE=$?
@@ -110,9 +112,9 @@ run_test() {
 	BASH_ERROR_MSG=$(sed -E 's/^ba//' < "$BASH_ERR"; printf 'x')
 	BASH_ERROR_MSG="${BASH_ERROR_MSG%x}"
 	# Bash outfiles
-	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/bash_outfiles" &>/dev/null
+	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/outfiles_bash" &>/dev/null
 
-	OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mish_outfiles" "$TESTER_DIR/bash_outfiles")
+	OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/outfiles_mish" "$TESTER_DIR/outfiles_bash")
 
 	################################
 	##    DISPLAY TEST RESULTS    ##
@@ -147,9 +149,9 @@ run_test() {
 	if [[ "$OUTFILES_DIFF" ]]; then
 		echo -e "$OUTFILES_DIFF"
 		echo -e "\e[31mMISH outfiles:"
-		cat "$TESTER_DIR/mish_outfiles/*"
+		cat "$TESTER_DIR/outfiles_mish/*"
 		echo -e "\e[32mBASH outfiles:"
-		cat "$TESTER_DIR/bash_outfiles/*"
+		cat "$TESTER_DIR/outfiles_bash/*"
 	fi
 
 	if [[ "$MISH_ERROR_MSG" || "$BASH_ERROR_MSG" ]]; then

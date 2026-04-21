@@ -30,6 +30,7 @@
 - [ ] Various fixes (see below)
 - [ ] Cleaning and leaks
 - [ ] Mettre les fonctions utiles pour le futur dans ma libft
+- [ ] Tester avec un malloc qui randomly fail
 - [ ] Re-clean Claude: naming conventions (fonctions harmonisees, pluriel/singulier, ordre des arguments dans les fonctions)
 - [ ] Re-clean Claude: error handling (mostly malloc, ft_strjoins, itoa non proteges)
 - [ ] Harmonize exit codes in error functions (0, exit code...)
@@ -40,6 +41,14 @@
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 TODO séparé : gérer vars temporaires dans exec_command/executor_child
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+TODO: Env var assignment prefix (e.g. `FOO=bar cmd args`)
+- Detect split in argv: [assigns...][cmd args...]
+- Copy shell->env, apply temp assigns, pass to execve via envp
+- Parent env unchanged
+- Location: exec_command + executor_child
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 # Gros probleme
