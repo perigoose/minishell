@@ -39,7 +39,7 @@ static int	parse_exit_status(char *str, long long *exit_status)
 	return (SUCCESS);
 }
 
-int	my_exit(t_shell *shell, char **argv)
+int	my_exit(char **argv, t_shell *shell)
 {
 	long long	status;
 

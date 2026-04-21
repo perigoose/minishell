@@ -16,12 +16,9 @@
 
 t_env	*get_env_var(t_env *env, char *key)
 {
-	int	len;
-
-	len = ft_strlen(key);
 	while (env)
 	{
-		if (!ft_strncmp(key, env->key, len + 1))
+		if (!ft_strcmp(key, env->key))
 			return (env);
 		env = env->next;
 	}
@@ -41,12 +38,10 @@ char	*get_env_var_value(t_env *env, char *key)
 void	remove_env_var(t_env **env, char *key)
 {
 	t_env	*to_free;
-	int		len;
 
-	len = ft_strlen(key);
 	while (*env)
 	{
-		if (!ft_strncmp(key, (*env)->key, len + 1))
+		if (!ft_strcmp(key, (*env)->key))
 		{
 			to_free = *env;
 			*env = (*env)->next;

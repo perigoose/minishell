@@ -12,17 +12,31 @@
 
 #include "minishell.h"
 
-void	print_error_prefix(t_shell *shell)
+void	print_mish_error_prefix(t_shell *shell)
 {
 	ft_putstr_fd("mish: ", 2);
 	if (!shell->is_interactive)
 		ft_dprintf(2, "line %d: ", shell->line_number);
 }
 
+int	err_export_invalid_identifier(char *arg, t_shell *shell)
+{
+	print_mish_error_prefix(shell);
+	ft_dprintf(2, "export: `%s': not a valid identifier\n", arg);
+	return (1);
+}
+
+int	err_perror(char *prefix, t_shell *shell)
+{
+	print_mish_error_prefix(shell);
+	perror(prefix);
+	return (1);
+}
+
 // TODO: Fix with the correct error
 int	err_heredoc_tmp(t_shell *shell)
 {
-	print_error_prefix(shell);
+	print_mish_error_prefix(shell);
 	ft_putendl_fd("heredoc error(TMP)", 2);
 	return (2);
 }

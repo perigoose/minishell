@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-int	my_unset(t_shell *shell, char **argv)
+int	my_unset(char **argv, t_shell *shell)
 {
 	argv++;
 	while (*argv)

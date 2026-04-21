@@ -58,8 +58,7 @@ static int	heredoc_read_loop(t_redir *redir, int write_fd, t_shell *shell, char 
 			err_heredoc_eof(shell, redir);
 			break ;
 		}
-		// la le + 1 y est
-		if (!ft_strncmp(line, redir->file, ft_strlen(redir->file) + 1))
+		if (!ft_strcmp(line, redir->file))
 		{
 			free(line);
 			break ;

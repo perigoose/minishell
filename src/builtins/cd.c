@@ -18,10 +18,7 @@ char	*get_home_path(t_shell *shell)
 
 	path = get_env_var_value(shell->env, "HOME");
 	if (!path)
-	{
-		ft_putendl_fd("mish: cd: HOME not set", 2);
-		return (NULL);
-	}
+		return (err_cd_home_not_set(shell), NULL);
 	return (path);
 }
 
@@ -31,10 +28,7 @@ char	*get_old_pwd_path(t_shell *shell)
 
 	path = get_env_var_value(shell->env, "OLDPWD");
 	if (!path)
-	{
-		ft_putendl_fd("mish: cd: OLDPWD not set", 2);
-		return (NULL);
-	}
+		return (err_cd_oldpwd_not_set(shell), NULL);
 	ft_putendl_fd(path, 1);
 	return (path);
 }
@@ -53,7 +47,9 @@ static char	*get_cd_path(t_shell *shell, t_cmd *cmd)
 	return (argv[1]);
 }
 
-int	my_cd(t_shell *shell, t_cmd *cmd)
+// TODO: a mon avis les 2 derniers perror envoient pas le bon argument
+// 		 faut peut etre revenir au truc de base
+int	my_cd(t_cmd *cmd, t_shell *shell)
 {
 	char	*path;
 	char	cwd[PATH_MAX];

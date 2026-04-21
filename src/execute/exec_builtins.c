@@ -14,31 +14,31 @@
 
 int	is_builtin(char *cmd_name)
 {
-	return (!ft_strncmp("echo", cmd_name, 5)
-		|| !ft_strncmp("cd", cmd_name, 3)
-		|| !ft_strncmp("pwd", cmd_name, 4)
-		|| !ft_strncmp("export", cmd_name, 7)
-		|| !ft_strncmp("unset", cmd_name, 6)
-		|| !ft_strncmp("env", cmd_name, 4)
-		|| !ft_strncmp("exit", cmd_name, 5));
+	return (!ft_strcmp("echo", cmd_name)
+		|| !ft_strcmp("cd", cmd_name)
+		|| !ft_strcmp("pwd", cmd_name)
+		|| !ft_strcmp("export", cmd_name)
+		|| !ft_strcmp("unset", cmd_name)
+		|| !ft_strcmp("env", cmd_name)
+		|| !ft_strcmp("exit", cmd_name));
 }
 
 static int	executor_builtin(t_cmd *cmd, t_shell *shell)
 {
-	if (!ft_strncmp("echo", cmd->argv[0], 5))
+	if (!ft_strcmp("echo", cmd->argv[0]))
 		return (my_echo(cmd->argv));
-	else if (!ft_strncmp("cd", cmd->argv[0], 3))
-		return (my_cd(shell, cmd));
-	else if (!ft_strncmp("pwd", cmd->argv[0], 4))
+	else if (!ft_strcmp("cd", cmd->argv[0]))
+		return (my_cd(cmd, shell));
+	else if (!ft_strcmp("pwd", cmd->argv[0]))
 		return (my_pwd());
-	else if (!ft_strncmp("export", cmd->argv[0], 7))
-		return (my_export(shell, cmd->argv));
-	else if (!ft_strncmp("unset", cmd->argv[0], 6))
-		return (my_unset(shell, cmd->argv));
-	else if (!ft_strncmp("env", cmd->argv[0], 4))
+	else if (!ft_strcmp("export", cmd->argv[0]))
+		return (my_export(cmd->argv, shell));
+	else if (!ft_strcmp("unset", cmd->argv[0]))
+		return (my_unset(cmd->argv, shell));
+	else if (!ft_strcmp("env", cmd->argv[0]))
 		return (my_env(shell));
-	else if (!ft_strncmp("exit", cmd->argv[0], 5))
-		return (my_exit(shell, cmd->argv));
+	else if (!ft_strcmp("exit", cmd->argv[0]))
+		return (my_exit(cmd->argv, shell));
 	return (1);
 }
 

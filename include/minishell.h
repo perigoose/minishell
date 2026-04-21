@@ -197,7 +197,7 @@ int				add_word_to_cmd(t_cmd *cmd, t_token **token);
 /* **************** */
 
 // cd.c
-int				my_cd(t_shell *shell, t_cmd *cmd);
+int				my_cd(t_cmd *cmd, t_shell *shell);
 
 // echo.c
 int				my_echo(char **argv);
@@ -206,11 +206,11 @@ int				my_echo(char **argv);
 int				my_env(t_shell *shell);
 
 // exit.c
-int				my_exit(t_shell *shell, char **argv);
+int				my_exit(char **argv, t_shell *shell);
 
 // export.c
 int				is_valid_identifier(char *str);
-int				my_export(t_shell *shell, char **argv);
+int				my_export(char **argv, t_shell *shell);
 
 // export_utils.c
 int				print_export(t_shell *shell);
@@ -219,7 +219,7 @@ int				print_export(t_shell *shell);
 int				my_pwd(void);
 
 // unset.c
-int				my_unset(t_shell *shell, char **argv);
+int				my_unset(char **argv, t_shell *shell);
 
 /* *********** */
 /*     env     */
@@ -246,8 +246,10 @@ void			remove_env_var(t_env **env, char *var);
 
 // cd.c
 void			*err_cd_null_directory(t_shell *shell);
-int				err_cd_perror(char **argv, t_shell *shell);
+int				err_cd_todo_find_a_better_name(char **argv, t_shell *shell);
 int				err_cd_too_many_arguments(t_shell *shell);
+int				err_cd_home_not_set(t_shell *shell);
+int				err_cd_oldpwd_not_set(t_shell *shell);
 
 // cmd.c
 int				err_cmd_is_dir(char *cmd_name, t_shell *shell);
@@ -256,8 +258,10 @@ int				err_cmd_no_such_file(char *cmd_name, t_shell *shell);
 int				err_cmd_not_found(char *cmd_name, t_shell *shell);
 
 // errors.c
-void			print_error_prefix(t_shell *shell);
+void			print_mish_error_prefix(t_shell *shell);
 int				err_heredoc_tmp(t_shell *shell);
+int				err_export_invalid_identifier(char *arg, t_shell *shell);
+int				err_perror(char *prefix, t_shell *shell);
 
 // exit.c
 int				err_exit_numeric_argument(char *arg, t_shell *shell);
