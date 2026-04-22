@@ -12,6 +12,21 @@
 
 #include "minishell.h"
 
+// if an assign is done before a command, it will be exported
+// to the child's process
+// Does not apply for builtins
+// TODO: je pense pas que cette fonction devrait etre ici car aussi utilisee dans pipe
+int	apply_assigns_to_env(t_env **env, char **assigns)
+{
+	int	i;
+
+	i = 0;
+	while (assigns && assigns[i])
+		if (!parse_and_set_env_var(env, assigns[i++], 1))
+			return (0);
+	return (1);
+}
+
 static char	*select_first_valid_path(char *cmd, char **paths)
 {
 	int		i;
@@ -74,10 +89,12 @@ int	executor_child(t_cmd *cmd, t_shell *shell)
 
 	// TODO: peut-etre plutot le mettre JUSTE avant le lancement de execve ?
 	sig_setup_child_signals();
-	if (handle_redirections(cmd->redirs, shell) == FAILURE)
+	if (!handle_redirections(cmd->redirs, shell))
 		exit(1);
 	// CHECK: Verifier les conditions necessaires en fonction de expand_argv
 	// CHECK: I check for "" because argv is not emptied?
+	if (!apply_assigns_to_env(&shell->env, cmd->assigns))
+		exit (1);
 	if (!cmd->argv || !cmd->argv[0] || !*cmd->argv[0])
 		exit(0);
 	path = resolve_path(cmd->argv[0], shell->env);

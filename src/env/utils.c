@@ -13,6 +13,7 @@
 #include "minishell.h"
 
 // TODO: reorg fonctions dans env / env utils
+// meme celles de env init
 
 t_env	*get_env_var(t_env *env, char *key)
 {
@@ -54,9 +55,25 @@ void	remove_env_var(t_env **env, char *key)
 	}
 }
 
+// for export
 int	count_exported_env_var(t_env *env)
 {
-	int		count;
+	int	count;
+
+	count = 0;
+	while(env)
+	{
+		if (env->is_exported)
+			count++;
+		env = env->next;
+	}
+	return (count);
+}
+
+// for exec (merge with above?)
+int	count_exported_non_null_env_var(t_env *env)
+{
+	int	count;
 
 	count = 0;
 	while (env)
@@ -71,13 +88,14 @@ int	count_exported_env_var(t_env *env)
 // This function is used to convert the linked list to an array,
 // in order to be able to use it in execve for child commands,
 // i.e to have environment variables available for child commands
+// Does not inclue variables with NULL value
 char	**env_list_to_array(t_env *env)
 {
 	char	**envp;
 	char	*joined_var;
 	int		i;
 
-	envp = malloc(sizeof(char *) * (count_exported_env_var(env) + 1));
+	envp = malloc(sizeof(char *) * (count_exported_non_null_env_var(env) + 1));
 	if (!envp)
 		return (NULL);
 	i = 0;

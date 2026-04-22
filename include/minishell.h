@@ -37,8 +37,6 @@
 
 # define LLONG_MAX	9223372036854775807LL
 # define BUF_SIZE	4096
-# define FAILURE	0
-# define SUCCESS	1
 # ifdef __APPLE__
 #  define PATH_MAX 	1024
 # elif __linux__
@@ -59,16 +57,16 @@ extern volatile sig_atomic_t	g_signal;
 
 typedef enum e_token_type
 {
-	WORD,			// ls, -la, file.txt
-	PIPE,			// |
-	AND,			// &&
-	OR,				// ||
-	LEFT_PAREN,		// (
-	RIGHT_PAREN,	// )
-	REDIR_IN,		// <
-	REDIR_OUT,		// >
-	HEREDOC,		// <<
-	APPEND,			// >>
+	WORD,
+	PIPE,
+	AND,
+	OR,
+	LEFT_PAREN,
+	RIGHT_PAREN,
+	REDIR_IN,
+	REDIR_OUT,
+	HEREDOC,
+	APPEND,
 	INVALID
 }	t_token_type;
 
@@ -80,7 +78,6 @@ typedef enum e_quote_type
 }	t_quote_type;
 
 // A segment is a part of a word (e.g. 'hello'1"world"2)
-// Several segments form a word
 typedef struct s_segment
 {
 	char				*str;
@@ -120,24 +117,17 @@ typedef struct s_redir
 	struct s_redir	*next;
 }	t_redir;
 
-// Commands (= leaves)
 typedef struct s_cmd
 {
 	char			**argv;
+	char			**assigns;
 	t_redir			*redirs;
 	t_segment		**seg_array;
 }	t_cmd;
 
 // Nodes are:
-// 		- operators -> branches (&&, ||, |)
-// 		- or commands -> leaves
-//
-//       &&
-//      /  \
-//    ls    |
-//         / \
-//      cat   grep
-//
+// 	- operators -> branches (&&, ||, |)
+// 	- or commands -> leaves
 typedef struct s_node
 {
 	t_node_type		type;
@@ -212,7 +202,7 @@ int				my_exit(char **argv, t_shell *shell);
 int				is_valid_identifier(char *str);
 int				my_export(char **argv, t_shell *shell);
 
-// export_utils.c
+// export_print.c
 int				print_export(t_shell *shell);
 
 // pwd.c
@@ -226,10 +216,9 @@ int				my_unset(char **argv, t_shell *shell);
 /* *********** */
 
 // init.c
-t_env			*new_env_var(char *key, char *value, int is_exported);
-void			add_env_var_back(t_env **env, t_env *new);
+int				set_env_var(t_env **env, char *key, char *value, int exported);
+int				parse_and_set_env_var(t_env **env, char *var, int is_exported);
 t_env			*init_env(char **envp);
-void			set_env_var(t_env **env, char *key, char *value, int exported);
 
 // prompt.c
 void			build_prompt(t_shell *shell);
@@ -239,6 +228,8 @@ t_env			*get_env_var(t_env *env, char *var);
 char			*get_env_var_value(t_env *env, char *var);
 char			**env_list_to_array(t_env *env);
 void			remove_env_var(t_env **env, char *var);
+int				count_exported_env_var(t_env *env);
+int				count_exported_non_null_env_var(t_env *env);
 
 /* ************** */
 /*     errors     */
@@ -246,7 +237,7 @@ void			remove_env_var(t_env **env, char *var);
 
 // cd.c
 void			*err_cd_null_directory(t_shell *shell);
-int				err_cd_todo_find_a_better_name(char **argv, t_shell *shell);
+int				err_cd_chdir(char **argv, t_shell *shell);
 int				err_cd_too_many_arguments(t_shell *shell);
 int				err_cd_home_not_set(t_shell *shell);
 int				err_cd_oldpwd_not_set(t_shell *shell);
@@ -290,7 +281,7 @@ int				is_builtin(char *cmd_name);
 int				exec_builtin_parent(t_cmd *cmd, t_shell *shell);
 
 // exec_cmd.c
-int				exec_cmd(t_node *node, t_shell *shell);
+int				exec_cmd(t_cmd *cmd, t_shell *shell);
 
 // exec_node.c
 int				exec_node(t_node *node, t_shell *shell);
@@ -298,11 +289,12 @@ int				exec_node(t_node *node, t_shell *shell);
 // exec_pipeline.c
 int				exec_pipeline(t_node *node, t_shell *shell);
 
-// exec_pure_assignment.c
-int				exec_pure_assignment(t_cmd *cmd, t_shell *shell);
-int				is_pure_assignment(t_cmd *cmd);
+// assigns.c
+int				exec_pure_assign(t_cmd *cmd, t_shell *shell);
+int				split_assigns(t_cmd *cmd);
 
 // executor_child.c
+int				apply_assigns_to_env(t_env **env, char **assigns);
 int				executor_child(t_cmd *cmd, t_shell *shell);
 
 // redirs.c
@@ -394,7 +386,7 @@ void			lex_word(char **line, t_token *new);
 void			shell_repl(t_shell *shell);
 
 // utils.c
-void			init_minishell(t_shell *shell, char **envp);
+int				init_minishell(t_shell *shell, char **envp);
 char			*read_line_interactive(t_shell *shell);
 char			*read_line_non_interactive(void);
 void			update_exit_status_with_signal(t_shell *shell);

@@ -26,8 +26,6 @@
 - [x] Handle tabs in lexer
 - [x] Update $SHLVL
 - [x] Syntax
-- [ ] Fix gros probleme
-- [ ] Various fixes (see below)
 - [ ] Cleaning and leaks
 - [ ] Les multiples checks !cmd etc. qui sont trop nombreux et pas clair pour moi
 - [ ] Mettre les fonctions utiles pour le futur dans ma libft
@@ -41,17 +39,6 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-TODO séparé : gérer vars temporaires dans exec_command/executor_child
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-TODO: Env var assignment prefix (e.g. `FOO=bar cmd args`)
-- Detect split in argv: [assigns...][cmd args...]
-- Copy shell->env, apply temp assigns, pass to execve via envp
-- Parent env unchanged
-- Location: exec_command + executor_child
-
---------------------------------------------------------------------------------------------------------------------------------------------
 # Gros probleme
 
 ```c
@@ -75,6 +62,7 @@ tester avec `echo ls | mish 2>&1` et `2>file
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Other / Passe finale
+
 - add_word_to_cmd/grow_arrays (ast/words.c) : algorithme O(n²).
   Chaque ajout de mot realloc tout. Utiliser un dynamic array avec
   capacite doublante pour passer en O(n). Pas critique tant que les

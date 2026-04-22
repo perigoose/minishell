@@ -49,7 +49,23 @@ exit, etc.) affect the parent shell, which differs from bash.
 
 ## Known limitations
 
-- Variable assignments prefixing a builtin leak into the shell's env.
-  Example: `FOO=bar export` will leave `FOO` defined afterwards.
-  Bash scopes these to the builtin invocation only. Rarely used in practice,
-  fix requires save/restore logic around the builtin call.
+Variable assignments prefixing a builtin are not applied when the builtin runs
+directly in the shell (no pipe).
+Example:
+
+```sh
+FOO=bar export FOO
+# mish: FOO unset
+# bash: FOO="bar"
+```
+
+This is a deliberate simplification to avoid polluting the shell's environment.
+A proper fix would require save/restore logic around the builtin invocation.
+
+In pipes and for external commands, prefix assignments work correctly:
+
+```sh
+FOO=bar env | grep FOO
+# both shells: FOO=bar
+
+```

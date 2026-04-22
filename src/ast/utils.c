@@ -20,6 +20,7 @@ static t_cmd	*new_cmd(void)
 	if (!cmd)
 		return (NULL);
 	cmd->argv = NULL;
+	cmd->assigns = NULL;
 	cmd->redirs = NULL;
 	cmd->seg_array = NULL;
 	return (cmd);

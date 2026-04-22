@@ -26,7 +26,7 @@ int	exec_node(t_node *node, t_shell *shell)
 	else if (node->type == NODE_PIPE)
 		status = exec_pipeline(node, shell);
 	else
-		status = exec_cmd(node, shell);
+		status = exec_cmd(node->cmd, shell);
 	shell->exit_status = status;
 	return (status);
 }

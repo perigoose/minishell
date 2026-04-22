@@ -12,6 +12,10 @@
 
 #include "minishell.h"
 
+// Valid identifiers are:
+// "foo"
+// "foo=bar"
+// "foo="
 int	is_valid_identifier(char *str)
 {
 	if (!str || !*str)
@@ -28,40 +32,16 @@ int	is_valid_identifier(char *str)
 	return (1);
 }
 
-static void	err_export(char *arg, t_shell *shell)
+static int	handle_export_arg(char *arg, t_shell *shell)
 {
-	ft_putstr_fd("mish: ", 2);
-	if (!shell->is_interactive)
-		ft_dprintf(2, "line %d: ", shell->line_number);
-	ft_dprintf(2, "export: `%s': not a valid identifier\n", arg);
+	if (!is_valid_identifier(arg))
+		return (err_export_invalid_identifier(arg, shell));
+	if (!parse_and_set_env_var(&shell->env, arg, 1))
+		return (err_perror("export", shell));
+	return (0);
 }
 
-// There is some duplication with env_init...
-static void	export_assign(t_shell *shell, char *arg)
-{
-	char	*equal;
-	char	*key;
-	char	*value;
-
-	equal = ft_strchr(arg, '=');
-	key = ft_substr(arg, 0, equal - arg);
-	value = ft_strdup(equal + 1);
-	set_env_var(&shell->env, key, value, 1);
-	free(key);
-	free(value);
-}
-
-// Why mark ?
-static void	export_mark(t_shell *shell, char *arg)
-{
-	t_env	*node;
-
-	node = get_env_var(shell->env, arg);
-	if (node)
-		node->is_exported = 1;
-}
-
-int	my_export(t_shell *shell, char **argv)
+int	my_export(char **argv, t_shell *shell)
 {
 	int	status;
 
@@ -70,17 +50,7 @@ int	my_export(t_shell *shell, char **argv)
 	argv++;
 	status = 0;
 	while (*argv)
-	{
-		if (!is_valid_identifier(*argv))
-		{
-			err_export(*argv, shell);
+		if (handle_export_arg(*argv++, shell))
 			status = 1;
-		}
-		else if (ft_strchr(*argv, '='))
-			export_assign(shell, *argv);
-		else
-			export_mark(shell, *argv);
-		argv++;
-	}
 	return (status);
 }

@@ -45,6 +45,8 @@ static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd
 	}
 	cmd = (t_cmd *)cmd_list->content;
 	expand_argv(cmd, shell);
+	if (!split_assigns(cmd))
+		exit (1);
 	// NOTE: Pour `a=1 echo b`, bash assigne a=1 temporairement puis exécute echo b.
 	// Pour un minishell classique, si is_pure_assignment est faux, on passe directement à la commande.
 	// L'assignation est alors traitée comme un argument invalide de la commande.
@@ -54,8 +56,10 @@ static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd
 	// on exit quand meme ?
 	// lucas du futur: bah ce serait pas un pure assignement mec....
 	// par contre il faut qu'on gere les commandes + assignement en effet
-	if (is_pure_assignment(cmd))
-		exit(exec_pure_assignment(cmd, shell));
+	if (!apply_assigns_to_env(&shell->env, cmd->assigns))
+		exit (1);
+	if (cmd->assigns && (!cmd->argv || !cmd->argv[0]))
+		exit(0);
 	// TODO: il faudra decaler argv ici si on a `a=1 cmd` pour aller a la commande
 	if (is_builtin(cmd->argv[0]))
 		exit(exec_builtin_parent(cmd, shell));
