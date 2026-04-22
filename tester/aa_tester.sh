@@ -140,7 +140,7 @@ run_test() {
 		echo -e "\e[1;30;101m FAIL \e[m"
 	fi
 
-	echo -e "\e[2;3m$tested \e[m\n"
+	printf "\e[2;3m%s \e[m\n" "$tested"
 	printf "\e[1;31mMISH [%s]\n\e[m%s" "$MISH_EXIT_CODE" "$MISH_OUTPUT"
 	printf "\e[1;32mBASH [%s]\n\e[m%s\n" "$BASH_EXIT_CODE" "$BASH_OUTPUT"
 
@@ -189,6 +189,9 @@ for testfile in "${test_lists[@]}"; do
 done
 
 if [[ "$total_passed" == "$total_tests" ]]; then
-	echo -e "\n\e[1;30;102m SUCCESS \e[m ($total_passed/$total_tests)\n"
+	echo -e "\n\e[1;30;102m SUCCESS \e[49;92m ($total_passed/$total_tests)\n"
 	exit 0
+else
+	echo -e "\n\e[1;30;101m FAILURE \e[49;91m ($total_passed/$total_tests)\n"
+	exit 1
 fi
