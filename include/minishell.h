@@ -252,7 +252,7 @@ int				err_cmd_not_found(char *cmd_name, t_shell *shell);
 void			print_mish_error_prefix(t_shell *shell);
 int				err_heredoc_tmp(t_shell *shell);
 int				err_export_invalid_identifier(char *arg, t_shell *shell);
-int				err_perror(char *prefix, t_shell *shell);
+int				err_perror(char *s, t_shell *shell);
 
 // exit.c
 int				err_exit_numeric_argument(char *arg, t_shell *shell);
@@ -294,7 +294,7 @@ int				exec_pure_assign(t_cmd *cmd, t_shell *shell);
 int				split_assigns(t_cmd *cmd);
 
 // executor_child.c
-int				apply_assigns_to_env(t_env **env, char **assigns);
+int				apply_assigns_to_env(t_env **env, char **assigns, int exported);
 int				executor_child(t_cmd *cmd, t_shell *shell);
 
 // redirs.c
