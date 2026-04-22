@@ -28,8 +28,8 @@
 - [x] Syntax
 - [ ] Fix gros probleme
 - [ ] Various fixes (see below)
-- [ ] Les multiples checks !cmd etc. qui sont trop nombreux et pas clair pour moi
 - [ ] Cleaning and leaks
+- [ ] Les multiples checks !cmd etc. qui sont trop nombreux et pas clair pour moi
 - [ ] Mettre les fonctions utiles pour le futur dans ma libft
 - [ ] Tester avec un malloc qui randomly fail
 - [ ] Re-clean Claude: naming conventions (fonctions harmonisees, pluriel/singulier, ordre des arguments dans les fonctions)
@@ -161,7 +161,6 @@ I am lost.
 - [ ] Clean code
 - [ ] Improve function names (e.g. `handle...`)
 - [ ] Choose `if (function(arg) == FAILURE)` or `if (!function(arg))`
-- [ ] Choose SUCCESS/FAILURE or 1/0
 - [ ] Protect all mallocs
 - [ ] Clean exit statuses
 - [ ] Leaks

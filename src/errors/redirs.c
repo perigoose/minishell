@@ -23,7 +23,7 @@ int	err_redir_ambiguous(t_redir *redir, char **matches, t_shell *shell)
 		ft_dprintf(2, "line %d: ", shell->line_number);
 	ft_dprintf(2, "%s: ambiguous redirect\n", redir->file);
 	free_array(matches);
-	return (FAILURE);
+	return (0);
 }
 
 int	err_redir_dup2(t_shell *shell)

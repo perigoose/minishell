@@ -129,9 +129,9 @@ static int	wait_heredoc(pid_t pid, int readfd, int countfd[2], t_shell *shell)
 	if (WIFSIGNALED(status))
 	{
 		close(readfd);
-		return (FAILURE);
+		return (0);
 	}
-	return (SUCCESS);
+	return (1);
 }
 
 // Forking the heredoc prevents the pipe full buffer issue
@@ -145,7 +145,7 @@ static int	handle_heredoc_interactive(t_redir *redir, t_shell *shell)
 	if (pipe(pipefd) == -1 || pipe(countfd) == -1)
 	{
 		perror("pipe");
-		return (FAILURE);
+		return (0);
 	}
 	pid = fork_heredoc(redir, pipefd, countfd, shell);
 	if (pid == -1)
@@ -154,12 +154,12 @@ static int	handle_heredoc_interactive(t_redir *redir, t_shell *shell)
 		close(pipefd[1]);
 		close(countfd[0]);
 		close(countfd[1]);
-		return (FAILURE);
+		return (0);
 	}
-	if (wait_heredoc(pid, pipefd[0], countfd, shell) == FAILURE)
-		return (FAILURE);
+	if (wait_heredoc(pid, pipefd[0], countfd, shell) == 0)
+		return (0);
 	redir->heredoc_fd = pipefd[0];
-	return (SUCCESS);
+	return (1);
 }
 
 /* *********************** */
@@ -174,13 +174,13 @@ static int	handle_heredoc_non_interactive(t_redir *redir, t_shell *shell)
 	if (pipe(pipefd) == -1)
 	{
 		perror("pipe");
-		return (FAILURE);
+		return (0);
 	}
 	count = heredoc_read_loop(redir, pipefd[1], shell, read_line_non_interactive);
 	close(pipefd[1]);
 	shell->line_number += count;
 	redir->heredoc_fd = pipefd[0];
-	return(SUCCESS);
+	return(1);
 }
 
 /* **************** */
@@ -199,19 +199,19 @@ int	collect_heredocs(t_node *node, t_shell *shell)
 	t_redir	*redir;
 
 	if (!node)
-		return (SUCCESS);
+		return (1);
 	if (node->type == NODE_CMD)
 	{
 		redir = node->cmd->redirs;
 		while (redir)
 		{
-			if (redir->type == HEREDOC && handle_heredoc(redir, shell) == FAILURE)
-				return (FAILURE);
+			if (redir->type == HEREDOC && handle_heredoc(redir, shell) == 0)
+				return (0);
 			redir = redir->next;
 		}
-		return (SUCCESS);
+		return (1);
 	}
-	if (collect_heredocs(node->left, shell) == FAILURE)
-		return (FAILURE);
+	if (collect_heredocs(node->left, shell) == 0)
+		return (0);
 	return (collect_heredocs(node->right, shell));
 }

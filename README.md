@@ -46,3 +46,10 @@ exit, etc.) affect the parent shell, which differs from bash.
 ## AI USE
 
 [TO COMPLETE]
+
+## Known limitations
+
+- Variable assignments prefixing a builtin leak into the shell's env.
+  Example: `FOO=bar export` will leave `FOO` defined afterwards.
+  Bash scopes these to the builtin invocation only. Rarely used in practice,
+  fix requires save/restore logic around the builtin call.

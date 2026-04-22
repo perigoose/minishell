@@ -26,10 +26,10 @@ int	err_export_invalid_identifier(char *arg, t_shell *shell)
 	return (1);
 }
 
-int	err_perror(char *prefix, t_shell *shell)
+int	err_perror(char *s, t_shell *shell)
 {
 	print_mish_error_prefix(shell);
-	perror(prefix);
+	perror(s);
 	return (1);
 }
 

@@ -47,8 +47,6 @@ static char	*get_cd_path(t_shell *shell, t_cmd *cmd)
 	return (argv[1]);
 }
 
-// TODO: a mon avis les 2 derniers perror envoient pas le bon argument
-// 		 faut peut etre revenir au truc de base
 int	my_cd(t_cmd *cmd, t_shell *shell)
 {
 	char	*path;
@@ -61,9 +59,11 @@ int	my_cd(t_cmd *cmd, t_shell *shell)
 		return (1);
 	getcwd(cwd, PATH_MAX);
 	if (chdir(path) == -1)
-		return (err_cd_perror(cmd->argv, shell));
-	set_env_var(&shell->env, "OLDPWD", cwd, 1);
+		return (err_cd_chdir(cmd->argv, shell));
+	if (!set_env_var(&shell->env, "OLDPWD", cwd, 1))
+		return (err_perror("cd", shell));
 	getcwd(cwd, PATH_MAX);
-	set_env_var(&shell->env, "PWD", cwd, 1);
+	if (!set_env_var(&shell->env, "PWD", cwd, 1))
+		return (err_perror("cd", shell));
 	return (0);
 }

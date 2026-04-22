@@ -20,9 +20,7 @@ void	*err_cd_null_directory(t_shell *shell)
 	return (NULL);
 }
 
-// TODO: find better name car c'est pas un perror classique mais un perror sur argv
-// probablement un file not found ou jspquoi
-int	err_cd_todo_find_a_better_name(char **argv, t_shell *shell)
+int	err_cd_chdir(char **argv, t_shell *shell)
 {
 	print_mish_error_prefix(shell);
 	ft_putstr_fd("cd: ", 2);
