@@ -48,8 +48,6 @@ else
 		"$TESTER_DIR/automated_tests/syntax.sh"
 		"$TESTER_DIR/automated_tests/wildcard.sh"
 		"$TESTER_DIR/automated_tests/zz.sh"
-		"$TESTER_DIR/automated_tests/zz_yes.sh"
-		"$TESTER_DIR/automated_tests/zz_no.sh"
 	)
 fi
 

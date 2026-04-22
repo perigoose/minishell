@@ -28,6 +28,7 @@
 - [x] Syntax
 - [ ] Fix gros probleme
 - [ ] Various fixes (see below)
+- [ ] Les multiples checks !cmd etc. qui sont trop nombreux et pas clair pour moi
 - [ ] Cleaning and leaks
 - [ ] Mettre les fonctions utiles pour le futur dans ma libft
 - [ ] Tester avec un malloc qui randomly fail
