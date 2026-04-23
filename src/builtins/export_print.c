@@ -64,16 +64,16 @@ static void	print_var(t_env *var)
 		ft_printf("declare -x %s\n", var->key);
 }
 
-int	print_export(t_shell *shell)
+int	print_export(t_sh *sh)
 {
 	t_env	**arr;
 	int		count;
 	int		i;
 
-	count = count_exported_env_var(shell->env);
-	arr = build_array(shell->env, count);
+	count = count_exported_env_var(sh->env);
+	arr = build_array(sh->env, count);
 	if (!arr)
-		return (err_perror("export", shell));
+		return (err_perror("export", sh));
 	sort_array(arr, count);
 	i = -1;
 	while (++i < count)

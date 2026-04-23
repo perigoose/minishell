@@ -12,11 +12,11 @@
 
 #include "minishell.h"
 
-int	my_env(t_shell *shell)
+int	my_env(t_sh *sh)
 {
 	t_env	*current;
 
-	current = shell->env;
+	current = sh->env;
 	while (current)
 	{
 		if (current->value && current->is_exported)

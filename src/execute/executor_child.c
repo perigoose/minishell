@@ -82,31 +82,31 @@ static int	is_directory(const char *path)
 // CHECK: Check nulls, empty... (cmd->argv, cmd->argv[0]) ?
 // CHECK: Do we really need to recheck the path in this function?
 // TODO: many leaks? Do we care as we are in a child process and the OS will free everything at exit ?
-int	executor_child(t_cmd *cmd, t_shell *shell)
+int	executor_child(t_cmd *cmd, t_sh *sh)
 {
 	char	*path;
 	char	**envp;
 
 	// TODO: peut-etre plutot le mettre JUSTE avant le lancement de execve ?
 	sig_setup_child_signals();
-	if (!handle_redirections(cmd->redirs, shell))
+	if (!handle_redirections(cmd->redirs, sh))
 		exit(1);
 	// CHECK: Verifier les conditions necessaires en fonction de expand_argv
 	// CHECK: I check for "" because argv is not emptied?
-	if (!apply_assigns_to_env(&shell->env, cmd->assigns, 0))
+	if (!apply_assigns_to_env(&sh->env, cmd->assigns, 0))
 		exit (1);
 	if (!cmd->argv || !cmd->argv[0] || !*cmd->argv[0])
 		exit(0);
-	path = resolve_path(cmd->argv[0], shell->env);
+	path = resolve_path(cmd->argv[0], sh->env);
 	if (!path)
-		exit(err_cmd_not_found(cmd->argv[0], shell));
+		exit(err_cmd_not_found(cmd->argv[0], sh));
 	if (is_directory(path))
-		exit(err_cmd_is_dir(cmd->argv[0], shell));
+		exit(err_cmd_is_dir(cmd->argv[0], sh));
 	if (access(path, F_OK) == -1)
-		exit(err_cmd_no_such_file(cmd->argv[0], shell));
+		exit(err_cmd_no_such_file(cmd->argv[0], sh));
 	if (access(path, X_OK) == -1)
-		exit(err_cmd_no_permission(cmd->argv[0], shell));
-	envp = env_list_to_array(shell->env);
+		exit(err_cmd_no_permission(cmd->argv[0], sh));
+	envp = env_list_to_array(sh->env);
 	execve(path, cmd->argv, envp);
 	// CHECK: When do we enter here ? Is it a 126 ?
 	perror("execve");

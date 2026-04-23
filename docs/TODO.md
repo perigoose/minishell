@@ -34,6 +34,7 @@
 - [ ] Re-clean Claude: error handling (mostly malloc, ft_strjoins, itoa non proteges)
 - [ ] Harmonize exit codes in error functions (0, exit code...)
 - [ ] Tester (including mish_only and readme edge cases)
+- [ ] Check all file names and function declarations in minishell.h
 - [ ] Check comments on the 2 PRs
 - [ ] Review README
 
@@ -173,7 +174,10 @@ I am lost.
 - [ ] Volatile sig_atomic_t
 - [ ] Comprendre pourquoi on utilise readline (et pas GNL?)
 - [ ] A-t-on vraiment besoin de content ET segments?
+- [ ] Ordre lexing des tokens (notamment une pipeline)
 - [ ] All AST logic
+- [ ] Env logic
+- [ ] Journey of the different fds in execute functions (with the fd table)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

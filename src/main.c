@@ -16,17 +16,17 @@ volatile sig_atomic_t	g_signal = 0;
 
 int	main(int argc, char **argv, char **envp)
 {
-	t_shell	shell;
+	t_sh	sh;
 
 	(void)argv;
 	(void)argc;
-	if (!init_minishell(&shell, envp))
+	if (!init_minishell(&sh, envp))
 		return(ft_putendl_fd("fatal: initialization failed", 2), 1);
-	if (shell.is_interactive)
+	if (sh.is_interactive)
 		sig_setup_parent_signals();
-	shell_repl(&shell);
-	if (shell.is_interactive)
+	shell_repl(&sh);
+	if (sh.is_interactive)
 		rl_clear_history();
-	free_env(shell.env);
-	return (shell.exit_status);
+	free_env(sh.env);
+	return (sh.exit_status);
 }

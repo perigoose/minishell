@@ -39,21 +39,21 @@ static int	parse_exit_status(char *str, long long *exit_status)
 	return (1);
 }
 
-int	my_exit(char **argv, t_shell *shell)
+int	my_exit(char **argv, t_sh *sh)
 {
 	long long	status;
 
-	if (shell->is_interactive)
+	if (sh->is_interactive)
 		ft_putendl_fd("exit", 2);
 	if (!argv || !argv[1])
 	{
-		shell->is_running = 0;
-		return (shell->exit_status);
+		sh->is_running = 0;
+		return (sh->exit_status);
 	}
 	if (parse_exit_status(argv[1], &status) == 0)
-		return (err_exit_numeric_argument(argv[1], shell));
+		return (err_exit_numeric_argument(argv[1], sh));
 	if (argv[2])
-		return (err_exit_too_many_arguments(shell));
-	shell->is_running = 0;
+		return (err_exit_too_many_arguments(sh));
+	sh->is_running = 0;
 	return ((unsigned char)status);
 }

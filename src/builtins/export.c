@@ -32,25 +32,25 @@ int	is_valid_identifier(char *str)
 	return (1);
 }
 
-static int	handle_export_arg(char *arg, t_shell *shell)
+static int	handle_export_arg(char *arg, t_sh *sh)
 {
 	if (!is_valid_identifier(arg))
-		return (err_export_invalid_identifier(arg, shell));
-	if (!parse_and_set_env_var(&shell->env, arg, 1))
-		return (err_perror("export", shell));
+		return (err_export_invalid_identifier(arg, sh));
+	if (!parse_and_set_env_var(&sh->env, arg, 1))
+		return (err_perror("export", sh));
 	return (0);
 }
 
-int	my_export(char **argv, t_shell *shell)
+int	my_export(char **argv, t_sh *sh)
 {
 	int	status;
 
 	if (!argv[1])
-		return (print_export(shell));
+		return (print_export(sh));
 	argv++;
 	status = 0;
 	while (*argv)
-		if (handle_export_arg(*argv++, shell))
+		if (handle_export_arg(*argv++, sh))
 			status = 1;
 	return (status);
 }

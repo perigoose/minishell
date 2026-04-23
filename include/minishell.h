@@ -148,7 +148,7 @@ typedef struct s_env
 	struct s_env	*next;
 }	t_env;
 
-typedef struct s_shell
+typedef struct s_sh
 {
 	t_env		*env;
 	char		*prompt;
@@ -157,7 +157,7 @@ typedef struct s_shell
 	int			exit_status;
 	int			line_number;
 	int			is_interactive;
-}	t_shell;
+}	t_sh;
 
 /* ***************************** */
 /*     FUNCTION DECLARATIONS     */
@@ -187,29 +187,29 @@ int				add_word_to_cmd(t_cmd *cmd, t_token **token);
 /* **************** */
 
 // cd.c
-int				my_cd(t_cmd *cmd, t_shell *shell);
+int				my_cd(t_cmd *cmd, t_sh *sh);
 
 // echo.c
 int				my_echo(char **argv);
 
 // env.c
-int				my_env(t_shell *shell);
+int				my_env(t_sh *sh);
 
 // exit.c
-int				my_exit(char **argv, t_shell *shell);
+int				my_exit(char **argv, t_sh *sh);
 
 // export.c
 int				is_valid_identifier(char *str);
-int				my_export(char **argv, t_shell *shell);
+int				my_export(char **argv, t_sh *sh);
 
 // export_print.c
-int				print_export(t_shell *shell);
+int				print_export(t_sh *sh);
 
 // pwd.c
 int				my_pwd(void);
 
 // unset.c
-int				my_unset(char **argv, t_shell *shell);
+int				my_unset(char **argv, t_sh *sh);
 
 /* *********** */
 /*     env     */
@@ -221,7 +221,7 @@ int				parse_and_set_env_var(t_env **env, char *var, int is_exported);
 t_env			*init_env(char **envp);
 
 // prompt.c
-void			build_prompt(t_shell *shell);
+void			build_prompt(t_sh *sh);
 
 // utils.c
 t_env			*get_env_var(t_env *env, char *var);
@@ -236,77 +236,80 @@ int				count_exported_non_null_env_var(t_env *env);
 /* ************** */
 
 // cd.c
-void			*err_cd_null_directory(t_shell *shell);
-int				err_cd_chdir(char **argv, t_shell *shell);
-int				err_cd_too_many_arguments(t_shell *shell);
-int				err_cd_home_not_set(t_shell *shell);
-int				err_cd_oldpwd_not_set(t_shell *shell);
+void			*err_cd_null_directory(t_sh *sh);
+int				err_cd_chdir(char **argv, t_sh *sh);
+int				err_cd_too_many_arguments(t_sh *sh);
+int				err_cd_home_not_set(t_sh *sh);
+int				err_cd_oldpwd_not_set(t_sh *sh);
 
 // cmd.c
-int				err_cmd_is_dir(char *cmd_name, t_shell *shell);
-int				err_cmd_no_permission(char *cmd_name, t_shell *shell);
-int				err_cmd_no_such_file(char *cmd_name, t_shell *shell);
-int				err_cmd_not_found(char *cmd_name, t_shell *shell);
+int				err_cmd_is_dir(char *cmd_name, t_sh *sh);
+int				err_cmd_no_permission(char *cmd_name, t_sh *sh);
+int				err_cmd_no_such_file(char *cmd_name, t_sh *sh);
+int				err_cmd_not_found(char *cmd_name, t_sh *sh);
 
 // errors.c
-void			print_mish_error_prefix(t_shell *shell);
-int				err_heredoc_tmp(t_shell *shell);
-int				err_export_invalid_identifier(char *arg, t_shell *shell);
-int				err_perror(char *s, t_shell *shell);
+void			print_mish_error_prefix(t_sh *sh);
+int				err_heredoc_tmp(t_sh *sh);
+int				err_export_invalid_identifier(char *arg, t_sh *sh);
+int				err_perror(char *s, t_sh *sh);
 
 // exit.c
-int				err_exit_numeric_argument(char *arg, t_shell *shell);
-int				err_exit_too_many_arguments(t_shell *shell);
+int				err_exit_numeric_argument(char *arg, t_sh *sh);
+int				err_exit_too_many_arguments(t_sh *sh);
 
 // redirs.c
-int				err_redir_ambiguous(t_redir *redir, char **matches, t_shell *shell);
-int				err_redir_dup2(t_shell *shell);
-int				err_redir_fd_issue(t_redir *redir, t_shell *shell);
+int				err_redir_ambiguous(t_redir *redir, char **matches, t_sh *sh);
+int				err_redir_dup2(t_sh *sh);
+int				err_redir_fd_issue(t_redir *redir, t_sh *sh);
 
 // syntax.c
-int				err_syntax(t_token *token, char *line, t_shell *shell);
-int				err_syntax_invalid_token(t_token *token, t_shell *shell);
-int				err_syntax_paren_usage(t_shell *shell);
+int				err_syntax(t_token *token, char *line, t_sh *sh);
+int				err_syntax_invalid_token(t_token *token, t_sh *sh);
+int				err_syntax_paren_usage(t_sh *sh);
 
 /* *************** */
 /*     execute     */
 /* *************** */
 
 // exec_and_or.c
-int				exec_and(t_node *node, t_shell *shell);
-int				exec_or(t_node *node, t_shell *shell);
+int				exec_and(t_node *node, t_sh *sh);
+int				exec_or(t_node *node, t_sh *sh);
 
 // exec_builtins.c
 int				is_builtin(char *cmd_name);
-int				exec_builtin_parent(t_cmd *cmd, t_shell *shell);
+int				exec_builtin_parent(t_cmd *cmd, t_sh *sh);
 
 // exec_cmd.c
-int				exec_cmd(t_cmd *cmd, t_shell *shell);
+int				exec_cmd(t_cmd *cmd, t_sh *sh);
 
 // exec_node.c
-int				exec_node(t_node *node, t_shell *shell);
+int				exec_node(t_node *node, t_sh *sh);
+
+// exec_pipe_child.c
+void			exec_pipe_child(int prev_read, t_list *cmd, int *pipefd, t_sh *sh);
 
 // exec_pipeline.c
-int				exec_pipeline(t_node *node, t_shell *shell);
+int				exec_pipeline(t_node *node, t_sh *sh);
 
 // assigns.c
-int				exec_pure_assign(t_cmd *cmd, t_shell *shell);
+int				exec_pure_assign(t_cmd *cmd, t_sh *sh);
 int				split_assigns(t_cmd *cmd);
 
 // executor_child.c
 int				apply_assigns_to_env(t_env **env, char **assigns, int exported);
-int				executor_child(t_cmd *cmd, t_shell *shell);
+int				executor_child(t_cmd *cmd, t_sh *sh);
 
 // redirs.c
-int				handle_redirections(t_redir *redirs, t_shell *shell);
+int				handle_redirections(t_redir *redirs, t_sh *sh);
 
 /* ***************** */
 /*     expansion     */
 /* ***************** */
 
 // variables_expansion.c
-void			expand_argv(t_cmd *cmd, t_shell *shell);
-char			*expand_raw(char *str, t_shell *shell);
+void			expand_argv(t_cmd *cmd, t_sh *sh);
+char			*expand_raw(char *str, t_sh *sh);
 
 // wildcards_dir.c
 char			**get_wildcard_matches(char *pattern);
@@ -340,7 +343,7 @@ void			free_cmd(t_cmd *cmd);
 /* *************** */
 
 // heredoc.c
-int				collect_heredocs(t_node *ast, t_shell *shell);
+int				collect_heredocs(t_node *ast, t_sh *sh);
 
 /* ************* */
 /*     lexer     */
@@ -383,13 +386,13 @@ void			lex_word(char **line, t_token *new);
 /* ************ */
 
 // repl.c
-void			shell_repl(t_shell *shell);
+void			shell_repl(t_sh *sh);
 
 // utils.c
-int				init_minishell(t_shell *shell, char **envp);
-char			*read_line_interactive(t_shell *shell);
+int				init_minishell(t_sh *sh, char **envp);
+char			*read_line_interactive(t_sh *sh);
 char			*read_line_non_interactive(void);
-void			update_exit_status_with_signal(t_shell *shell);
+void			update_exit_status_with_signal(t_sh *sh);
 
 /* ************* */
 /*     Other     */
@@ -406,7 +409,7 @@ void			sig_setup_parent_signals(void);
 void			sig_setup_child_signals(void);
 
 // syntax.c
-int				syntax_check(t_token *tokens, char *line, t_shell *shell);
+int				syntax_check(t_token *tokens, char *line, t_sh *sh);
 
 // test_utils.c
 void			print_tokens(t_token *tokens);

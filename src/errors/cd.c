@@ -13,38 +13,38 @@
 #include "minishell.h"
 
 // TODO: on est bien au niveau du code de retour ou peut mieux faire?
-void	*err_cd_null_directory(t_shell *shell)
+void	*err_cd_null_directory(t_sh *sh)
 {
-	print_mish_error_prefix(shell);
+	print_mish_error_prefix(sh);
 	ft_putendl_fd("cd: null directory", 2);
 	return (NULL);
 }
 
-int	err_cd_chdir(char **argv, t_shell *shell)
+int	err_cd_chdir(char **argv, t_sh *sh)
 {
-	print_mish_error_prefix(shell);
+	print_mish_error_prefix(sh);
 	ft_putstr_fd("cd: ", 2);
 	perror(argv[1]);
 	return (1);
 }
 
-int	err_cd_too_many_arguments(t_shell *shell)
+int	err_cd_too_many_arguments(t_sh *sh)
 {
-	print_mish_error_prefix(shell);
+	print_mish_error_prefix(sh);
 	ft_putendl_fd("cd: too many arguments", 2);
 	return (2);
 }
 
-int	err_cd_home_not_set(t_shell *shell)
+int	err_cd_home_not_set(t_sh *sh)
 {
-	print_mish_error_prefix(shell);
+	print_mish_error_prefix(sh);
 	ft_putendl_fd("cd: HOME not set", 2);
 	return (2);
 }
 
-int	err_cd_oldpwd_not_set(t_shell *shell)
+int	err_cd_oldpwd_not_set(t_sh *sh)
 {
-	print_mish_error_prefix(shell);
+	print_mish_error_prefix(sh);
 	ft_putendl_fd("cd: OLDPWD not set", 2);
 	return (2);
 }

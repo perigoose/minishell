@@ -22,13 +22,13 @@ static int	count_assign_prefix(char **argv)
 	return (n);
 }
 
-int	exec_pure_assign(t_cmd *cmd, t_shell *shell)
+int	exec_pure_assign(t_cmd *cmd, t_sh *sh)
 {
 	int		i;
 
 	i = 0;
 	while (cmd->assigns[i])
-		if (!parse_and_set_env_var(&shell->env, cmd->assigns[i++], 0))
+		if (!parse_and_set_env_var(&sh->env, cmd->assigns[i++], 0))
 			return (1);
 	return (0);
 }
