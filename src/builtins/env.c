@@ -1,26 +1,27 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   builtin_pwd.c                                      :+:      :+:    :+:   */
+/*   env.c                                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/03/04 15:30:02 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/10 15:48:06 by lrussier         ###   ########.fr       */
+/*   Created: 2026/03/17 15:14:09 by lrussier          #+#    #+#             */
+/*   Updated: 2026/04/17 18:31:42 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	builtin_pwd(void)
+int	my_env(t_sh *sh)
 {
-	char	cwd[4096];
+	t_env	*current;
 
-	if (getcwd(cwd, sizeof(cwd)) == NULL)
+	current = sh->env;
+	while (current)
 	{
-		perror("pwd");
-		return (1);
+		if (current->value && current->is_exported)
+			ft_printf("%s=%s\n", current->key, current->value);
+		current = current->next;
 	}
-	ft_putendl_fd(cwd, 1);
 	return (0);
 }

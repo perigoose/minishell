@@ -1,28 +1,34 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   builtin_env.c                                      :+:      :+:    :+:   */
+/*   token_utils.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/03/17 15:14:09 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/17 15:14:09 by lrussier         ###   ########.fr       */
+/*   Created: 2026/04/17 19:44:13 by lrussier          #+#    #+#             */
+/*   Updated: 2026/04/17 19:44:13 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	builtin_env(t_shell *shell)
+int	is_ctrl_op(int type)
 {
-	t_env	*current;
+	return (type == PIPE
+		|| type == AND
+		|| type == OR);
+}
 
-	current = shell->env;
-	while (current)
-	{
-		// a-t-on besoin du filtre if (tmp->value) comme dans env_list_to_array ?
-		if (current->is_exported)
-			ft_printf("%s=%s\n", current->key, current->value);
-		current = current->next;
-	}
-	return (0);
+// TODO: maybe remove this one?
+int	is_ctrl_op_or_rparen(int type)
+{
+	return (is_ctrl_op(type) || type == RIGHT_PAREN);
+}
+
+int	is_redir(int type)
+{
+	return (type == REDIR_IN
+		|| type == REDIR_OUT
+		|| type == HEREDOC
+		|| type == APPEND);
 }

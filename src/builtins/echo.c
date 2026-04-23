@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   builtin_echo.c                                     :+:      :+:    :+:   */
+/*   echo.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 14:50:32 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/19 14:50:32 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/17 18:31:41 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ static int	is_n(char *arg)
 	return (0);
 }
 
-int	builtin_echo(char **argv)
+int	my_echo(char **argv)
 {
 	int	i;
 	int	newline;

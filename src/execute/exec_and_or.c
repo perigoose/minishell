@@ -12,23 +12,22 @@
 
 #include "minishell.h"
 
-// TODO: edge case `ls ||` and `ls &&` (or `|| ls`)
-int	exec_and(t_node *node, t_shell *shell)
+int	exec_and(t_node *node, t_sh *sh)
 {
-	int	exit_status;
+	int	status;
 
-	exit_status = execute_node(node->left, shell);
-	if (!exit_status)
-		exit_status = execute_node(node->right, shell);
-	return (exit_status);
+	status = exec_node(node->left, sh);
+	if (!status)
+		status = exec_node(node->right, sh);
+	return (status);
 }
 
-int	exec_or(t_node *node, t_shell *shell)
+int	exec_or(t_node *node, t_sh *sh)
 {
-	int	exit_status;
+	int	status;
 
-	exit_status = execute_node(node->left, shell);
-	if (exit_status)
-		exit_status = execute_node(node->right, shell);
-	return (exit_status);
+	status = exec_node(node->left, sh);
+	if (status)
+		status = exec_node(node->right, sh);
+	return (status);
 }

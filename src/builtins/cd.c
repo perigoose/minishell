@@ -1,73 +1,69 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   builtin_cd.c                                       :+:      :+:    :+:   */
+/*   cd.c                                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 14:50:27 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/19 14:50:27 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/17 18:31:38 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-char	*get_home_path(t_shell *shell)
+char	*get_home_path(t_sh *sh)
 {
 	char	*path;
 
-	path = get_env_var_value(shell->env, "HOME");
+	path = get_env_var_value(sh->env, "HOME");
 	if (!path)
-	{
-		ft_putendl_fd("mish: cd: HOME not set", 2);
-		return (NULL);
-	}
+		return (err_cd_home_not_set(sh), NULL);
 	return (path);
 }
 
-char	*get_old_pwd_path(t_shell *shell)
+char	*get_old_pwd_path(t_sh *sh)
 {
 	char	*path;
 
-	path = get_env_var_value(shell->env, "OLDPWD");
+	path = get_env_var_value(sh->env, "OLDPWD");
 	if (!path)
-	{
-		ft_putendl_fd("mish: cd: OLDPWD not set", 2);
-		return (NULL);
-	}
+		return (err_cd_oldpwd_not_set(sh), NULL);
 	ft_putendl_fd(path, 1);
 	return (path);
 }
 
 // QU: else if (!*argv[1]) -> check in AST how we manage to keep a null string
-static char	*get_cd_path(t_shell *shell, t_cmd *cmd)
+static char	*get_cd_path(t_sh *sh, t_cmd *cmd)
 {
 	char	**argv = cmd->argv;
 
 	if (!argv[1] || (argv[1][0] == '~' && !argv[1][1] && !was_quoted(cmd, 1)))
-		return (get_home_path(shell));
+		return (get_home_path(sh));
 	else if (!*argv[1])
-		return (err_cd_null_directory(shell));
+		return (err_cd_null_directory(sh));
 	else if (argv[1][0] == '-' && !argv[1][1])
-		return (get_old_pwd_path(shell));
+		return (get_old_pwd_path(sh));
 	return (argv[1]);
 }
 
-int	builtin_cd(t_shell *shell, t_cmd *cmd)
+int	my_cd(t_cmd *cmd, t_sh *sh)
 {
 	char	*path;
 	char	cwd[PATH_MAX];
 
 	if (cmd->argv[1] && cmd->argv[2])
-		return (err_cd_too_many_arguments(shell));
-	path = get_cd_path(shell, cmd);
+		return (err_cd_too_many_arguments(sh));
+	path = get_cd_path(sh, cmd);
 	if (!path)
 		return (1);
 	getcwd(cwd, PATH_MAX);
 	if (chdir(path) == -1)
-		return (err_cd_perror(cmd->argv, shell));
-	set_env_var(&shell->env, "OLDPWD", cwd, 1);
+		return (err_cd_chdir(cmd->argv, sh));
+	if (!set_env_var(&sh->env, "OLDPWD", cwd, 1))
+		return (err_perror("cd", sh));
 	getcwd(cwd, PATH_MAX);
-	set_env_var(&shell->env, "PWD", cwd, 1);
+	if (!set_env_var(&sh->env, "PWD", cwd, 1))
+		return (err_perror("cd", sh));
 	return (0);
 }

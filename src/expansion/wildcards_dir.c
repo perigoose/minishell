@@ -70,7 +70,6 @@ static char	**fill_matches(char *pattern, char **matches, int count)
 	return (matches);
 }
 
-// no 'n' in this cmp function like ft_strncmp -> is it safe ?
 static int	cmp_ignore_case(const char *s1, const char *s2)
 {
 	int	i;

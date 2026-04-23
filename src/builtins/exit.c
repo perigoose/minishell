@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   builtin_exit.c                                     :+:      :+:    :+:   */
+/*   exit.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 14:50:39 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/19 14:50:39 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/17 18:31:44 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,37 +23,37 @@ static int	parse_exit_status(char *str, long long *exit_status)
 		if (*str++ == '-')
 			sign = -1;
 	if (!*str)
-		return (FAILURE);
+		return (0);
 	nb = 0;
 	max_value = (unsigned long long)LLONG_MAX + (sign < 0);
 	while (*str)
 	{
 		if (!ft_isdigit(*str))
-			return (FAILURE);
+			return (0);
 		if (nb > (max_value - (*str - '0')) / 10)
-			return (FAILURE);
+			return (0);
 		nb = nb * 10 + (*str - '0');
 		str++;
 	}
 	*exit_status = (long long)(nb * sign);
-	return (SUCCESS);
+	return (1);
 }
 
-int	builtin_exit(t_shell *shell, char **argv)
+int	my_exit(char **argv, t_sh *sh)
 {
 	long long	status;
 
-	if (shell->is_interactive)
+	if (sh->is_interactive)
 		ft_putendl_fd("exit", 2);
 	if (!argv || !argv[1])
 	{
-		shell->is_running = 0;
-		return (shell->exit_status);
+		sh->is_running = 0;
+		return (sh->exit_status);
 	}
-	if (parse_exit_status(argv[1], &status) == FAILURE)
-		return (err_exit_numeric_argument(argv[1], shell));
+	if (parse_exit_status(argv[1], &status) == 0)
+		return (err_exit_numeric_argument(argv[1], sh));
 	if (argv[2])
-		return (err_exit_too_many_arguments(shell));
-	shell->is_running = 0;
+		return (err_exit_too_many_arguments(sh));
+	sh->is_running = 0;
 	return ((unsigned char)status);
 }

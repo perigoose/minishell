@@ -3,6 +3,34 @@
 export MISH_DIR="$HOME/code/minishell"
 export TESTER_DIR="$MISH_DIR/tester"
 
+KEEP_GOING=0
+ONLY_FAILS=0
+
+while [[ $# -gt 0 ]]; do
+	case "$1" in
+		-k|--keep-going)
+			KEEP_GOING=1
+			shift
+			;;
+		-f|--only-fails)
+			ONLY_FAILS=1
+			shift
+			;;
+		-kf|-fk)
+			KEEP_GOING=1
+			ONLY_FAILS=1
+			shift
+			;;
+		-*)
+			echo -e "Usage: $(basename "$0") [-k|--keep-going] [-f|--only-fails] [test_name]" >&2
+			exit 1
+			;;
+		*)
+			break
+			;;
+	esac
+done
+
 # Run a specific test if the file name was specified
 if [[ $1 ]]; then
 	test_lists=("$TESTER_DIR/automated_tests/$1.sh")
@@ -25,7 +53,7 @@ fi
 
 chmod 000 "$TESTER_DIR/test_files/invalid_permission"
 
-dirs=("outfiles" "mish_outfiles" "bash_outfiles")
+dirs=("outfiles" "outfiles_mish" "outfiles_bash")
 for dir in "${dirs[@]}"; do
 	if [[ ! -d "$TESTER_DIR/$dir" ]]; then
 		mkdir "$TESTER_DIR/$dir"
@@ -60,7 +88,7 @@ run_test() {
 	##    MISH TESTS    ##
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
-	rm -rf "$TESTER_DIR/mish_outfiles/"*
+	rm -rf "$TESTER_DIR/outfiles_mish/"*
 	MISH_ERR=$(mktemp)
 	MISH_OUTPUT=$(printf "%s" "$tested" | mish 2>"$MISH_ERR"; ret=$?; printf 'x'; exit $ret)
 	MISH_EXIT_CODE=$?
@@ -68,13 +96,13 @@ run_test() {
 	MISH_ERROR_MSG=$(sed -E 's/^mi//' < "$MISH_ERR"; printf 'x')
 	MISH_ERROR_MSG="${MISH_ERROR_MSG%x}"
 	# Mish outfiles
-	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/mish_outfiles" &>/dev/null
+	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/outfiles_mish" &>/dev/null
 
 	######################
 	##    BASH TESTS    ##
 	######################
 	rm -rf "$TESTER_DIR/outfiles/"*
-	rm -rf "$TESTER_DIR/bash_outfiles/"*
+	rm -rf "$TESTER_DIR/outfiles_bash/"*
 	BASH_ERR=$(mktemp)
 	BASH_OUTPUT=$(printf "%s" "$tested" | bash 2>"$BASH_ERR"; ret=$?; printf 'x'; exit $ret)
 	BASH_EXIT_CODE=$?
@@ -82,19 +110,28 @@ run_test() {
 	BASH_ERROR_MSG=$(sed -E 's/^ba//' < "$BASH_ERR"; printf 'x')
 	BASH_ERROR_MSG="${BASH_ERROR_MSG%x}"
 	# Bash outfiles
-	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/bash_outfiles" &>/dev/null
+	cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/outfiles_bash" &>/dev/null
 
-	OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/mish_outfiles" "$TESTER_DIR/bash_outfiles")
+	OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/outfiles_mish" "$TESTER_DIR/outfiles_bash")
 
-	echo -ne "\e[1;33mTest $total_tests: \e[m"
-
+	################################
+	##    DISPLAY TEST RESULTS    ##
+	################################
 	[[
 		"$MISH_OUTPUT" == "$BASH_OUTPUT" &&
 		"$MISH_EXIT_CODE" == "$BASH_EXIT_CODE" &&
 		"$MISH_ERROR_MSG" == "$BASH_ERROR_MSG" &&
-		-z "$OUTFILES_DIFF" ]]
+		-z "$OUTFILES_DIFF"
+	]]
 
 	is_test_success=$?
+
+	if [[ $ONLY_FAILS -eq 1 && $is_test_success -eq 0 ]]; then
+		((++total_passed))
+		return
+	fi
+
+	echo -ne "\e[1;33mTest $total_tests: \e[m"
 
 	if [[ $is_test_success -eq 0 ]]; then
 		echo -e "\e[1;30;102m OK \e[m"
@@ -103,16 +140,16 @@ run_test() {
 		echo -e "\e[1;30;101m FAIL \e[m"
 	fi
 
-	echo -e "\e[2;3m$tested \e[m\n"
+	printf "\e[2;3m%s \e[m\n" "$tested"
 	printf "\e[1;31mMISH [%s]\n\e[m%s" "$MISH_EXIT_CODE" "$MISH_OUTPUT"
 	printf "\e[1;32mBASH [%s]\n\e[m%s\n" "$BASH_EXIT_CODE" "$BASH_OUTPUT"
 
 	if [[ "$OUTFILES_DIFF" ]]; then
 		echo -e "$OUTFILES_DIFF"
 		echo -e "\e[31mMISH outfiles:"
-		cat "$TESTER_DIR/mish_outfiles/*"
+		cat "$TESTER_DIR/outfiles_mish/*"
 		echo -e "\e[32mBASH outfiles:"
-		cat "$TESTER_DIR/bash_outfiles/*"
+		cat "$TESTER_DIR/outfiles_bash/*"
 	fi
 
 	if [[ "$MISH_ERROR_MSG" || "$BASH_ERROR_MSG" ]]; then
@@ -120,7 +157,7 @@ run_test() {
 		printf "\e[1;32mBASH error\e[22;35m\n%s\e[m\n" "$BASH_ERROR_MSG"
 	fi
 
-	if [[ $is_test_success -eq 1 ]]; then
+	if [[ $is_test_success -eq 1 && $KEEP_GOING -eq 0 ]]; then
 		exit 1
 	fi
 
@@ -152,6 +189,9 @@ for testfile in "${test_lists[@]}"; do
 done
 
 if [[ "$total_passed" == "$total_tests" ]]; then
-	echo -e "\n\e[1;30;102m SUCCESS \e[m ($total_passed/$total_tests)\n"
+	echo -e "\n\e[1;30;102m SUCCESS \e[49;92m ($total_passed/$total_tests)\n"
 	exit 0
+else
+	echo -e "\n\e[1;30;101m FAILURE \e[49;91m ($total_passed/$total_tests)\n"
+	exit 1
 fi

@@ -12,30 +12,18 @@
 
 #include "minishell.h"
 
-// TODO: mettre dans token utils a la place de ast utils ? 
-// TODO: centraliser avec fonction suivante
-int	is_control_operator_token(int type)
+static t_cmd	*new_cmd(void)
 {
-	return (type == PIPE
-		|| type == AND
-		|| type == OR);
-}
+	t_cmd	*cmd;
 
-// TODO: Maybe rename theses utils as the name kind of conflicts with lexer function names
-int	is_control_operator_or_rparen_token(int type)
-{
-	return (type == PIPE
-		|| type == AND
-		|| type == OR
-		|| type == RIGHT_PAREN);
-}
-
-int	is_redir_token(int type)
-{
-	return (type == REDIR_IN
-		|| type == REDIR_OUT
-		|| type == HEREDOC
-		|| type == APPEND);
+	cmd = malloc(sizeof(t_cmd));
+	if (!cmd)
+		return (NULL);
+	cmd->argv = NULL;
+	cmd->assigns = NULL;
+	cmd->redirs = NULL;
+	cmd->seg_array = NULL;
+	return (cmd);
 }
 
 t_node	*new_node(t_node_type type)
@@ -51,14 +39,9 @@ t_node	*new_node(t_node_type type)
 	node->cmd = NULL;
 	if (type == NODE_CMD)
 	{
-		node->cmd = malloc(sizeof(t_cmd));
+		node->cmd = new_cmd();
 		if (!node->cmd)
-		{
-			free(node);
-			return (NULL);
-		}
-		node->cmd->argv = NULL;
-		node->cmd->redirs = NULL;
+			return (free(node), NULL);
 	}
 	return (node);
 }

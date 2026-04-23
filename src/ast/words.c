@@ -22,50 +22,70 @@ static int	count_argv(char **argv)
 	return (len);
 }
 
-static t_segment	*dup_segments(t_segment *segments)
+static t_segment	*dup_segments(t_segment *src)
 {
 	t_segment	*head;
+	t_segment	*new;
+	char		*str_dup;
 
 	head = NULL;
-	while (segments)
+	while (src)
 	{
-		add_segment_back(&head, new_segment(ft_strdup(segments->str), segments->quote_type));
-		segments = segments->next;
+		str_dup = ft_strdup(src->str);
+		if (!str_dup)
+			return (free_segments(head), NULL);
+		new = new_segment(str_dup, src->quote_type);
+		if (!new)
+			return (free(str_dup), free_segments(head), NULL);
+		add_segment_back(&head, new);
+		src = src->next;
 	}
 	return (head);
 }
 
-static int	grow_arrays(t_cmd *cmd, int len, t_token *token)
+static int	alloc_new_arrays(int len, char ***new_argv, t_segment ***new_segs)
 {
-	char		**nargv;
-	t_segment	**nsegments;
-
-	nargv = malloc((len + 2) * sizeof(char *));
-	nsegments = malloc((len + 2) * sizeof(t_segment *));
-	if (!nargv || !nsegments)
+	*new_argv = malloc((len + 2) * sizeof(char *));
+	if (!*new_argv)
 		return (0);
-	if (len > 0)
-	{
-		ft_memcpy(nargv, cmd->argv, len * sizeof(char *));
-		ft_memcpy(nsegments, cmd->segment_array, len * sizeof(t_segment *));
-	}
-	nargv[len] = ft_strdup(token->content);
-	nargv[len + 1] = NULL;
-	nsegments[len] = dup_segments(token->segments);
-	nsegments[len + 1] = NULL;
-	free(cmd->argv);
-	free(cmd->segment_array);
-	cmd->argv = nargv;
-	cmd->segment_array = nsegments;
+	*new_segs = malloc((len + 2) * sizeof(t_segment *));
+	if (!*new_segs)
+		return (free(*new_argv), 0);
 	return (1);
 }
 
-int	handle_word_or_quoted_or_left_paren_token(t_cmd *cmd, t_token **token)
+static int	grow_cmd_argv(t_cmd *cmd, int len, t_token *token)
+{
+	char		**new_argv;
+	t_segment	**new_segs;
+
+	if (!alloc_new_arrays(len, &new_argv, &new_segs))
+		return (0);
+	if (len > 0)
+	{
+		ft_memcpy(new_argv, cmd->argv, len * sizeof(char *));
+		ft_memcpy(new_segs, cmd->seg_array, len * sizeof(t_segment *));
+	}
+	new_argv[len] = ft_strdup(token->content);
+	new_segs[len] = dup_segments(token->segments);
+	if (!new_argv[len] || !new_segs[len])
+		return (free(new_argv[len]), free_segments(new_segs[len]),
+			free(new_argv), free(new_segs), 0);
+	new_argv[len + 1] = NULL;
+	new_segs[len + 1] = NULL;
+	free(cmd->argv);
+	free(cmd->seg_array);
+	cmd->argv = new_argv;
+	cmd->seg_array = new_segs;
+	return (1);
+}
+
+int	add_word_to_cmd(t_cmd *cmd, t_token **token)
 {
 	int	len;
 
 	len = count_argv(cmd->argv);
-	if (!grow_arrays(cmd, len, *token))
+	if (!grow_cmd_argv(cmd, len, *token))
 		return (0);
 	*token = (*token)->next;
 	return (1);

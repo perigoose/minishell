@@ -1,21 +1,21 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   builtin_unset.c                                    :+:      :+:    :+:   */
+/*   unset.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 14:50:53 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/19 14:50:53 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/17 18:31:51 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	builtin_unset(t_shell *shell, char **argv)
+int	my_unset(char **argv, t_sh *sh)
 {
 	argv++;
 	while (*argv)
-		remove_env_var(&shell->env, *argv++);
+		remove_env_var(&sh->env, *argv++);
 	return (0);
 }
