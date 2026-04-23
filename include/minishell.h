@@ -287,7 +287,7 @@ int				exec_cmd(t_cmd *cmd, t_sh *sh);
 int				exec_node(t_node *node, t_sh *sh);
 
 // exec_pipe_child.c
-void			exec_pipe_child(int prev_read, t_list *cmd, int *pipefd, t_sh *sh);
+void			exec_pipe_child(int prev_read, t_list *cmd, int *fd, t_sh *sh);
 
 // exec_pipeline.c
 int				exec_pipeline(t_node *node, t_sh *sh);

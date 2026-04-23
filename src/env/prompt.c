@@ -41,7 +41,7 @@ void	build_prompt(t_sh *sh)
 		user = "user";
 	cwd = get_display_path(sh);
 	prompt = ft_strjoin("\001\e[1;30;41m\002", user);
-	prompt = ft_strjoinfree(prompt, "@minish\001\e[22;33;49m\002 ", S1);
+	prompt = ft_strjoinfree(prompt, "@minishell\001\e[22;33;49m\002 ", S1);
 	prompt = ft_strjoinfree(prompt, cwd, BOTH);
 	if (sh->exit_status)
 	{

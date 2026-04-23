@@ -12,128 +12,92 @@
 
 #include "minishell.h"
 
-static void	collect_cmds(t_node *node, t_list **cmd_list)
+static int	collect_cmds(t_node *node, t_list **cmds)
 {
+	t_list	*new;
+
 	if (!node)
-		return ;
+		return (1);
 	if (node->type == NODE_PIPE)
 	{
-		collect_cmds(node->left, cmd_list);
-		collect_cmds(node->right, cmd_list);
+		collect_cmds(node->left, cmds);
+		collect_cmds(node->right, cmds);
 	}
 	if (node->type == NODE_CMD)
-		ft_lstadd_back(cmd_list, ft_lstnew(node->cmd));
+	{
+		new = ft_lstnew(node->cmd);
+		if (!new)
+			return (0);
+		ft_lstadd_back(cmds, new);
+	}
+	return (1);
 }
 
-static void	setup_pipe_fds(int prev_read, int *pipefd, int has_next)
-{
-	if (prev_read != -1)
-	{
-		if (dup2(prev_read, STDIN_FILENO) == -1)
-			perror("dup2");
-		close(prev_read);
-	}
-	if (has_next)
-	{
-		close(pipefd[0]);
-		if (dup2(pipefd[1], STDOUT_FILENO) == -1)
-			perror("dup2");
-		close(pipefd[1]);
-	}
-}
-
-static void	cleanup_pipe_fds(int prev_read, int *pipefd, int has_pipe)
+static void	cleanup_pipe_fds(int prev_read, int *fd, int has_pipe)
 {
 	if (prev_read != -1)
 		close(prev_read);
 	if (has_pipe)
 	{
-		close(pipefd[0]);
-		close(pipefd[1]);
+		close(fd[0]);
+		close(fd[1]);
 	}
 }
 
-static void	dispatch_pipe_cmd(t_cmd *cmd, t_shell *shell)
-{
-	expand_argv(cmd, shell);
-	if (!split_assigns(cmd))
-		exit (1);
-	// TODO: pourquoi il me rechange mon code ici
-	// if (cmd->assigns && (!cmd->argv || !cmd->argv[0]))
-	// 	exit(0);
-	if (!cmd->argv || !cmd->argv[0])
-	{
-		// TODO: on ne check pas la failure ici?
-		apply_assigns_to_env(&shell->env, cmd->assigns, 0);
-		exit(0);
-	}
-	if (is_builtin(cmd->argv[0]))
-	{
-		if (!apply_assigns_to_env(&shell->env, cmd->assigns, 0))
-			// TODO: pas de message d'erreur ici?
-			exit (1);
-		exit(exec_builtin_parent(cmd, shell));
-	}
-	// TODO: ici on exporte les variables ??
-	if (!apply_assigns_to_env(&shell->env, cmd->assigns, 1))
-		exit (1);
-	executor_child(cmd, shell);
-}
-
-// TODO: review assign logic
-// TODO: il propose le nom node au lieu de cmds, pourquoi ?
-static void	execute_pipe_child(int prev_read, t_list *cmds, int *pipefd, t_shell *shell)
-{
-	sig_setup_child_signals();
-	setup_pipe_fds(prev_read, pipefd, cmds->next != NULL);
-	dispatch_pipe_cmd((t_cmd *)cmds->content, shell);
-}
-
-// TODO: idem pour node vs cmds ici
-static int	fork_pipe_cmd(t_list *cmds, int *prev_read, int *pipefd, t_shell *shell)
+static int	fork_pipe_cmd(t_list *cmds, int *prev_read, int *fd, t_sh *sh)
 {
 	pid_t	pid;
 
-	if (cmds->next && pipe(pipefd) == -1)
-		return (cleanup_pipe_fds(*prev_read, NULL, 0), err_perror("pipe", shell));
+	if (cmds->next && pipe(fd) == -1)
+	{
+		cleanup_pipe_fds(*prev_read, NULL, 0);
+		return (err_perror("pipe", sh), -1);
+	}
 	pid = fork();
 	if (pid == -1)
-		return (cleanup_pipe_fds(*prev_read, pipefd, !cmds->next), err_perror("pipe", shell));
+	{
+		cleanup_pipe_fds(*prev_read, fd, cmds->next != NULL);
+		return (err_perror("fork", sh), -1);
+	}
 	if (pid == 0)
-		execute_pipe_child(*prev_read, cmds, pipefd, shell);
+		exec_pipe_child(*prev_read, cmds, fd, sh);
 	if (*prev_read != -1)
 		close(*prev_read);
 	if (cmds->next)
 	{
-		close(pipefd[1]);
-		*prev_read = pipefd[0];
+		close(fd[1]);
+		*prev_read = fd[0];
 	}
 	return (pid);
 }
 
-// TODO: Re-check the journey of the different fds in my head (with the fd table)
-// TODO: cmds ou cmd_list?
-// TODO: prev_read au lieu de prev_read?
-int	exec_pipeline(t_node *node, t_shell *shell)
+int	exec_pipeline(t_node *node, t_sh *sh)
 {
+	t_list	*head;
 	t_list	*cmds;
 	int		prev_read;
-	int		pipefd[2];
 	pid_t	last_pid;
+	int		fd[2];
 	int		status;
 
-	cmds = NULL;
+	head = NULL;
 	prev_read = -1;
 	last_pid = -1;
-	collect_cmds(node, &cmds);
+	if (!collect_cmds(node, &head))
+	{
+		ft_lstclear(&head, NULL);
+		return (err_perror("collect_cmds", sh));
+	}
+	cmds = head;
+	sig_sigint_ignore();
 	while (cmds)
 	{
-		last_pid = fork_pipe_cmd(cmds, &prev_read, pipefd, shell);
+		last_pid = fork_pipe_cmd(cmds, &prev_read, fd, sh);
 		if (last_pid == -1)
-			return (ft_lstclear(&cmds, NULL), 1);
+			return (ft_lstclear(&head, NULL), 1);
 		cmds = cmds->next;
 	}
-	sig_sigint_ignore();
+	ft_lstclear(&head, NULL);
 	waitpid(last_pid, &status, 0);
 	while (wait(NULL) > 0)
 		continue ;
