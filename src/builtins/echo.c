@@ -16,7 +16,7 @@ static int	is_n(char *arg)
 	return (0);
 }
 
-int	builtin_echo(char **argv)
+int	my_echo(char **argv)
 {
 	int	i;
 	int	newline;

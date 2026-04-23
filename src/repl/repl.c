@@ -2,53 +2,55 @@
 
 // TODO: on ne verifie nulle part que tokens existe bien ?
 // 		 ou bien peut-etre dans les trefonds de l'ast? (c'est pas du early return..)
-static int	parse_and_execute_line(char *line, t_shell *shell)
+static int	parse_and_execute_line(char *line, t_sh *sh)
 {
 	t_token	*tokens;
 	t_node	*ast;
+	int		status;
 
 	tokens = lexer(line);
-	if (!syntax_check(tokens, line, shell))
-	{
-		free_tokens(tokens);
-		return (2);
-	}
+	if (!syntax_check(tokens, line, sh))
+		return(free_tokens(tokens), 2);
 	ast = parser(&tokens);
 	free_tokens(tokens);
-	if (!ast || !collect_heredocs(ast, shell))
+	if (!ast)
+		return (1);
+	if (!collect_heredocs(ast, sh))
 	{
 		free_ast(ast);
-		return (err_heredoc_tmp(shell));
+		return (err_heredoc_tmp(sh));
 	}
-	return (execute_node(ast, shell));
+	status = exec_node(ast, sh);
+	free_ast(ast);
+	return (status);
 }
 
 // `line` is NULL when EOF.
-void	shell_repl(t_shell *shell)
+void	shell_repl(t_sh *sh)
 {
 	char	*line;
 
-	while (shell->is_running)
+	while (sh->is_running)
 	{
-		if (shell->is_interactive)
-			line = read_line_interactive(shell);
+		if (sh->is_interactive)
+			line = read_line_interactive(sh);
 		else
 			line = read_line_non_interactive();
 		if (!line)
 		{
-			builtin_exit(shell, NULL);
+			my_exit(NULL, sh);
 			return ;
 		}
-		shell->line_number++;
+		sh->line_number++;
 		if (!*line)
 		{
 			free(line);
 			continue ;
 		}
-		if (shell->is_interactive)
+		if (sh->is_interactive)
 			add_history(line);
-		shell->exit_status = parse_and_execute_line(line, shell);
+		sh->exit_status = parse_and_execute_line(line, sh);
 		free(line);
-		update_exit_status_with_signal(shell);
+		update_exit_status_with_signal(sh);
 	}
 }

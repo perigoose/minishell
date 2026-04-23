@@ -1,0 +1,3 @@
+leak:readline
+leak:add_history
+leak:rl_initialize

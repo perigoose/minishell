@@ -1,6 +1,6 @@
 #include "minishell.h"
 
-static char	*get_display_path(t_shell *shell)
+static char	*get_display_path(t_sh *sh)
 {
 	char	cwd[PATH_MAX];
 	char	*home;
@@ -8,7 +8,7 @@ static char	*get_display_path(t_shell *shell)
 
 	if (!getcwd(cwd, sizeof(cwd)))
 		ft_strlcpy(cwd, ".", sizeof(cwd));
-	home = get_env_var_value(shell->env, "HOME");
+	home = get_env_var_value(sh->env, "HOME");
 	if (!home)
 		return (ft_strdup(cwd));
 	home_len = ft_strlen(home);
@@ -18,24 +18,24 @@ static char	*get_display_path(t_shell *shell)
 	return (ft_strdup(cwd));
 }
 
-void	build_prompt(t_shell *shell)
+void	build_prompt(t_sh *sh)
 {
 	char	*user;
 	char	*cwd;
 	char	*prompt;
 
-	user = get_env_var_value(shell->env, "USER");
+	user = get_env_var_value(sh->env, "USER");
 	if (!user)
 		user = "user";
-	cwd = get_display_path(shell);
+	cwd = get_display_path(sh);
 	prompt = ft_strjoin("\001\e[1;30;41m\002", user);
 	prompt = ft_strjoinfree(prompt, "@minishell\001\e[22;33;49m\002 ", S1);
 	prompt = ft_strjoinfree(prompt, cwd, BOTH);
-	if (shell->exit_status)
+	if (sh->exit_status)
 	{
 		prompt = ft_strjoinfree(prompt, "\001\e[31m\002 ", S1);
-		prompt = ft_strjoinfree(prompt, ft_itoa(shell->exit_status), BOTH);
+		prompt = ft_strjoinfree(prompt, ft_itoa(sh->exit_status), BOTH);
 	}
 	prompt = ft_strjoinfree(prompt, "\001\e[m\002 $ ", S1);
-	shell->prompt = prompt;
+	sh->prompt = prompt;
 }

@@ -12,7 +12,8 @@ const char	*get_token_name(int type)
 	[REDIR_IN] = "<",
 	[REDIR_OUT] = ">",
 	[HEREDOC] = "<<",
-	[APPEND] = ">>"
+	[APPEND] = ">>",
+	[INVALID] = "INVALID"
 	};
 
 	return (name[type]);

@@ -1,10 +1,7 @@
-minishell
-
-ptest
-ptest.dSYM/
-
-obj/
-
 compile_commands.json
 .cache
 .DS_Store
+minishell
+obj/
+ptest
+ptest.dSYM/

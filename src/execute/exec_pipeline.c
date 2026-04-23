@@ -1,90 +1,92 @@
 #include "minishell.h"
 
-static void	collect_cmds(t_node *node, t_list **cmd_list)
+static int	collect_cmds(t_node *node, t_list **cmds)
 {
+	t_list	*new;
+
 	if (!node)
-		return ;
+		return (1);
 	if (node->type == NODE_PIPE)
 	{
-		collect_cmds(node->left, cmd_list);
-		collect_cmds(node->right, cmd_list);
+		collect_cmds(node->left, cmds);
+		collect_cmds(node->right, cmds);
 	}
 	if (node->type == NODE_CMD)
-		ft_lstadd_back(cmd_list, ft_lstnew(node->cmd));
+	{
+		new = ft_lstnew(node->cmd);
+		if (!new)
+			return (0);
+		ft_lstadd_back(cmds, new);
+	}
+	return (1);
 }
 
-static void	execute_pipe_child(int prev_pipe_read, t_list *cmd_list, int *pipefd, t_shell *shell)
+static void	cleanup_pipe_fds(int prev_read, int *fd, int has_pipe)
 {
-	t_cmd	*cmd;
-
-	sig_setup_child_signals();
-	if (prev_pipe_read != -1)
+	if (prev_read != -1)
+		close(prev_read);
+	if (has_pipe)
 	{
-		if (dup2(prev_pipe_read, STDIN_FILENO) == -1)
-			perror("dup2");
-		close(prev_pipe_read);
+		close(fd[0]);
+		close(fd[1]);
 	}
-	if (cmd_list->next)
-	{
-		close(pipefd[0]);
-		if (dup2(pipefd[1], STDOUT_FILENO) == -1)
-			perror("dup2");
-		close(pipefd[1]);
-	}
-	cmd = (t_cmd *)cmd_list->content;
-	expand_argv(cmd, shell);
-	// NOTE: Pour `a=1 echo b`, bash assigne a=1 temporairement puis exécute echo b.
-	// Pour un minishell classique, si is_pure_assignment est faux, on passe directement à la commande.
-	// L'assignation est alors traitée comme un argument invalide de la commande.
-	// Si tu veux supporter les environnements temporaires, il faudra créer une fonction qui "décale" les assignations au début du argv pour trouver la vraie commande).
-	//
-	// what if there is a command after the assignement ????
-	// on exit quand meme ?
-	if (is_pure_assignement(cmd))
-	{
-		exec_pure_assignements(cmd, shell);
-		exit(0);
-	}
-	// TODO: il faudra decaler argv ici si on a `a=1 cmd` pour aller a la commande
-	if (is_builtin(cmd->argv[0]))
-		exit(exec_builtin_parent(cmd, shell));
-	executor_child(cmd, shell);
 }
 
-// TODO: Re-check the journey of the different fds in my head (with the fd table)
-int	exec_pipeline(t_node *node, t_shell *shell)
+static int	fork_pipe_cmd(t_list *cmds, int *prev_read, int *fd, t_sh *sh)
 {
-	t_list	*cmd_list;
-	int		prev_pipe_read;
-	int		status;
-	int		pipefd[2];
 	pid_t	pid;
 
-	cmd_list = NULL;
-	prev_pipe_read = -1;
-	status = 0;
-	collect_cmds(node, &cmd_list);
-	while (cmd_list)
+	if (cmds->next && pipe(fd) == -1)
 	{
-		if (cmd_list->next)
-			if (pipe(pipefd) == -1)
-				perror("pipe");
-		pid = fork();
-		if (pid == -1)
-			perror("fork");
-		if (pid == 0)
-			execute_pipe_child(prev_pipe_read, cmd_list, pipefd, shell);
-		if (prev_pipe_read != -1)
-			close(prev_pipe_read);
-		if (cmd_list->next)
-		{
-			close(pipefd[1]);
-			prev_pipe_read = pipefd[0];
-		}
-		cmd_list = cmd_list->next;
+		cleanup_pipe_fds(*prev_read, NULL, 0);
+		return (err_perror("pipe", sh), -1);
 	}
+	pid = fork();
+	if (pid == -1)
+	{
+		cleanup_pipe_fds(*prev_read, fd, cmds->next != NULL);
+		return (err_perror("fork", sh), -1);
+	}
+	if (pid == 0)
+		exec_pipe_child(*prev_read, cmds, fd, sh);
+	if (*prev_read != -1)
+		close(*prev_read);
+	if (cmds->next)
+	{
+		close(fd[1]);
+		*prev_read = fd[0];
+	}
+	return (pid);
+}
+
+int	exec_pipeline(t_node *node, t_sh *sh)
+{
+	t_list	*head;
+	t_list	*cmds;
+	int		prev_read;
+	pid_t	last_pid;
+	int		fd[2];
+	int		status;
+
+	head = NULL;
+	prev_read = -1;
+	last_pid = -1;
+	if (!collect_cmds(node, &head))
+	{
+		ft_lstclear(&head, NULL);
+		return (err_perror("collect_cmds", sh));
+	}
+	cmds = head;
 	sig_sigint_ignore();
-	waitpid(pid, &status, 0);
+	while (cmds)
+	{
+		last_pid = fork_pipe_cmd(cmds, &prev_read, fd, sh);
+		if (last_pid == -1)
+			return (ft_lstclear(&head, NULL), 1);
+		cmds = cmds->next;
+	}
+	ft_lstclear(&head, NULL);
+	waitpid(last_pid, &status, 0);
 	while (wait(NULL) > 0)
 		continue ;
 	sig_setup_parent_signals();

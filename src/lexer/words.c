@@ -34,7 +34,15 @@ static void	lex_unquoted_segment(char **line, t_token *token)
 
 	i = 0;
 	while (**line && !ft_strchr("<>|&() \t'\"", **line) && i <= BUF_SIZE - 2)
+	{
+		if (**line == ';' || **line == '\\')
+		{
+			token->type = INVALID;
+			token->content = ft_char_to_str(*(*line)++);
+			return ;
+		}
 		buf[i++] = *(*line)++;
+	}
 	buf[i] = '\0';
 	new = new_segment(ft_strdup(buf), UNQUOTED);
 	add_segment_back(&token->segments, new);
@@ -48,7 +56,11 @@ void	lex_word(char **line, t_token *token)
 		if (**line == '\'' || **line == '"')
 			lex_quoted_segment(line, token);
 		else
+		{
 			lex_unquoted_segment(line, token);
+			if (token->type == INVALID)
+				return ;
+		}
 	}
 	token->content = join_segments(token->segments);
 }

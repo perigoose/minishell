@@ -1,72 +1,78 @@
 #include "minishell.h"
 
-// TODO: voir si je peux faire plus propre pour renvoyer l'erreur
-// 		 mais contraint car on doit avoir la position du token?
-// 		 J'ai essaye de return le faulty token mais pas sur que ce soit mieux
-// 		 pour la lecture + empeche le cas newline (a checker) ?
-static int	check_token_pair(t_token *token, t_token *next, char *line, t_shell *shell)
+static int	is_valid_before_lparen(t_token *prev)
 {
-	if (ft_strchr(token->content, '\\') && !is_single_quoted(token->segments))
-	{
-		err_syntax(token, shell);
-		print_error_prefix(shell);
-		ft_putendl_fd("special character `\\' is not supported", 2);
-		return (0);
-	}
-	if (ft_strchr(token->content, ';') && !is_single_quoted(token->segments))
-	{
-		err_syntax(token, shell);
-		print_error_prefix(shell);
-		ft_putendl_fd("special character `;' is not supported", 2);
-		return (0);
-	}
+	return (!prev
+		|| prev->type == AND
+		|| prev->type == OR
+		|| prev->type == LEFT_PAREN);
+}
 
-	if (is_redir_token(token->type))
+static int	is_valid_after_rparen(t_token *next)
+{
+	return (!next
+		|| next->type == AND
+		|| next->type == OR
+		|| next->type == RIGHT_PAREN);
+}
+
+static int	check_pair(t_token *prev, t_token *token, char *line, t_sh *sh)
+{
+	t_token	*next;
+
+	next = token->next;
+	if (token->type == INVALID)
+		return (err_syntax_invalid_token(token, sh));
+	if (is_redir(token->type) && (!next || next->type != WORD))
+		return (err_syntax(next, line, sh));
+	if (is_ctrl_op(token->type) && (!next || is_ctrl_op_or_rparen(next->type)))
+		return (err_syntax(next, line, sh));
+	if (token->type == LEFT_PAREN)
 	{
-		if (!next || next->type != WORD)
-		{
-			err_syntax(next, shell);
-			if (!shell->is_interactive)
-				err_syntax_next_all(line, shell);
-			return (0);
-		}
+		if (!next || is_ctrl_op_or_rparen(next->type))
+			return (err_syntax(next, line, sh));
+		if (!is_valid_before_lparen(prev))
+			return (err_syntax_paren_usage(sh));
 	}
-	if (is_control_operator_token(token->type))
-	{
-		if (!next || is_control_operator_or_rparen_token(next->type))
-		{
-			err_syntax(next, shell);
-			if (!shell->is_interactive)
-				err_syntax_next_all(line, shell);
-			return (0);
-		}
-	}
-	if (token->type == LEFT_PAREN && next && next->type == RIGHT_PAREN)
-	{
-			err_syntax(next, shell);
-			if (!shell->is_interactive)
-				err_syntax_next_all(line, shell);
-			return (0);
-	}
+	if (token->type == RIGHT_PAREN && !is_valid_after_rparen(next))
+		return (err_syntax_paren_usage(sh));
 	return (1);
 }
 
-int	syntax_check(t_token *tokens, char *line, t_shell *shell)
+static int	check_paren_balance(t_token *tokens, char *line, t_sh *sh)
 {
-	if (!tokens)
-		return (1);
-	// peut pas etre check directement dans la fonction suivante ?
-	if (is_control_operator_or_rparen_token(tokens->type))
-	{
-		err_syntax(tokens, shell);
-		if (!shell->is_interactive)
-			err_syntax_next_all(line, shell);
-		return (0);
-	}
+	int	depth;
+
+	depth = 0;
 	while (tokens)
 	{
-		if (!check_token_pair(tokens, tokens->next, line, shell))
+		if (tokens->type == LEFT_PAREN)
+			depth++;
+		else if (tokens->type == RIGHT_PAREN && --depth < 0)
+			return (err_syntax(tokens, line, sh));
+		tokens = tokens->next;
+	}
+	if (depth != 0)
+		return (err_syntax(NULL, line, sh));
+	return (1);
+}
+
+int	syntax_check(t_token *tokens, char *line, t_sh *sh)
+{
+	t_token	*prev;
+
+	if (!tokens)
+		return (1);
+	if (is_ctrl_op_or_rparen(tokens->type))
+		return (err_syntax(tokens, line, sh));
+	if (!check_paren_balance(tokens, line, sh))
+		return (0);
+	prev = NULL;
+	while (tokens)
+	{
+		if (!check_pair(prev, tokens, line, sh))
 			return (0);
+		prev = tokens;
 		tokens = tokens->next;
 	}
 	return (1);

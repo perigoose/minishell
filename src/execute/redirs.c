@@ -1,14 +1,26 @@
 #include "minishell.h"
 
+// pipe fd[1] (ecriture) : refcount = 1
+//   -> process A se termine, close(fd[1])
+//   -> refcount = 0
+//   -> kernel marque le pipe "plus d'ecrivain"
+//   -> prochain read(fd[0]) retourne 0
+//
+// Tant que refcount > 0, read() bloque — il attend des données.
+// C'est pour ça que dans minish, si on ne ferme pas le bon côté du pipe
+// dans le parent ou l'enfant , ton process se retrouve bloqué indéfiniment.
+//
+// TODO: utiliser OPEN_MAX/RLIMIT_NOFILE ?
+
 static int	apply_heredoc_redir(t_redir *redir)
 {
 	if (dup2(redir->heredoc_fd, STDIN_FILENO) == -1)
 	{
 		perror("mish: dup2");
-		return (FAILURE);
+		return (0);
 	}
 	close(redir->heredoc_fd);
-	return (SUCCESS);
+	return (1);
 }
 
 static int	apply_fd_redir(t_redir *redir)
@@ -18,18 +30,18 @@ static int	apply_fd_redir(t_redir *redir)
 	if (redir->file[1] == '-')
 	{
 		close(redir->fd_org);
-		return (SUCCESS);
+		return (1);
 	}
 	target_fd = ft_atoi(redir->file + 1);
 	if (dup2(target_fd, redir->fd_org) == -1)
 	{
 		perror("mish: dup2");
-		return (FAILURE);
+		return (0);
 	}
-	return (SUCCESS);
+	return (1);
 }
 
-static int	apply_file_redir(t_redir *redir, t_shell *shell)
+static int	apply_file_redir(t_redir *redir, t_sh *sh)
 {
 	int	fd;
 
@@ -41,17 +53,17 @@ static int	apply_file_redir(t_redir *redir, t_shell *shell)
 	else if (redir->type == APPEND)
 		fd = open(redir->file, O_WRONLY | O_CREAT | O_APPEND, 0644);
 	if (fd == -1)
-		return (err_redir_fd_issue(redir, shell));
+		return (err_redir_fd_issue(redir, sh));
 	if (dup2(fd, redir->fd_org) == -1)
 	{
 		close(fd);
-		err_redir_dup2(shell);
+		err_redir_dup2(sh);
 	}
 	close(fd);
-	return (SUCCESS);
+	return (1);
 }
 
-static int	expand_single_redir_wildcard(t_redir *redir, t_shell *shell)
+static int	expand_single_redir_wildcard(t_redir *redir, t_sh *sh)
 {
 	char	**matches;
 	int		len;
@@ -59,7 +71,7 @@ static int	expand_single_redir_wildcard(t_redir *redir, t_shell *shell)
 	matches = get_wildcard_matches(redir->file);
 	len = ft_arrlen(matches);
 	if (len > 1)
-		return (err_redir_ambiguous(redir, matches, shell));
+		return (err_redir_ambiguous(redir, matches, sh));
 	if (len == 1)
 	{
 		free(redir->file);
@@ -70,7 +82,7 @@ static int	expand_single_redir_wildcard(t_redir *redir, t_shell *shell)
 }
 
 // TODO: Many edge cases
-int	handle_redirections(t_redir *redirs, t_shell *shell)
+int	handle_redirections(t_redir *redirs, t_sh *sh)
 {
 	char	*expanded;
 	int		ret;
@@ -79,22 +91,23 @@ int	handle_redirections(t_redir *redirs, t_shell *shell)
 	{
 		if (redirs->type == HEREDOC)
 			return (apply_heredoc_redir(redirs));
-		expanded = expand_raw(redirs->file, shell);
+		expanded = expand_raw(redirs->file, sh);
 		if (!expanded)
-			return (FAILURE);
+			return (0);
 		free(redirs->file);
 		redirs->file = expanded;
-		if (expand_single_redir_wildcard(redirs, shell) == FAILURE)
-			return (FAILURE);
-		// TEST: If a file is called '&sthg', it should be fine because the shell will go with fd mode except if the filename is quoted !
+		if (expand_single_redir_wildcard(redirs, sh) == 0)
+			return (0);
+		// TEST: If a file is called '&sthg', it should be fine because the sh will
+		// 		 go with fd mode except if the filename is quoted !
 		// FIX: A heredoc could also meet this condition
 		if (redirs->file[0] == '&')
 			ret = apply_fd_redir(redirs);
 		else
-			ret = apply_file_redir(redirs, shell);
-		if (ret != SUCCESS)
-			return (FAILURE);
+			ret = apply_file_redir(redirs, sh);
+		if (ret != 1)
+			return (0);
 		redirs = redirs->next;
 	}
-	return (SUCCESS);
+	return (1);
 }

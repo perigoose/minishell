@@ -1,14 +1,13 @@
 #include "minishell.h"
 
-int	builtin_env(t_shell *shell)
+int	my_env(t_sh *sh)
 {
 	t_env	*current;
 
-	current = shell->env;
+	current = sh->env;
 	while (current)
 	{
-		// a-t-on besoin du filtre if (tmp->value) comme dans env_list_to_array ?
-		if (current->is_exported)
+		if (current->value && current->is_exported)
 			ft_printf("%s=%s\n", current->key, current->value);
 		current = current->next;
 	}

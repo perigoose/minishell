@@ -4,6 +4,8 @@
 
 ## Description
 
+[TO COMPLETE]
+
 ## Instructions
 
 1. Compile the minishell with `make`
@@ -12,6 +14,12 @@
    This prevents bracketed paste, which is a feature not implemented in our minishell and prevent multi-line pasting.
 
 3. To run tests properly with `./tester/aa_tester.sh`, you need to add a symlink to minishell in your `.local/bin` first. (check if it's the same path on Linux)
+
+## Technical notes
+
+Parentheses are supported as grouping for `&&` and `||` operator precedence,
+but do not spawn a subshell. Side effects from grouped commands (cd, export,
+exit, etc.) affect the parent shell, which differs from bash.
 
 ## Resources
 
@@ -34,3 +42,30 @@
 ### Nice projects
 - [Swoorup/mysh](https://github.com/Swoorup/mysh?tab=readme-ov-file)
 - [LordMikkel/Minishell](https:/github.com/LordMikkel/Minishell)
+
+## AI USE
+
+[TO COMPLETE]
+
+## Known limitations
+
+Variable assignments prefixing a builtin are not applied when the builtin runs
+directly in the shell (no pipe).
+Example:
+
+```sh
+FOO=bar export FOO
+# mish: FOO unset
+# bash: FOO="bar"
+```
+
+This is a deliberate simplification to avoid polluting the shell's environment.
+A proper fix would require save/restore logic around the builtin invocation.
+
+In pipes and for external commands, prefix assignments work correctly:
+
+```sh
+FOO=bar env | grep FOO
+# both shells: FOO=bar
+
+```

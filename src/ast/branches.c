@@ -1,12 +1,21 @@
 #include "minishell.h"
 
-// TODO: Throw syntax errors (e.g. ls)
-// TODO: Prevent segfault with `()`
-// TODO: Multiple parentheses (2 or more) are arithmetic evaluations
-// 	     and are not supposed to work in minishell
+static t_node	*parse_parentheses(t_token **token)
+{
+	t_node	*inner;
+
+	if (!*token || (*token)->type != LEFT_PAREN)
+		return (parse_cmd(token));
+	*token = (*token)->next;
+	inner = parser(token);
+	if (!inner)
+		return (NULL);
+	*token = (*token)->next;
+	return (inner);
+}
 
 // node->left = left -> Old ast becomes left child
-t_node	*attach_pipe(t_token **token, t_node *left)
+static t_node	*attach_pipe(t_token **token, t_node *left)
 {
 	t_node	*node;
 
@@ -21,7 +30,18 @@ t_node	*attach_pipe(t_token **token, t_node *left)
 	return (node);
 }
 
-t_node	*attach_and_or(t_token **token, t_node *left)
+// Return left (= root for next round)
+static t_node	*parse_pipeline(t_token **token)
+{
+	t_node	*left;
+
+	left = parse_parentheses(token);
+	while (left && *token && (*token)->type == PIPE)
+		left = attach_pipe(token, left);
+	return (left);
+}
+
+static t_node	*attach_and_or(t_token **token, t_node *left)
 {
 	t_node	*node;
 
@@ -30,45 +50,13 @@ t_node	*attach_and_or(t_token **token, t_node *left)
 	else
 		node = new_node(NODE_OR);
 	if (!node)
-		return(free_ast(left), NULL);
+		return (free_ast(left), NULL);
 	node->left = left;
 	*token = (*token)->next;
 	node->right = parse_pipeline(token);
 	if (!node->right)
-		return(free_ast(node), NULL);
+		return (free_ast(node), NULL);
 	return (node);
-}
-
-t_node	*parse_group(t_token **token)
-{
-	t_node	*inner;
-
-	*token = (*token)->next;
-	inner = parser(token);
-	if (!inner)
-		return (NULL);
-	if (!*token || (*token)->type != RIGHT_PAREN)
-		return (free_ast(inner), NULL);
-	*token = (*token)->next;
-	return (inner);
-}
-
-t_node	*parse_parentheses(t_token **token)
-{
-	if (*token && (*token)->type == LEFT_PAREN)
-		parse_group(token);
-	return (parse_simple_cmd(token));
-}
-
-// Return left (= root for next round)
-t_node	*parse_pipeline(t_token **token)
-{
-	t_node	*left;
-
-	left = parse_parentheses(token);
-	while (left && *token && (*token)->type == PIPE)
-		left = attach_pipe(token, left);
-	return (left);
 }
 
 // Return left (= root for next round)

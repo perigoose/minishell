@@ -8,6 +8,7 @@
 // fait ses expansions, puis les re-transforme.
 // C'est brillant car ça évite de complexifier l'algorithme de matching.
 
+// TODO: a mettre en lien avec le fichier segments quotes?
 void	encode_quoted_stars(t_segment *segment)
 {
 	int	i;

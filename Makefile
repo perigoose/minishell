@@ -11,7 +11,6 @@ CFLAGS := -Wall -Wextra -Werror
 INCLUDES := -Iinclude -I$(LIBFT_DIR)/include
 
 # If compiled on macOS, use brew readline instead of libedit
-# TODO: try compilation on Linux
 ifeq ($(shell uname),Darwin)
 	READLINE_PREFIX := $(shell brew --prefix readline)
 	INCLUDES += -I$(READLINE_PREFIX)/include
@@ -39,7 +38,6 @@ OBJ_DIR := obj
 PARSING_TEST_DIR := parsing_test
 
 # TODO: Update before submission
-# SRC_FILES := $(notdir $(wildcard $(SRC_DIR)/*.c))
 SRCS := $(shell find $(SRC_DIR) -type f -name '*.c')
 
 OBJS := $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
