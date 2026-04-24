@@ -45,3 +45,25 @@ t_node	*new_node(t_node_type type)
 	}
 	return (node);
 }
+
+int	flatten_pipeline_to_list(t_node *node, t_list **cmds)
+{
+	t_list	*new;
+
+	if (!node)
+		return (1);
+	if (node->type == NODE_PIPE)
+	{
+		flatten_pipeline_to_list(node->left, cmds);
+		flatten_pipeline_to_list(node->right, cmds);
+	}
+	if (node->type == NODE_CMD)
+	{
+		new = ft_lstnew(node->cmd);
+		if (!new)
+			return (0);
+		ft_lstadd_back(cmds, new);
+	}
+	return (1);
+}
+

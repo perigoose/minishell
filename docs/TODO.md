@@ -29,12 +29,17 @@
 - [ ] Cleaning and leaks
 - [ ] Les multiples checks !cmd etc. qui sont trop nombreux et pas clair pour moi
 - [ ] Mettre les fonctions utiles pour le futur dans ma libft
-- [ ] Tester avec un malloc qui randomly fail
+- [ ] Les messages d'erreurs ne sont pas tres detailles...
+- [ ] Check all redir edge cases
+- [ ] Tester avec un malloc qui randomly fail (ou allocateur hook LD_PRELOAD ou en allouant des TB)
+- [ ] Tester dup/pipe/open/fork en mettant ulimit -n 20 par exemple
+- [ ] Reverifier les signaux car je suis perdu
 - [ ] Re-clean Claude: naming conventions (fonctions harmonisees, pluriel/singulier, ordre des arguments dans les fonctions)
 - [ ] Re-clean Claude: error handling (mostly malloc, ft_strjoins, itoa non proteges)
 - [ ] Harmonize exit codes in error functions (0, exit code...)
 - [ ] Tester (including mish_only and readme edge cases)
 - [ ] Check all file names and function declarations in minishell.h
+- [ ] Review all function names and structure for a better everything
 - [ ] Check comments on the 2 PRs
 - [ ] Review README
 
@@ -138,34 +143,14 @@ I am lost.
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-
-# Other
-
-- [ ] Minor issue: quand je remonte l'historique de mon shell, j'ai juste la premiere ligne alors que bash donne tout
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-# Cleaning and leaks
-
-- [ ] Clean code
-- [ ] Improve function names (e.g. `handle...`)
-- [ ] Choose `if (function(arg) == FAILURE)` or `if (!function(arg))`
-- [ ] Protect all mallocs
-- [ ] Clean exit statuses
-- [ ] Leaks
-- [ ] Nominette
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
 # Tester
 
 - [ ] Add tests with literal character '\n'
 - [ ] Edge cases (Link in README)
 - [ ] cd (all cases)
-- [ ] Remove duplicates
 - [ ] Tests for line numbers (and maybe add a LINENO variable to test things)
 - [ ] Manual tests
-- [ ] Final review
+- [ ] Cleanup
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -177,7 +162,11 @@ I am lost.
 - [ ] Ordre lexing des tokens (notamment une pipeline)
 - [ ] All AST logic
 - [ ] Env logic
-- [ ] Journey of the different fds in execute functions (with the fd table)
+- [ ] Execute, especially pipe (with the fd table)
+- [ ] Variable expansions
+- [ ] Wildcards
+- [ ] Redirs
+- [ ] Heredocs
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

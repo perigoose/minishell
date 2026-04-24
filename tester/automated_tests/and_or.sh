@@ -1,4 +1,4 @@
-ls >$TESTER_DIR/outfiles/outfile01 && cat $TESTER_DIR/outfiles/outfile01
+ls >$TESTER_DIR/outfiles/out && cat $TESTER_DIR/outfiles/out
 #------------------------------------------------------------------------------------------------------------------------------------------
 echo hi || echo bye
 #------------------------------------------------------------------------------------------------------------------------------------------
@@ -100,7 +100,7 @@ true && true && true && true && echo all_passed
 false || false || false || false || echo all_failed
 #------------------------------------------------------------------------------------------------------------------------------------------
 # Redirection dans un groupe
-(echo inside > $TESTER_DIR/outfiles/outfile01) && cat $TESTER_DIR/outfiles/outfile01
+(echo inside > $TESTER_DIR/outfiles/out) && cat $TESTER_DIR/outfiles/out
 #------------------------------------------------------------------------------------------------------------------------------------------
 # Heredoc dans une chaine
 cat << eof && echo after

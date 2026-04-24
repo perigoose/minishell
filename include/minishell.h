@@ -152,7 +152,7 @@ typedef struct s_sh
 {
 	t_env		*env;
 	char		*prompt;
-	t_node		*ast_root;
+	t_node		*ast;
 	int			is_running;
 	int			exit_status;
 	int			line_number;
@@ -176,8 +176,12 @@ t_node			*parse_cmd(t_token **token);
 // redirs.c
 int				add_redir_to_cmd(t_cmd *cmd, t_token **token);
 
+// redirs_expand.c
+int				expand_redir_file(t_redir *redir, t_sh *sh);
+
 // utils.c
 t_node			*new_node(t_node_type type);
+int				flatten_pipeline_to_list(t_node *node, t_list **cmds);
 
 // words.c
 int				add_word_to_cmd(t_cmd *cmd, t_token **token);
@@ -228,8 +232,7 @@ t_env			*get_env_var(t_env *env, char *var);
 char			*get_env_var_value(t_env *env, char *var);
 char			**env_list_to_array(t_env *env);
 void			remove_env_var(t_env **env, char *var);
-int				count_exported_env_var(t_env *env);
-int				count_exported_non_null_env_var(t_env *env);
+int				count_exported_env_var(t_env *env, int include_null_values);
 
 /* ************** */
 /*     errors     */
@@ -259,9 +262,9 @@ int				err_exit_numeric_argument(char *arg, t_sh *sh);
 int				err_exit_too_many_arguments(t_sh *sh);
 
 // redirs.c
-int				err_redir_ambiguous(t_redir *redir, char **matches, t_sh *sh);
-int				err_redir_dup2(t_sh *sh);
-int				err_redir_fd_issue(t_redir *redir, t_sh *sh);
+void			err_redir_ambiguous(t_redir *redir, t_sh *sh);
+void			err_redir_dup2(t_sh *sh);
+void			err_redir_perror(t_redir *redir, t_sh *sh);
 
 // syntax.c
 int				err_syntax(t_token *token, char *line, t_sh *sh);
@@ -297,11 +300,13 @@ int				exec_pure_assign(t_cmd *cmd, t_sh *sh);
 int				split_assigns(t_cmd *cmd);
 
 // executor_child.c
-int				apply_assigns_to_env(t_env **env, char **assigns, int exported);
-int				executor_child(t_cmd *cmd, t_sh *sh);
+void			executor_child(t_cmd *cmd, t_sh *sh);
 
 // redirs.c
 int				handle_redirections(t_redir *redirs, t_sh *sh);
+
+// utils.c
+int				apply_assigns_to_env(t_env **env, char **assigns, int exported);
 
 /* ***************** */
 /*     expansion     */
@@ -333,6 +338,7 @@ void			free_array(char **array);
 void			free_env(t_env *env);
 void			free_tokens(t_token *tokens);
 void			free_ast(t_node *node);
+void			free_sh(t_sh *sh);
 
 // free_cmd.c
 void			free_segments(t_segment *segments);

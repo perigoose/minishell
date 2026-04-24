@@ -66,3 +66,12 @@ void	free_ast(t_node *node)
 		free_cmd(node->cmd);
 	free(node);
 }
+
+void	free_sh(t_sh *sh)
+{
+	if (!sh)
+		return ;
+	free_env(sh->env);
+	free_ast(sh->ast);
+	free(sh->prompt);
+}

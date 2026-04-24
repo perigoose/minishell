@@ -3,26 +3,26 @@
 export MISH_DIR="$HOME/code/minishell"
 export TESTER_DIR="$MISH_DIR/tester"
 
-KEEP_GOING=0
-ONLY_FAILS=0
+STOP_ON_FAIL=0
+SHOW_ALL=0
 
 while [[ $# -gt 0 ]]; do
 	case "$1" in
-		-k|--keep-going)
-			KEEP_GOING=1
+		-a|--show-all)
+			SHOW_ALL=1
 			shift
 			;;
-		-f|--only-fails)
-			ONLY_FAILS=1
+		-s|--stop-on-fail)
+			STOP_ON_FAIL=1
 			shift
 			;;
-		-kf|-fk)
-			KEEP_GOING=1
-			ONLY_FAILS=1
+		-as|-sa)
+			SHOW_ALL=1
+			STOP_ON_FAIL=1
 			shift
 			;;
 		-*)
-			echo -e "Usage: $(basename "$0") [-k|--keep-going] [-f|--only-fails] [test_name]" >&2
+			printf "Usage: %s [-a|--show-all] [-s|--stop-on-fail] [test_name]\n" "$(basename "$0")" >&2
 			exit 1
 			;;
 		*)
@@ -66,15 +66,15 @@ cleanup() {
 
 trap cleanup EXIT
 
-echo -e "\e[31m"
-echo "───────────────────────────────────────────────────────────────────────┐"
-echo " ███    ███ ██ █████ ██   ██   ██████ █████ █████ ██████ █████ ██████  │"
-echo " ████  ████ ██ ██    ██   ██     ██   ██    ██      ██   ██    ██   ██ │"
-echo " ██ ████ ██ ██ █████ ███████     ██   ████  █████   ██   ████  ██████  │"
-echo " ██  ██  ██ ██    ██ ██   ██     ██   ██       ██   ██   ██    ██   ██ │"
-echo " ██      ██ ██ █████ ██   ██     ██   █████ █████   ██   █████ ██   ██ │"
-echo "───────────────────────────────────────────────────────────────────────┘"
-echo -e "\e[m"
+printf "\033[31m"
+printf "───────────────────────────────────────────────────────────────────────┐\n"
+printf " ███    ███ ██ █████ ██   ██   ██████ █████ █████ ██████ █████ ██████  │\n"
+printf " ████  ████ ██ ██    ██   ██     ██   ██    ██      ██   ██    ██   ██ │\n"
+printf " ██ ████ ██ ██ █████ ███████     ██   ████  █████   ██   ████  ██████  │\n"
+printf " ██  ██  ██ ██    ██ ██   ██     ██   ██       ██   ██   ██    ██   ██ │\n"
+printf " ██      ██ ██ █████ ██   ██     ██   █████ █████   ██   █████ ██   ██ │\n"
+printf "───────────────────────────────────────────────────────────────────────┘\n"
+printf "\033[m"
 
 total_tests=0
 total_passed=0
@@ -126,42 +126,42 @@ run_test() {
 
 	is_test_success=$?
 
-	if [[ $ONLY_FAILS -eq 1 && $is_test_success -eq 0 ]]; then
+	if [[ $SHOW_ALL -eq 0 && $is_test_success -eq 0 ]]; then
 		((++total_passed))
 		return
 	fi
 
-	echo -ne "\e[1;33mTest $total_tests: \e[m"
+	printf "\033[1;33mTest %s: \033[m\n" "$total_tests"
 
 	if [[ $is_test_success -eq 0 ]]; then
-		echo -e "\e[1;30;102m OK \e[m"
+		printf "\033[1;30;102m OK \033[m\n"
 		((++total_passed))
 	else
-		echo -e "\e[1;30;101m FAIL \e[m"
+		printf "\033[1;30;101m FAIL \033[m\n"
 	fi
 
-	printf "\e[2;3m%s \e[m\n" "$tested"
-	printf "\e[1;31mMISH [%s]\n\e[m%s" "$MISH_EXIT_CODE" "$MISH_OUTPUT"
-	printf "\e[1;32mBASH [%s]\n\e[m%s\n" "$BASH_EXIT_CODE" "$BASH_OUTPUT"
+	printf "\033[2;3m%s \033[m\n" "$tested"
+	printf "\033[1;31mMISH [%s]\n\033[m%s" "$MISH_EXIT_CODE" "$MISH_OUTPUT"
+	printf "\033[1;32mBASH [%s]\n\033[m%s\n" "$BASH_EXIT_CODE" "$BASH_OUTPUT"
 
 	if [[ "$OUTFILES_DIFF" ]]; then
-		echo -e "$OUTFILES_DIFF"
-		echo -e "\e[31mMISH outfiles:"
+		printf "%s\n" "$OUTFILES_DIFF\n"
+		printf "\033[31mMISH outfiles:\n"
 		cat "$TESTER_DIR/outfiles_mish/*"
-		echo -e "\e[32mBASH outfiles:"
+		printf "\033[32mBASH outfiles:\n"
 		cat "$TESTER_DIR/outfiles_bash/*"
 	fi
 
 	if [[ "$MISH_ERROR_MSG" || "$BASH_ERROR_MSG" ]]; then
-		printf "\e[1;31mMISH error\e[22;35m\n%s\e[m" "$MISH_ERROR_MSG"
-		printf "\e[1;32mBASH error\e[22;35m\n%s\e[m\n" "$BASH_ERROR_MSG"
+		printf "\033[1;31mMISH error\033[22;35m\n%s\033[m" "$MISH_ERROR_MSG"
+		printf "\033[1;32mBASH error\033[22;35m\n%s\033[m\n" "$BASH_ERROR_MSG"
 	fi
 
-	if [[ $is_test_success -eq 1 && $KEEP_GOING -eq 0 ]]; then
+	if [[ $is_test_success -eq 1 && $STOP_ON_FAIL -eq 1 ]]; then
 		exit 1
 	fi
 
-	echo -e "\e[0;2m───────────────────────────────────────────────────────────────────────────────────\e[m"
+	printf "\033[0;2m───────────────────────────────────────────────────────────────────────────────────\033[m\n"
 }
 
 NL=$'\n'
@@ -172,7 +172,7 @@ for testfile in "${test_lists[@]}"; do
 	section_name="${section_name%.sh}"
 	section_name="${section_name//_/ }"
 	section_name="${section_name^^}"
-	echo -e "\e[1;30;46m $section_name \e[m\n"
+	printf "\033[1;30;46m %s \033[m\n\n" "$section_name"
 
 	tested=""
 	while IFS= read -r line; do
@@ -189,9 +189,9 @@ for testfile in "${test_lists[@]}"; do
 done
 
 if [[ "$total_passed" == "$total_tests" ]]; then
-	echo -e "\n\e[1;30;102m SUCCESS \e[49;92m ($total_passed/$total_tests)\n"
+	printf "\n\033[1;30;102m SUCCESS \033[49;92m (%s/%s)\n" "$total_passed" "$total_tests"
 	exit 0
 else
-	echo -e "\n\e[1;30;101m FAILURE \e[49;91m ($total_passed/$total_tests)\n"
+	printf "\n\033[1;30;101m FAILURE \033[49;91m (%s/%s)\n" "$total_passed" "$total_tests"
 	exit 1
 fi

@@ -51,110 +51,109 @@ cat <missing | cat <"$TESTER_DIR/test_files/infile"
 #------------------------------------------------------------------------------------------------------------------------------------------
 echo <123 <456 hi | echo 42
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >$TESTER_DIR/outfiles/outfile01
+ls >$TESTER_DIR/outfiles/out
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >$TESTER_DIR/outfiles/outfile01
+ls >$TESTER_DIR/outfiles/out
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi bye >$TESTER_DIR/outfiles/outfile01
+echo hi bye >$TESTER_DIR/outfiles/out
 #------------------------------------------------------------------------------------------------------------------------------------------
-# rm $TESTER_DIR/outfiles/*
-rm $TESTER_DIR/outfiles/outfile01 $TESTER_DIR/outfiles/outfile02
-ls >$TESTER_DIR/outfiles/outfile01 >$TESTER_DIR/outfiles/outfile02
+rm $TESTER_DIR/outfiles/out $TESTER_DIR/outfiles/out2
+ls >$TESTER_DIR/outfiles/out >$TESTER_DIR/outfiles/out2
 ls $TESTER_DIR/outfiles
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >$TESTER_DIR/outfiles/outfile01 >$TESTER_DIR/test_files/invalid_permission
+ls >$TESTER_DIR/outfiles/out >$TESTER_DIR/test_files/invalid_permission
 #------------------------------------------------------------------------------------------------------------------------------------------
 ls >"$TESTER_DIR/outfiles/outfile with spaces"
 #------------------------------------------------------------------------------------------------------------------------------------------
 ls >"$TESTER_DIR/outfiles/outfile""1""2"
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >"$TESTER_DIR/outfiles/outfile01" >$TESTER_DIR/test_files/invalid_permission >"$TESTER_DIR/outfiles/outfile02"
+ls >"$TESTER_DIR/outfiles/out" >$TESTER_DIR/test_files/invalid_permission >"$TESTER_DIR/outfiles/out2"
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >$TESTER_DIR/test_files/invalid_permission >"$TESTER_DIR/outfiles/outfile01" >$TESTER_DIR/test_files/invalid_permission
+ls >$TESTER_DIR/test_files/invalid_permission >"$TESTER_DIR/outfiles/out" >$TESTER_DIR/test_files/invalid_permission
 #------------------------------------------------------------------------------------------------------------------------------------------
-cat <"$TESTER_DIR/test_files/infile" >"$TESTER_DIR/outfiles/outfile01"
+cat <"$TESTER_DIR/test_files/infile" >"$TESTER_DIR/outfiles/out"
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi >$TESTER_DIR/outfiles/outfile01 | echo bye
+echo hi >$TESTER_DIR/outfiles/out | echo bye
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi >$TESTER_DIR/outfiles/outfile01 >$TESTER_DIR/outfiles/outfile02 | echo bye
+echo hi >$TESTER_DIR/outfiles/out >$TESTER_DIR/outfiles/out2 | echo bye
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi | echo >$TESTER_DIR/outfiles/outfile01 bye
+echo hi | echo >$TESTER_DIR/outfiles/out bye
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi | echo bye >$TESTER_DIR/outfiles/outfile01 >$TESTER_DIR/outfiles/outfile02
+echo hi | echo bye >$TESTER_DIR/outfiles/out >$TESTER_DIR/outfiles/out2
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi >$TESTER_DIR/outfiles/outfile01 | echo bye >$TESTER_DIR/outfiles/outfile02
+echo hi >$TESTER_DIR/outfiles/out | echo bye >$TESTER_DIR/outfiles/out2
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi >$TESTER_DIR/outfiles/outfile01 >$TESTER_DIR/test_files/invalid_permission | echo bye
+echo hi >$TESTER_DIR/outfiles/out >$TESTER_DIR/test_files/invalid_permission | echo bye
 #------------------------------------------------------------------------------------------------------------------------------------------
 echo hi >$TESTER_DIR/test_files/invalid_permission | echo bye
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi >$TESTER_DIR/test_files/invalid_permission >$TESTER_DIR/outfiles/outfile01 | echo bye
+echo hi >$TESTER_DIR/test_files/invalid_permission >$TESTER_DIR/outfiles/out | echo bye
 #------------------------------------------------------------------------------------------------------------------------------------------
 echo hi | echo bye >$TESTER_DIR/test_files/invalid_permission
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi | >$TESTER_DIR/outfiles/outfile01 echo bye >$TESTER_DIR/test_files/invalid_permission
+echo hi | >$TESTER_DIR/outfiles/out echo bye >$TESTER_DIR/test_files/invalid_permission
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi | echo bye >$TESTER_DIR/test_files/invalid_permission >$TESTER_DIR/outfiles/outfile01
+echo hi | echo bye >$TESTER_DIR/test_files/invalid_permission >$TESTER_DIR/outfiles/out
 #------------------------------------------------------------------------------------------------------------------------------------------
 cat <"$TESTER_DIR/test_files/infile" >$TESTER_DIR/test_files/invalid_permission
 #------------------------------------------------------------------------------------------------------------------------------------------
 cat >$TESTER_DIR/test_files/invalid_permission <"$TESTER_DIR/test_files/infile"
 #------------------------------------------------------------------------------------------------------------------------------------------
-cat <missing >$TESTER_DIR/outfiles/outfile01
+cat <missing >$TESTER_DIR/outfiles/out
 #------------------------------------------------------------------------------------------------------------------------------------------
-cat >$TESTER_DIR/outfiles/outfile01 <missing
+cat >$TESTER_DIR/outfiles/out <missing
 #------------------------------------------------------------------------------------------------------------------------------------------
 cat <missing >$TESTER_DIR/test_files/invalid_permission
 #------------------------------------------------------------------------------------------------------------------------------------------
 cat >$TESTER_DIR/test_files/invalid_permission <missing
 #------------------------------------------------------------------------------------------------------------------------------------------
-cat >$TESTER_DIR/outfiles/outfile01 <missing >$TESTER_DIR/test_files/invalid_permission
+cat >$TESTER_DIR/outfiles/out <missing >$TESTER_DIR/test_files/invalid_permission
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >>$TESTER_DIR/outfiles/outfile01
+ls >>$TESTER_DIR/outfiles/out
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >>$TESTER_DIR/outfiles/outfile01
+ls >>$TESTER_DIR/outfiles/out
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >>$TESTER_DIR/outfiles/outfile01 >$TESTER_DIR/outfiles/outfile01
+ls >>$TESTER_DIR/outfiles/out >$TESTER_DIR/outfiles/out
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >$TESTER_DIR/outfiles/outfile01 >>$TESTER_DIR/outfiles/outfile01
+ls >$TESTER_DIR/outfiles/out >>$TESTER_DIR/outfiles/out
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >$TESTER_DIR/outfiles/outfile01 >>$TESTER_DIR/outfiles/outfile01 >$TESTER_DIR/outfiles/outfile02
+ls >$TESTER_DIR/outfiles/out >>$TESTER_DIR/outfiles/out >$TESTER_DIR/outfiles/out2
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >>$TESTER_DIR/outfiles/outfile01 >>$TESTER_DIR/outfiles/outfile02
+ls >>$TESTER_DIR/outfiles/out >>$TESTER_DIR/outfiles/out2
 #------------------------------------------------------------------------------------------------------------------------------------------
 ls >>$TESTER_DIR/test_files/invalid_permission
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >>$TESTER_DIR/test_files/invalid_permission >>$TESTER_DIR/outfiles/outfile01
+ls >>$TESTER_DIR/test_files/invalid_permission >>$TESTER_DIR/outfiles/out
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >>$TESTER_DIR/outfiles/outfile01 >>$TESTER_DIR/test_files/invalid_permission
+ls >>$TESTER_DIR/outfiles/out >>$TESTER_DIR/test_files/invalid_permission
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >$TESTER_DIR/outfiles/outfile01 >>$TESTER_DIR/test_files/invalid_permission >>$TESTER_DIR/outfiles/outfile02
+ls >$TESTER_DIR/outfiles/out >>$TESTER_DIR/test_files/invalid_permission >>$TESTER_DIR/outfiles/out2
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls <missing >>$TESTER_DIR/test_files/invalid_permission >>$TESTER_DIR/outfiles/outfile02
+ls <missing >>$TESTER_DIR/test_files/invalid_permission >>$TESTER_DIR/outfiles/out2
 #------------------------------------------------------------------------------------------------------------------------------------------
-ls >>$TESTER_DIR/test_files/invalid_permission >>$TESTER_DIR/outfiles/outfile02 <missing
+ls >>$TESTER_DIR/test_files/invalid_permission >>$TESTER_DIR/outfiles/out2 <missing
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi >>$TESTER_DIR/outfiles/outfile01 | echo bye
+echo hi >>$TESTER_DIR/outfiles/out | echo bye
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hello world >>$TESTER_DIR/outfiles/outfile01
+echo hello world >>$TESTER_DIR/outfiles/out
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hello world >>$TESTER_DIR/outfiles/outfile01 | echo bye
+echo hello world >>$TESTER_DIR/outfiles/out | echo bye
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi >>$TESTER_DIR/outfiles/outfile01 >>$TESTER_DIR/outfiles/outfile02 | echo bye
+echo hi >>$TESTER_DIR/outfiles/out >>$TESTER_DIR/outfiles/out2 | echo bye
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi | echo >>$TESTER_DIR/outfiles/outfile01 bye
+echo hi | echo >>$TESTER_DIR/outfiles/out bye
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi | echo bye >>$TESTER_DIR/outfiles/outfile01 >>$TESTER_DIR/outfiles/outfile02
+echo hi | echo bye >>$TESTER_DIR/outfiles/out >>$TESTER_DIR/outfiles/out2
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi >>$TESTER_DIR/outfiles/outfile01 | echo bye >>$TESTER_DIR/outfiles/outfile02
+echo hi >>$TESTER_DIR/outfiles/out | echo bye >>$TESTER_DIR/outfiles/out2
 #------------------------------------------------------------------------------------------------------------------------------------------
 echo hi >>$TESTER_DIR/test_files/invalid_permission | echo bye
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi >>$TESTER_DIR/test_files/invalid_permission >$TESTER_DIR/outfiles/outfile01 | echo bye
+echo hi >>$TESTER_DIR/test_files/invalid_permission >$TESTER_DIR/outfiles/out | echo bye
 #------------------------------------------------------------------------------------------------------------------------------------------
 echo hi | echo bye >>$TESTER_DIR/test_files/invalid_permission
 #------------------------------------------------------------------------------------------------------------------------------------------
-echo hi | echo >>$TESTER_DIR/outfiles/outfile01 bye >$TESTER_DIR/test_files/invalid_permission
+echo hi | echo >>$TESTER_DIR/outfiles/out bye >$TESTER_DIR/test_files/invalid_permission
 #------------------------------------------------------------------------------------------------------------------------------------------
 cat <$MISH_DIR/include/minishell.h >$TESTER_DIR/outfiles/outfile
 #------------------------------------------------------------------------------------------------------------------------------------------

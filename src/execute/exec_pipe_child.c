@@ -30,27 +30,34 @@ static int	setup_pipe_fds(int prev_read, int *fd, int has_next)
 	return (1);
 }
 
+static void	dispatch_builtin_in_pipe(t_cmd *cmd, t_sh *sh)
+{
+	int	status;
+
+	if (!apply_assigns_to_env(&sh->env, cmd->assigns, 0))
+		exit(err_perror("pipe", sh));
+	status = exec_builtin_parent(cmd, sh);
+	free_sh(sh);
+	exit(status);
+}
+
 static void	dispatch_pipe_cmd(t_cmd *cmd, t_sh *sh)
 {
 	expand_argv(cmd, sh);
 	if (!split_assigns(cmd))
+	{
+		free_sh(sh);
 		exit(1);
+	}
 	if (!cmd->argv || !cmd->argv[0])
+	{
+		free_sh(sh);
 		exit(0);
+	}
 	if (is_builtin(cmd->argv[0]))
-	{
-		if (!apply_assigns_to_env(&sh->env, cmd->assigns, 0))
-		{
-			err_perror("pipe", sh);
-			exit(1);
-		}
-		exit(exec_builtin_parent(cmd, sh));
-	}
+		dispatch_builtin_in_pipe(cmd, sh);
 	if (!apply_assigns_to_env(&sh->env, cmd->assigns, 1))
-	{
-		err_perror("pipe", sh);
-		exit(1);
-	}
+		exit(err_perror("pipe", sh));
 	executor_child(cmd, sh);
 }
 

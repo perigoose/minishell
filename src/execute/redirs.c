@@ -12,112 +12,68 @@
 
 #include "minishell.h"
 
-// pipe fd[1] (ecriture) : refcount = 1
-//   -> process A se termine, close(fd[1])
+// pipe fd[1] (write) : refcount = 1
+//   -> process A finishes
+//   -> close(fd[1])
 //   -> refcount = 0
-//   -> kernel marque le pipe "plus d'ecrivain"
-//   -> prochain read(fd[0]) retourne 0
+//   -> kernel marks pipe "no more writer"
+//   -> next read(fd[0]) returns 0
 //
-// Tant que refcount > 0, read() bloque — il attend des données.
-// C'est pour ça que dans minish, si on ne ferme pas le bon côté du pipe
-// dans le parent ou l'enfant , ton process se retrouve bloqué indéfiniment.
-//
-// TODO: utiliser OPEN_MAX/RLIMIT_NOFILE ?
+// refcount > 0 => read() blocks (waiting for data)
+// This is why not closing the good end of the pipe in the child or parent
+// will block the process indefinitely
 
-static int	apply_heredoc_redir(t_redir *redir)
+// Open with the right flags based on redir type
+static int	open_redir_file(t_redir *redir)
 {
-	if (dup2(redir->heredoc_fd, STDIN_FILENO) == -1)
-	{
-		perror("mish: dup2");
-		return (0);
-	}
-	close(redir->heredoc_fd);
-	return (1);
+	if (redir->type == REDIR_IN)
+		return (open(redir->file, O_RDONLY));
+	else if (redir->type == REDIR_OUT)
+		return (open(redir->file, O_WRONLY | O_CREAT | O_TRUNC, 0644));
+	else if (redir->type == APPEND)
+		return (open(redir->file, O_WRONLY | O_CREAT | O_APPEND, 0644));
+	return (-1);
 }
 
-static int	apply_fd_redir(t_redir *redir)
-{
-	int	target_fd;
-
-	if (redir->file[1] == '-')
-	{
-		close(redir->fd_org);
-		return (1);
-	}
-	target_fd = ft_atoi(redir->file + 1);
-	if (dup2(target_fd, redir->fd_org) == -1)
-	{
-		perror("mish: dup2");
-		return (0);
-	}
-	return (1);
-}
-
+// Open file + dup2 onto target fd
 static int	apply_file_redir(t_redir *redir, t_sh *sh)
 {
 	int	fd;
 
-	fd = -1;
-	if (redir->type == REDIR_IN)
-		fd = open(redir->file, O_RDONLY);
-	else if (redir->type == REDIR_OUT)
-		fd = open(redir->file, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-	else if (redir->type == APPEND)
-		fd = open(redir->file, O_WRONLY | O_CREAT | O_APPEND, 0644);
+	fd = open_redir_file(redir);
 	if (fd == -1)
-		return (err_redir_fd_issue(redir, sh));
+		return (err_redir_perror(redir, sh), 0);
 	if (dup2(fd, redir->fd_org) == -1)
-	{
-		close(fd);
-		err_redir_dup2(sh);
-	}
+		return (close(fd), err_redir_dup2(sh), 0);
 	close(fd);
 	return (1);
 }
 
-static int	expand_single_redir_wildcard(t_redir *redir, t_sh *sh)
+// Reuse existing heredoc fd as stdin
+// `redir->heredoc_fd = -1` to avoid free_redirs trying to re-close a closed fd
+static int	apply_heredoc_redir(t_redir *redir, t_sh *sh)
 {
-	char	**matches;
-	int		len;
-
-	matches = get_wildcard_matches(redir->file);
-	len = ft_arrlen(matches);
-	if (len > 1)
-		return (err_redir_ambiguous(redir, matches, sh));
-	if (len == 1)
-	{
-		free(redir->file);
-		redir->file = ft_strdup(matches[0]);
-	}
-	free_array(matches);
+	if (dup2(redir->heredoc_fd, STDIN_FILENO) == -1)
+		return (err_redir_dup2(sh), 0);
+	close(redir->heredoc_fd);
+	redir->heredoc_fd = -1;
 	return (1);
 }
 
-// TODO: Many edge cases
+static int	apply_one_redir(t_redir *redir, t_sh *sh)
+{
+	if (redir->type == HEREDOC)
+		return (apply_heredoc_redir(redir, sh));
+	if (!expand_redir_file(redir, sh))
+		return (0);
+	return (apply_file_redir(redir, sh));
+}
+
 int	handle_redirections(t_redir *redirs, t_sh *sh)
 {
-	char	*expanded;
-	int		ret;
-
 	while (redirs)
 	{
-		if (redirs->type == HEREDOC)
-			return (apply_heredoc_redir(redirs));
-		expanded = expand_raw(redirs->file, sh);
-		if (!expanded)
-			return (0);
-		free(redirs->file);
-		redirs->file = expanded;
-		if (expand_single_redir_wildcard(redirs, sh) == 0)
-			return (0);
-		// TEST: If a file is called '&sthg', it should be fine because the sh will
-		// 		 go with fd mode except if the filename is quoted !
-		// FIX: A heredoc could also meet this condition
-		if (redirs->file[0] == '&')
-			ret = apply_fd_redir(redirs);
-		else
-			ret = apply_file_redir(redirs, sh);
-		if (ret != 1)
+		if (!apply_one_redir(redirs, sh))
 			return (0);
 		redirs = redirs->next;
 	}

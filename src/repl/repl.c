@@ -12,28 +12,26 @@
 
 #include "minishell.h"
 
-// TODO: on ne verifie nulle part que tokens existe bien ?
-// 		 ou bien peut-etre dans les trefonds de l'ast? (c'est pas du early return..)
 static int	parse_and_execute_line(char *line, t_sh *sh)
 {
 	t_token	*tokens;
-	t_node	*ast;
 	int		status;
 
 	tokens = lexer(line);
 	if (!syntax_check(tokens, line, sh))
 		return(free_tokens(tokens), 2);
-	ast = parser(&tokens);
+	sh->ast = parser(&tokens);
 	free_tokens(tokens);
-	if (!ast)
+	if (!sh->ast)
 		return (1);
-	if (!collect_heredocs(ast, sh))
+	if (!collect_heredocs(sh->ast, sh))
 	{
-		free_ast(ast);
+		free_ast(sh->ast);
 		return (err_heredoc_tmp(sh));
 	}
-	status = exec_node(ast, sh);
-	free_ast(ast);
+	status = exec_node(sh->ast, sh);
+	free_ast(sh->ast);
+	sh->ast = NULL;
 	return (status);
 }
 

@@ -12,9 +12,6 @@
 
 #include "minishell.h"
 
-// TODO: In entire file, handle all the many potential errors (strdup, strjoin, ft_char_to_str...)
-// TODO: Review and understand this file
-
 static char	*get_variable_name(char *str, int *i)
 {
 	int	start;
@@ -49,37 +46,45 @@ static char	*process_dollar(char *str, int *i, t_sh *sh)
 	if (!ft_isalnum(str[*i]) && str[*i] != '_')
 		return (ft_strdup("$"));
 	key = get_variable_name(str, i);
+	if (!key)
+		return (NULL);
 	value = get_variable_value(key, sh);
 	free(key);
 	return (value);
 }
 
-// Expand $VAR and $? in a string
+static char *append_char(char *result, char c)
+{
+	char	*chunk;
+
+	chunk = ft_char_to_str(c);
+	return (ft_strjoinfree(result, chunk, BOTH));
+}
+
+static char	*append_dollar(char *result, char *str, int *i, t_sh *sh)
+{
+	char	*tmp;
+
+	tmp = process_dollar(str, i, sh);
+	return (ft_strjoinfree(result, tmp, BOTH));
+}
+
+// Expand $VAR and $? into a string
 char	*expand_raw(char *str, t_sh *sh)
 {
 	int		i;
 	char	*result;
-	char	*tmp;
-	char	*chunk;
 
 	i = 0;
 	result = ft_strdup("");
-	while (str[i])
+	if (!result)
+		return (NULL);
+	while (result && str[i])
 	{
 		if (str[i] == '$')
-		{
-			tmp = process_dollar(str, &i, sh);
-			chunk = ft_strjoin(result, tmp);
-			free(result);
-			free(tmp);
-			result = chunk;
-			continue ;
-		}
-		tmp = ft_char_to_str(str[i++]);
-		chunk = ft_strjoin(result, tmp);
-		free(result);
-		free(tmp);
-		result = chunk;
+			result = append_dollar(result, str, &i, sh);
+		else
+			result = append_char(result, str[i++]);
 	}
 	return (result);
 }

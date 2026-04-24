@@ -70,7 +70,7 @@ int	print_export(t_sh *sh)
 	int		count;
 	int		i;
 
-	count = count_exported_env_var(sh->env);
+	count = count_exported_env_var(sh->env, 1);
 	arr = build_array(sh->env, count);
 	if (!arr)
 		return (err_perror("export", sh));
