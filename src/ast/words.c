@@ -26,17 +26,13 @@ static t_segment	*dup_segments(t_segment *src)
 {
 	t_segment	*head;
 	t_segment	*new;
-	char		*str_dup;
 
 	head = NULL;
 	while (src)
 	{
-		str_dup = ft_strdup(src->str);
-		if (!str_dup)
-			return (free_segments(head), NULL);
-		new = new_segment(str_dup, src->quote_type);
+		new = new_segment(src->str, src->quote_type);
 		if (!new)
-			return (free(str_dup), free_segments(head), NULL);
+			return (free_segments(head), NULL);
 		add_segment_back(&head, new);
 		src = src->next;
 	}

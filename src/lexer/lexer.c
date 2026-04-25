@@ -54,12 +54,25 @@ static int	try_operator(char **line, t_token *token)
 		|| try_paren(line, token));
 }
 
-t_token	*lexer(char *line)
+static int	lex_one_token(char **line, t_token **tokens)
 {
-	t_token	*tokens;
 	t_token	*new;
 
-	tokens = NULL;
+	new = new_token();
+	if (!new)
+		return (0);
+	if (!try_operator(line, new))
+		if (!lex_word(line, new))
+			return (free_tokens(new), 0);
+	if (!new->content)
+		return (free_tokens(new), 0);
+	add_token_back(tokens, new);
+	return (1);
+}
+
+int	lexer(char *line, t_token **tokens)
+{
+	*tokens = NULL;
 	while (*line)
 	{
 		if (*line == ' ' || *line == '\t')
@@ -69,10 +82,8 @@ t_token	*lexer(char *line)
 		}
 		if (*line == '#')
 			break ;
-		new = new_token();
-		if (!try_operator(&line, new))
-			lex_word(&line, new);
-		add_token_back(&tokens, new);
+		if (!lex_one_token(&line, tokens))
+			return (free_tokens(*tokens), *tokens = NULL, 0);
 	}
-	return (tokens);
+	return (1);
 }

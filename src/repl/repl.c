@@ -17,18 +17,18 @@ static int	parse_and_execute_line(char *line, t_sh *sh)
 	t_token	*tokens;
 	int		status;
 
-	tokens = lexer(line);
+	if (!lexer(line, &tokens))
+		return (err_perror("lexer", sh));
+	if (!tokens)
+		return (0);
 	if (!syntax_check(tokens, line, sh))
 		return (free_tokens(tokens), 2);
 	sh->ast = parser(&tokens);
 	free_tokens(tokens);
 	if (!sh->ast)
-		return (1);
+		return (err_perror("parser", sh));
 	if (!collect_heredocs(sh->ast, sh))
-	{
-		free_ast(sh->ast);
-		return (err_heredoc_tmp(sh));
-	}
+		return (free_ast(sh->ast), sh->ast = NULL, err_heredoc_tmp(sh));
 	status = exec_node(sh->ast, sh);
 	free_ast(sh->ast);
 	sh->ast = NULL;

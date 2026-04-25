@@ -362,7 +362,7 @@ int				try_and(char **line, t_token *token);
 int				try_paren(char **line, t_token *token);
 
 // lexer.c
-t_token			*lexer(char *line);
+int				lexer(char *line, t_token **tokens);
 
 // redir.c
 int				try_redir_in(char **line, t_token *token);
@@ -385,7 +385,7 @@ int				is_ctrl_op_or_rparen(int type);
 int				is_redir(int type);
 
 // words.c
-void			lex_word(char **line, t_token *new);
+int				lex_word(char **line, t_token *new);
 
 /* ************ */
 /*     REPL     */

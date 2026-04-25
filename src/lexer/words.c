@@ -12,33 +12,33 @@
 
 #include "minishell.h"
 
-// TODO: Error handling:
-// 	- I can also put ft_strdup(buf) on a dedicated line
-// 	- Error syntax with an else after last quote detection
-static void	lex_quoted_segment(char **line, t_token *token)
+static int	lex_quoted_segment(char **line, t_token *token)
 {
 	char			quote;
+	t_quote_type	qtype;
 	int				i;
 	char			buf[BUF_SIZE];
-	t_quote_type	quote_type;
 	t_segment		*new;
 
 	quote = *(*line)++;
 	if (quote == '\'')
-		quote_type = SINGLE_QUOTED;
+		qtype = SINGLE_QUOTED;
 	else
-		quote_type = DOUBLE_QUOTED;
+		qtype = DOUBLE_QUOTED;
 	i = 0;
 	while (**line && **line != quote && i <= BUF_SIZE - 2)
 		buf[i++] = *(*line)++;
 	if (**line == quote)
 		(*line)++;
 	buf[i] = '\0';
-	new = new_segment(ft_strdup(buf), quote_type);
+	new = new_segment(buf, qtype);
+	if (!new)
+		return (0);
 	add_segment_back(&token->segments, new);
+	return (1);
 }
 
-static void	lex_unquoted_segment(char **line, t_token *token)
+static int	lex_unquoted_segment(char **line, t_token *token)
 {
 	int			i;
 	char		buf[BUF_SIZE];
@@ -51,28 +51,36 @@ static void	lex_unquoted_segment(char **line, t_token *token)
 		{
 			token->type = INVALID;
 			token->content = ft_char_to_str(*(*line)++);
-			return ;
+			return (token->content != NULL);
 		}
 		buf[i++] = *(*line)++;
 	}
 	buf[i] = '\0';
-	new = new_segment(ft_strdup(buf), UNQUOTED);
+	new = new_segment(buf, UNQUOTED);
+	if (!new)
+		return (0);
 	add_segment_back(&token->segments, new);
+	return (1);
 }
 
-void	lex_word(char **line, t_token *token)
+int	lex_word(char **line, t_token *token)
 {
 	token->type = WORD;
 	while (**line && !ft_strchr("<>|&() \t", **line))
 	{
 		if (**line == '\'' || **line == '"')
-			lex_quoted_segment(line, token);
+		{
+			if (!lex_quoted_segment(line, token))
+				return (0);
+		}
 		else
 		{
-			lex_unquoted_segment(line, token);
+			if (!lex_unquoted_segment(line, token))
+				return (0);
 			if (token->type == INVALID)
-				return ;
+				return (1);
 		}
 	}
 	token->content = join_segments(token->segments);
+	return (token->content != NULL);
 }
