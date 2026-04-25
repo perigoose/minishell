@@ -19,7 +19,7 @@ static int	parse_and_execute_line(char *line, t_sh *sh)
 
 	tokens = lexer(line);
 	if (!syntax_check(tokens, line, sh))
-		return(free_tokens(tokens), 2);
+		return (free_tokens(tokens), 2);
 	sh->ast = parser(&tokens);
 	free_tokens(tokens);
 	if (!sh->ast)

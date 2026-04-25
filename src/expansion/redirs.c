@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   redirs_expand.c                                    :+:      :+:    :+:   */
+/*   redirs.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/24 18:54:45 by lrussier          #+#    #+#             */
-/*   Updated: 2026/04/24 18:54:45 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/25 10:54:48 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ static int	expand_variables_in_file(t_redir *redir, t_sh *sh)
 {
 	char	*expanded;
 
-	expanded = expand_raw(redir->file, sh);
+	expanded = expander(redir->file, sh);
 	if (!expanded)
 		return (0);
 	free(redir->file);

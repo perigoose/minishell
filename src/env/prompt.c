@@ -30,24 +30,39 @@ static char	*get_display_path(t_sh *sh)
 	return (ft_strdup(cwd));
 }
 
-void	build_prompt(t_sh *sh)
+static char	*build_user(t_sh *sh)
 {
 	char	*user;
-	char	*cwd;
-	char	*prompt;
+	char	*res;
 
 	user = get_env_var_value(sh->env, "USER");
 	if (!user)
 		user = "user";
-	cwd = get_display_path(sh);
-	prompt = ft_strjoin("\001\e[1;30;41m\002", user);
-	prompt = ft_strjoinfree(prompt, "@minishell\001\e[22;33;49m\002 ", S1);
-	prompt = ft_strjoinfree(prompt, cwd, BOTH);
+	res = ft_strjoin("\001\033[1;30;41m\002", user);
+	if (!res)
+		return (NULL);
+	return (ft_strjoinfree(res, "@minishell\001\033[22;33;49m\002 ", S1));
+}
+
+static char	*build_status(int status)
+{
+	char	*str;
+	char	*res;
+
+	str = ft_itoa(status);
+	if (!str)
+		return (NULL);
+	res = ft_strjoinfree("\001\033[31m\002 ", str, S2);
+	return (res);
+}
+
+char	*build_prompt(t_sh *sh)
+{
+	char	*prompt;
+
+	prompt = build_user(sh);
+	prompt = ft_strjoinfree(prompt, get_display_path(sh), BOTH);
 	if (sh->exit_status)
-	{
-		prompt = ft_strjoinfree(prompt, "\001\e[31m\002 ", S1);
-		prompt = ft_strjoinfree(prompt, ft_itoa(sh->exit_status), BOTH);
-	}
-	prompt = ft_strjoinfree(prompt, "\001\e[m\002 $ ", S1);
-	sh->prompt = prompt;
+		prompt = ft_strjoinfree(prompt, build_status(sh->exit_status), BOTH);
+	return (ft_strjoinfree(prompt, "\001\033[m\002 $ ", S1));
 }

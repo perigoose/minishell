@@ -37,11 +37,14 @@
 - [ ] Re-clean Claude: naming conventions (fonctions harmonisees, pluriel/singulier, ordre des arguments dans les fonctions)
 - [ ] Re-clean Claude: error handling (mostly malloc, ft_strjoins, itoa non proteges)
 - [ ] Harmonize exit codes in error functions (0, exit code...)
+- [ ] Check minishell.h
 - [ ] Tester (including mish_only and readme edge cases)
 - [ ] Check all file names and function declarations in minishell.h
 - [ ] Review all function names and structure for a better everything
 - [ ] Check comments on the 2 PRs
 - [ ] Review README
+- [ ] Expander.c est le top en matiere de blindage erreur et d'atomicite des fonctions
+- [ ] Okraus: Support 2> because useful, but not 3> or higher (syntax error)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

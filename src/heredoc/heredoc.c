@@ -34,7 +34,7 @@ static void	write_heredoc_line(char *line, t_redir *redir, int write_fd, t_sh *s
 
 	if (redir->is_eof_quoted == 0)
 	{
-		expanded = expand_raw(line, sh);
+		expanded = expander(line, sh);
 		free(line);
 		line = expanded;
 	}

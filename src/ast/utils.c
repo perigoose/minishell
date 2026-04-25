@@ -66,4 +66,3 @@ int	flatten_pipeline_to_list(t_node *node, t_list **cmds)
 	}
 	return (1);
 }
-

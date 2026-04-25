@@ -12,22 +12,22 @@
 
 #include "minishell.h"
 
-static int set_shlvl(t_sh *sh)
+static int	set_shlvl(t_sh *sh)
 {
-	char	*shlvl_str;
-	int 	shlvl_int;
+	char	*str;
+	int		lvl;
 	int		ret;
 
-	shlvl_str = get_env_var_value(sh->env, "SHLVL");
-	if (!shlvl_str)
-		shlvl_int = 1;
+	str = get_env_var_value(sh->env, "SHLVL");
+	if (!str)
+		lvl = 1;
 	else
-		shlvl_int = ft_atoi(shlvl_str) + 1;
-	shlvl_str = ft_itoa(shlvl_int);
-	if (!shlvl_str)
+		lvl = ft_atoi(str) + 1;
+	str = ft_itoa(lvl);
+	if (!str)
 		return (0);
-	ret = set_env_var(&sh->env, "SHLVL", shlvl_str, 1);
-	free(shlvl_str);
+	ret = set_env_var(&sh->env, "SHLVL", str, 1);
+	free(str);
 	return (ret);
 }
 
@@ -52,8 +52,11 @@ char	*read_line_interactive(t_sh *sh)
 {
 	char	*line;
 
-	build_prompt(sh);
-	line = readline(sh->prompt);
+	sh->prompt = build_prompt(sh);
+	if (sh->prompt)
+		line = readline(sh->prompt);
+	else
+		line = readline("mish $ ");
 	free(sh->prompt);
 	sh->prompt = NULL;
 	return (line);

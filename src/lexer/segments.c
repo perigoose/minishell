@@ -42,19 +42,19 @@ void	add_segment_back(t_segment **segments, t_segment *new)
 
 char	*join_segments(t_segment *segments)
 {
-	char	*result;
+	char	*res;
 	char	*tmp;
 
 	if (!segments)
 		return (ft_strdup(""));
-	result = ft_strdup(segments->str);
+	res = ft_strdup(segments->str);
 	segments = segments->next;
 	while (segments)
 	{
-		tmp = ft_strjoin(result, segments->str);
-		free(result);
-		result = tmp;
+		tmp = ft_strjoin(res, segments->str);
+		free(res);
+		res = tmp;
 		segments = segments->next;
 	}
-	return (result);
+	return (res);
 }

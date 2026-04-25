@@ -36,8 +36,9 @@ char	*get_old_pwd_path(t_sh *sh)
 // QU: else if (!*argv[1]) -> check in AST how we manage to keep a null string
 static char	*get_cd_path(t_sh *sh, t_cmd *cmd)
 {
-	char	**argv = cmd->argv;
+	char	**argv;
 
+	argv = cmd->argv;
 	if (!argv[1] || (argv[1][0] == '~' && !argv[1][1] && !was_quoted(cmd, 1)))
 		return (get_home_path(sh));
 	else if (!*argv[1])

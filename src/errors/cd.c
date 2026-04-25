@@ -48,4 +48,3 @@ int	err_cd_oldpwd_not_set(t_sh *sh)
 	ft_putendl_fd("cd: OLDPWD not set", 2);
 	return (2);
 }
-

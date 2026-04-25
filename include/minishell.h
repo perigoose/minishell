@@ -225,7 +225,7 @@ int				parse_and_set_env_var(t_env **env, char *var, int is_exported);
 t_env			*init_env(char **envp);
 
 // prompt.c
-void			build_prompt(t_sh *sh);
+char			*build_prompt(t_sh *sh);
 
 // utils.c
 t_env			*get_env_var(t_env *env, char *var);
@@ -314,7 +314,7 @@ int				apply_assigns_to_env(t_env **env, char **assigns, int exported);
 
 // variables_expansion.c
 void			expand_argv(t_cmd *cmd, t_sh *sh);
-char			*expand_raw(char *str, t_sh *sh);
+char			*expander(char *str, t_sh *sh);
 
 // wildcards_dir.c
 char			**get_wildcard_matches(char *pattern);
