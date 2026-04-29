@@ -16,14 +16,13 @@ t_segment	*new_segment(char *str, t_quote_type quote_type)
 {
 	t_segment	*segment;
 
-	segment = malloc(sizeof(t_segment));
+	segment = ft_calloc(1, sizeof(t_segment));
 	if (!segment)
 		return (NULL);
 	segment->str = ft_strdup(str);
 	if (!segment->str)
 		return (free(segment), NULL);
 	segment->quote_type = quote_type;
-	segment->next = NULL;
 	return (segment);
 }
 

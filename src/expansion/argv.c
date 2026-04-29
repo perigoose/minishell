@@ -49,34 +49,38 @@ static void	remove_argv_at(t_cmd *cmd, int i)
 
 // CHECK: how and why $doesnotexist vs. "$doesnotexist" works
 // Replace argv[i] with its expanded value; remove if empty and unquoted
-void	expand_argv_at(t_cmd *cmd, int *i, t_sh *sh)
+static int	expand_argv_at(t_cmd *cmd, int *i, t_sh *sh)
 {
 	char	*expanded;
 
 	expanded = expand_segments(cmd->seg_array[*i], sh);
+	if (!expanded)
+		return (0);
 	free(cmd->argv[*i]);
 	if (expanded && !*expanded && !was_quoted(cmd, *i))
 	{
 		free(expanded);
 		remove_argv_at(cmd, *i);
-		return ;
+		return (1);
 	}
 	cmd->argv[*i] = expanded;
 	(*i)++;
+	return (1);
 }
 
 // CHECK: First protection seems to be needed for redirs without commands
-void	expand_argv(t_cmd *cmd, t_sh *sh)
+int	expand_argv(t_cmd *cmd, t_sh *sh)
 {
 	int	i;
 
 	if (!cmd || !cmd->argv)
-		return ;
+		return (1);
 	i = 0;
 	while (cmd->seg_array && cmd->seg_array[i])
 		encode_quoted_stars(cmd->seg_array[i++]);
 	i = 0;
 	while (cmd->argv[i])
-		expand_argv_at(cmd, &i, sh);
-	expand_wildcards_in_cmd(cmd);
+		if (!expand_argv_at(cmd, &i, sh))
+			return (0);
+	return (expand_wildcards_in_cmd(cmd));
 }

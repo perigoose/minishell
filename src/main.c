@@ -20,7 +20,7 @@ int	main(int argc, char **argv, char **envp)
 
 	(void)argv;
 	(void)argc;
-	if (!init_minishell(&sh, envp))
+	if (!init_mish(&sh, envp))
 		return (ft_putendl_fd("fatal: initialization failed", 2), 1);
 	if (sh.is_interactive)
 		sig_setup_parent_signals();

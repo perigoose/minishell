@@ -17,13 +17,12 @@ static t_env	*new_env_var(char *key, char *value, int is_exported)
 {
 	t_env	*node;
 
-	node = malloc(sizeof(t_env));
+	node = ft_calloc(1, sizeof(t_env));
 	if (!node)
 		return (NULL);
 	node->key = ft_strdup(key);
 	if (!node->key)
 		return (free(node), NULL);
-	node->value = NULL;
 	if (value)
 	{
 		node->value = ft_strdup(value);
@@ -31,7 +30,6 @@ static t_env	*new_env_var(char *key, char *value, int is_exported)
 			return (free(node->key), free(node), NULL);
 	}
 	node->is_exported = is_exported;
-	node->next = NULL;
 	return (node);
 }
 

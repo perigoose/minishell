@@ -305,6 +305,7 @@ int				exec_pure_assign(t_cmd *cmd, t_sh *sh);
 int				split_assigns(t_cmd *cmd);
 
 // executor_child.c
+void			child_exit(char *path, char **envp, t_sh *sh, int status);
 void			executor_child(t_cmd *cmd, t_sh *sh);
 
 // redirs.c
@@ -318,14 +319,14 @@ int				apply_assigns_to_env(t_env **env, char **assigns, int exported);
 /* ***************** */
 
 // variables_expansion.c
-void			expand_argv(t_cmd *cmd, t_sh *sh);
+int				expand_argv(t_cmd *cmd, t_sh *sh);
 char			*expander(char *str, t_sh *sh);
 
 // wildcards_dir.c
 char			**get_wildcard_matches(char *pattern);
 
 // wildcards_expansion.c
-void			expand_wildcards_in_cmd(t_cmd *cmd);
+int				expand_wildcards_in_cmd(t_cmd *cmd);
 
 // wildcards_match.c
 int				match_pattern(char *pattern, char *str);
@@ -409,7 +410,7 @@ int				lex_word(char **line, t_token *new);
 void			shell_repl(t_sh *sh);
 
 // utils.c
-int				init_minishell(t_sh *sh, char **envp);
+int				init_mish(t_sh *sh, char **envp);
 char			*read_line_interactive(t_sh *sh);
 char			*read_line_non_interactive(void);
 void			update_exit_status_with_signal(t_sh *sh);
@@ -447,6 +448,5 @@ const char		*get_node_name(int type);
 // utils.c
 char			*ft_char_to_str(char c);
 int				ft_arrlen(char **arr);
-char			**join_arrays(char **arr1, char **arr2);
 
 #endif

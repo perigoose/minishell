@@ -12,14 +12,16 @@
 
 #include "minishell.h"
 
+// TODO: uniformiser le naming des erreurs de malloc... ("exec: fonction" ?)
 int	exec_cmd(t_cmd *cmd, t_sh *sh)
 {
 	pid_t	pid;
 	int		status;
 
-	expand_argv(cmd, sh);
+	if (!expand_argv(cmd, sh))
+		return (err_perror("expand", sh));
 	if (cmd->argv && !split_assigns(cmd))
-		return (1);
+		return (err_perror("split_assigns", sh));
 	if ((!cmd->argv || !cmd->argv[0]) && cmd->assigns)
 		return (exec_pure_assign(cmd, sh));
 	if (cmd->argv && cmd->argv[0] && is_builtin(cmd->argv[0]))

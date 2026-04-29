@@ -16,14 +16,11 @@ static t_token	*new_token(void)
 {
 	t_token	*new;
 
-	new = malloc(sizeof(t_token));
+	new = ft_calloc(1, sizeof(t_token));
 	if (!new)
 		return (NULL);
 	new->type = -1;
 	new->fd = -1;
-	new->content = NULL;
-	new->segments = NULL;
-	new->next = NULL;
 	return (new);
 }
 

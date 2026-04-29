@@ -75,7 +75,7 @@ static int	check_exec_access(char *path, char *cmd, t_sh *sh)
 	return (0);
 }
 
-static void	child_exit(int status, char *path, char **envp, t_sh *sh)
+void	child_exit(char *path, char **envp, t_sh *sh, int status)
 {
 	free(path);
 	free_array(envp);
@@ -90,24 +90,24 @@ void	executor_child(t_cmd *cmd, t_sh *sh)
 	int		error;
 
 	if (!handle_redirections(cmd->redirs, sh))
-		child_exit(1, NULL, NULL, sh);
+		child_exit(NULL, NULL, sh, 1);
 	if (!apply_assigns_to_env(&sh->env, cmd->assigns, 0))
-		child_exit(1, NULL, NULL, sh);
+		child_exit(NULL, NULL, sh, 1);
 	if (!cmd->argv || !cmd->argv[0])
-		child_exit(0, NULL, NULL, sh);
+		child_exit(NULL, NULL, sh, 0);
 	if (!*cmd->argv[0])
-		child_exit(err_cmd_not_found(cmd->argv[0], sh), NULL, NULL, sh);
+		child_exit(NULL, NULL, sh, err_cmd_not_found(cmd->argv[0], sh));
 	path = resolve_path(cmd->argv[0], sh->env);
 	if (!path)
-		child_exit(err_cmd_not_found(cmd->argv[0], sh), NULL, NULL, sh);
+		child_exit(NULL, NULL, sh, err_cmd_not_found(cmd->argv[0], sh));
 	error = check_exec_access(path, cmd->argv[0], sh);
 	if (error)
-		child_exit(error, path, NULL, sh);
+		child_exit(path, NULL, sh, error);
 	envp = env_list_to_array(sh->env);
 	if (!envp)
-		child_exit(err_perror("env", sh), path, NULL, sh);
+		child_exit(path, NULL, sh, err_perror("env", sh));
 	sig_setup_child_signals();
 	execve(path, cmd->argv, envp);
 	err_perror("execve", sh);
-	child_exit(126, path, envp, sh);
+	child_exit(path, envp, sh, 126);
 }

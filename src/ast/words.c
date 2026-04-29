@@ -50,6 +50,9 @@ static int	alloc_new_arrays(int len, char ***new_argv, t_segment ***new_segs)
 	return (1);
 }
 
+// new_argv et new_segs sont des copies superficielles de cmd->argv/seg_array.
+// En cas d'echec, on free uniquement les containers, pas les elements:
+// les pointeurs originaux restent owned par cmd->argv/seg_array.
 static int	grow_cmd_argv(t_cmd *cmd, int len, t_token *token)
 {
 	char		**new_argv;
@@ -57,16 +60,14 @@ static int	grow_cmd_argv(t_cmd *cmd, int len, t_token *token)
 
 	if (!alloc_new_arrays(len, &new_argv, &new_segs))
 		return (0);
-	if (len > 0)
-	{
-		ft_memcpy(new_argv, cmd->argv, len * sizeof(char *));
-		ft_memcpy(new_segs, cmd->seg_array, len * sizeof(t_segment *));
-	}
+	ft_memcpy(new_argv, cmd->argv, len * sizeof(char *));
+	ft_memcpy(new_segs, cmd->seg_array, len * sizeof(t_segment *));
 	new_argv[len] = ft_strdup(token->content);
+	if (!new_argv[len])
+		return (free(new_argv), free(new_segs), 0);
 	new_segs[len] = dup_segments(token->segments);
-	if (!new_argv[len] || !new_segs[len])
-		return (free(new_argv[len]), free_segments(new_segs[len]),
-			free(new_argv), free(new_segs), 0);
+	if (!new_segs[len])
+		return (free(new_argv[len]), free(new_argv), free(new_segs), 0);
 	new_argv[len + 1] = NULL;
 	new_segs[len + 1] = NULL;
 	free(cmd->argv);

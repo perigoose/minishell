@@ -30,34 +30,25 @@ static int	setup_pipe_fds(int prev_read, int *fd, int has_next)
 	return (1);
 }
 
-static void	dispatch_builtin_in_pipe(t_cmd *cmd, t_sh *sh)
+static void	dispatch_pipe_cmd(t_cmd *cmd, t_sh *sh)
 {
 	int	status;
 
-	if (!apply_assigns_to_env(&sh->env, cmd->assigns, 0))
-		exit(err_perror("pipe", sh));
-	status = exec_builtin_parent(cmd, sh);
-	free_sh(sh);
-	exit(status);
-}
-
-static void	dispatch_pipe_cmd(t_cmd *cmd, t_sh *sh)
-{
-	expand_argv(cmd, sh);
+	if (!expand_argv(cmd, sh))
+		child_exit(NULL, NULL, sh, 1);
 	if (!split_assigns(cmd))
-	{
-		free_sh(sh);
-		exit(1);
-	}
+		child_exit(NULL, NULL, sh, 1);
 	if (!cmd->argv || !cmd->argv[0])
-	{
-		free_sh(sh);
-		exit(0);
-	}
+		child_exit(NULL, NULL, sh, 0);
 	if (is_builtin(cmd->argv[0]))
-		dispatch_builtin_in_pipe(cmd, sh);
+	{
+		if (!apply_assigns_to_env(&sh->env, cmd->assigns, 0))
+			child_exit(NULL, NULL, sh, err_perror("pipe", sh));
+		status = exec_builtin_parent(cmd, sh);
+		child_exit(NULL, NULL, sh, status);
+	}
 	if (!apply_assigns_to_env(&sh->env, cmd->assigns, 1))
-		exit(err_perror("pipe", sh));
+		child_exit(NULL, NULL, sh, err_perror("pipe", sh));
 	executor_child(cmd, sh);
 }
 

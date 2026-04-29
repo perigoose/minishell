@@ -113,11 +113,10 @@ char	**get_wildcard_matches(char *pattern)
 	count = count_matches(pattern);
 	if (count == 0)
 	{
-		matches = malloc(sizeof(char *) * 2);
+		matches = ft_calloc(2, sizeof(char *));
 		if (!matches)
 			return (NULL);
 		matches[0] = ft_strdup(pattern);
-		matches[1] = NULL;
 		return (matches);
 	}
 	matches = malloc(sizeof(char *) * (count + 1));

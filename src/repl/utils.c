@@ -31,7 +31,7 @@ static int	set_shlvl(t_sh *sh)
 	return (ret);
 }
 
-int	init_minishell(t_sh *sh, char **envp)
+int	init_mish(t_sh *sh, char **envp)
 {
 	ft_bzero(sh, sizeof(t_sh));
 	sh->env = init_env(envp);
