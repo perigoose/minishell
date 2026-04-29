@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-char	*get_home_path(t_sh *sh)
+static char	*get_home_path(t_sh *sh)
 {
 	char	*path;
 
@@ -22,7 +22,7 @@ char	*get_home_path(t_sh *sh)
 	return (path);
 }
 
-char	*get_old_pwd_path(t_sh *sh)
+static char	*get_old_pwd_path(t_sh *sh)
 {
 	char	*path;
 

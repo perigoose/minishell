@@ -253,13 +253,18 @@ int				err_cmd_not_found(char *cmd_name, t_sh *sh);
 
 // errors.c
 void			print_mish_error_prefix(t_sh *sh);
-int				err_heredoc_tmp(t_sh *sh);
-int				err_export_invalid_identifier(char *arg, t_sh *sh);
 int				err_perror(char *s, t_sh *sh);
 
 // exit.c
 int				err_exit_numeric_argument(char *arg, t_sh *sh);
 int				err_exit_too_many_arguments(t_sh *sh);
+
+// export.c
+int				err_export_invalid_identifier(char *arg, t_sh *sh);
+
+// heredoc.c
+void			err_heredoc_eof(t_sh *sh, t_redir *redir);
+int				err_heredoc_tmp(t_sh *sh);
 
 // redirs.c
 void			err_redir_ambiguous(t_redir *redir, t_sh *sh);
@@ -351,6 +356,15 @@ void			free_cmd(t_cmd *cmd);
 // heredoc.c
 int				collect_heredocs(t_node *ast, t_sh *sh);
 
+// interactive.c
+int				handle_heredoc_interactive(t_redir *redir, t_sh *sh);
+
+// non_interactive.c
+int				handle_heredoc_non_interactive(t_redir *redir, t_sh *sh);
+
+// utils.c
+int				heredoc_read_loop(t_redir *redir, int fd, t_sh *sh, char *(*read_fn)(void));
+
 /* ************* */
 /*     lexer     */
 /* ************* */
@@ -400,9 +414,9 @@ char			*read_line_interactive(t_sh *sh);
 char			*read_line_non_interactive(void);
 void			update_exit_status_with_signal(t_sh *sh);
 
-/* ************* */
-/*     Other     */
-/* ************* */
+/* *************** */
+/*     signals     */
+/* *************** */
 
 // signals.c
 int				handle_child_status(int status);
@@ -414,8 +428,16 @@ void			sig_sigquit_default(void);
 void			sig_setup_parent_signals(void);
 void			sig_setup_child_signals(void);
 
+/* ************** */
+/*     syntax     */
+/* ************** */
+
 // syntax.c
 int				syntax_check(t_token *tokens, char *line, t_sh *sh);
+
+/* ************* */
+/*     Other     */
+/* ************* */
 
 // test_utils.c
 void			print_tokens(t_token *tokens);

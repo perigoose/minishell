@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-// Pas fan de ma separation des fichiers free
+// TODO: Pas fan de ma separation des fichiers free
 // Mettre le free dans l'endroit ou je cree ?
 // ou mieux redecouper ici?
 
