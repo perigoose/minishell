@@ -45,6 +45,7 @@ static char	*expand_dollar(char **str, t_sh *sh)
 	if (**str == '?')
 	{
 		(*str)++;
+		// TODO: itoa not protected
 		return (ft_itoa(sh->exit_status));
 	}
 	if (!ft_isalnum(**str) && **str != '_')

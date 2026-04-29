@@ -57,7 +57,7 @@ static int	expand_argv_at(t_cmd *cmd, int *i, t_sh *sh)
 	if (!expanded)
 		return (0);
 	free(cmd->argv[*i]);
-	if (expanded && !*expanded && !was_quoted(cmd, *i))
+	if (!*expanded && !was_quoted(cmd, *i))
 	{
 		free(expanded);
 		remove_argv_at(cmd, *i);

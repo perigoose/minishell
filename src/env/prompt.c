@@ -53,6 +53,7 @@ char	*build_prompt(t_sh *sh)
 	prompt = ft_strjoinfree(prompt, get_display_path(sh), BOTH);
 	if (sh->exit_status)
 	{
+		// TODO: itoa not protected ?
 		st = ft_strjoinfree("\001\033[31m\002 ", ft_itoa(sh->exit_status), S2);
 		prompt = ft_strjoinfree(prompt, st, BOTH);
 	}

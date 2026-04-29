@@ -26,27 +26,25 @@
 - [x] Handle tabs in lexer
 - [x] Update $SHLVL
 - [x] Syntax
-- [ ] Cleaning and leaks
-- [ ] Les multiples checks !cmd etc. qui sont trop nombreux et pas clair pour moi
-- [ ] Mettre les fonctions utiles pour le futur dans ma libft
-- [ ] Les messages d'erreurs ne sont pas tres detailles...
-- [ ] Check all redir edge cases
-- [ ] Tester avec un malloc qui randomly fail (ou allocateur hook LD_PRELOAD ou en allouant des TB)
+- [ ] Finish cleaning code (protect mallocs, no leaks, no fd leaks, correctly propagate errors, no redundancy, professional code, ...)
+        - [ ] Heredoc
+        - [ ] Wildcards
+        - [ ] Builtins
+        - [ ] Signals (in the end, I want to see if they work when everything is done)
+- [ ] Expander.c est le top en matiere de blindage erreur et d'atomicite des fonctions: make sure everything is of the same standard
+- [ ] Last quote detection in read_quoted_segment?
+- [ ] There are many if checks for !var, !*var... Some are probably redundant and to remove
+- [ ] Add utils functions to libft
+- [ ] Harmonize error messages and make sure they're propagated properly (some are not very descriptive)
+- [ ] Check all redirections/fd edge cases
+- [ ] From Okraus: Support 2> because useful, but not 3> or higher (syntax error)
 - [ ] Tester dup/pipe/open/fork en mettant ulimit -n 20 par exemple
-- [ ] Reverifier les signaux car je suis perdu
-- [ ] Re-clean Claude: naming conventions (fonctions harmonisees, pluriel/singulier, ordre des arguments dans les fonctions)
-- [ ] Re-clean Claude: error handling (mostly malloc, ft_strjoins, itoa non proteges)
+- [ ] Tester avec un malloc qui randomly fail (ou allocateur hook LD_PRELOAD ou en allouant des TB)
 - [ ] Harmonize exit codes in error functions (0, exit code...)
-- [ ] Check minishell.h
-- [ ] Tester (including mish_only and readme edge cases)
-- [ ] Check all file names and function declarations in minishell.h (and seg, toks)
-- [ ] Review all function names and structure for a better everything
+- [ ] Pass tester (including mish_only and readme edge cases)
+- [ ] Harmonize all names: functions, types, files, tok, seg, singular/plural, order of args in funcs... and make sure function declarations are identical to definitions
 - [ ] Check comments on the 2 PRs
 - [ ] Review README
-- [ ] Add utils to libft
-- [ ] Expander.c est le top en matiere de blindage erreur et d'atomicite des fonctions
-- [ ] Okraus: Support 2> because useful, but not 3> or higher (syntax error)
-- [ ] Last quote detection in read_quoted_segment?
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

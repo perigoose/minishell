@@ -21,6 +21,7 @@
 // C'est brillant car ça évite de complexifier l'algorithme de matching.
 
 // TODO: a mettre en lien avec le fichier segments quotes?
+// Une nuance : encode_quoted_stars mute seg->str in place (encode * quotés). Si on fail après, ces mutations restent dans le seg_array — anodin pour le free, mais sémantiquement le state est légèrement "intermédiaire". En pratique : aucune importance, on jette tout via free_ast à la prochaine itération REPL.
 void	encode_quoted_stars(t_segment *segment)
 {
 	int	i;
