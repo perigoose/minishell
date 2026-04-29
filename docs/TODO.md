@@ -43,6 +43,7 @@
 - [ ] Review all function names and structure for a better everything
 - [ ] Check comments on the 2 PRs
 - [ ] Review README
+- [ ] Add utils to libft
 - [ ] Expander.c est le top en matiere de blindage erreur et d'atomicite des fonctions
 - [ ] Okraus: Support 2> because useful, but not 3> or higher (syntax error)
 - [ ] Last quote detection in read_quoted_segment?
