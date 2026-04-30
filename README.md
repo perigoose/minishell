@@ -17,9 +17,10 @@
 
 ## Technical notes
 
-Parentheses are supported as grouping for `&&` and `||` operator precedence,
+- Parentheses are supported as grouping for `&&` and `||` operator precedence,
 but do not spawn a subshell. Side effects from grouped commands (cd, export,
 exit, etc.) affect the parent shell, which differs from bash.
+- This minishell was tested against `bash 5.3`
 
 ## Resources
 

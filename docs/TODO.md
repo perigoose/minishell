@@ -28,7 +28,6 @@
 - [x] Syntax
 - [ ] Finish cleaning code (protect mallocs, no leaks, no fd leaks, correctly propagate errors, no redundancy, professional code, ...)
         - [ ] Heredoc
-        - [ ] Wildcards
         - [ ] Builtins
         - [ ] Signals (in the end, I want to see if they work when everything is done)
         - [ ] Valgrind
@@ -45,48 +44,8 @@
 - [ ] Pass tester (including mish_only and readme edge cases)
 - [ ] Harmonize all names: functions, types, files, tok, seg, singular/plural, order of args in funcs... and make sure function declarations are identical to definitions
 - [ ] Check comments on the 2 PRs
+- [ ] Pass tester on linux
 - [ ] Review README
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-# Wildcards
-
-- Fix ls dir/*
-- expand_wildcards_in_cmd (wildcards_dir.c) : les wildcards avec chemin
-  absolu/relatif ne marchent pas (ex: `ls /path/to/*`). count_matches et
-  fill_matches utilisent toujours opendir(".") au lieu d'extraire le
-  dirname du pattern. Fix: separer pattern en dir_path + base_pattern,
-  opendir(dir_path), match base_pattern contre les entrees, prefixer les
-  matchs avec dir_path.
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-# Unexported variables
-
-- [ ] expand_raw (variables_expansion.c) : remplacer la boucle malloc/join/free
-  par un accumulateur (buffer dynamique) ou un ft_strjoin_char dans libft.
-  Actuellement : 1 malloc + 2 strjoin + 2 free par caractere de la string.
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-# Variables
-
-- [ ] Commandes et variable sur la meme ligne?
-- [ ] a=1 b=2 cmd -> in cmd environment, disappear after, but are not expanded (it's done before)!
-- [ ] a=1 b=2 -> In parent environment (but not yet exported)
-- [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
-- [ ] Test assignment and command on a same line (w/ and w/o export)
-- [ ] `_` shows up when we do `export` but it does not in bash
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-# Redirections
-- [ ] Weird redirections (1<, for heredocs as well 2<<...)
-- [ ] Closed fds (the command can fail or have an unexpected behavior)
-- [ ] Fd leaks
-- [ ] Add more tests for redirections w/o commands
-- [ ] TESTS: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
-- [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -109,6 +68,16 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
+# Redirections
+- [ ] Weird redirections (1<, for heredocs as well 2<<...)
+- [ ] Closed fds (the command can fail or have an unexpected behavior)
+- [ ] Fd leaks
+- [ ] Add more tests for redirections w/o commands
+- [ ] TESTS: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
+- [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
 # Signals
 
 I am lost.
@@ -123,6 +92,20 @@ I am lost.
         -> fork not closed? (https://42born2code.slack.com/archives/CMX2R5JSW/p1681215508224769)
 - [x] ^D after signal
 - [ ] Could do: print process group when doing SIGQUIT
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# Variables
+
+- [ ] expand_raw (variables_expansion.c) : remplacer la boucle malloc/join/free
+  par un accumulateur (buffer dynamique) ou un ft_strjoin_char dans libft.
+  Actuellement : 1 malloc + 2 strjoin + 2 free par caractere de la string.
+- [ ] Commandes et variable sur la meme ligne?
+- [ ] a=1 b=2 cmd -> in cmd environment, disappear after, but are not expanded (it's done before)!
+- [ ] a=1 b=2 -> In parent environment (but not yet exported)
+- [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
+- [ ] Test assignment and command on a same line (w/ and w/o export)
+- [ ] `_` shows up when we do `export` but it does not in bash
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
