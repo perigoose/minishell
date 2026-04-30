@@ -45,7 +45,6 @@ static char	*expand_dollar(char **str, t_sh *sh)
 	if (**str == '?')
 	{
 		(*str)++;
-		// TODO: itoa not protected
 		return (ft_itoa(sh->exit_status));
 	}
 	if (!ft_isalnum(**str) && **str != '_')
@@ -67,6 +66,8 @@ static char	*expand_and_step(char *res, char **str, t_sh *sh)
 		chunk = expand_dollar(str, sh);
 	else
 		chunk = ft_char_to_str(*(*str)++);
+	if (!chunk)
+		return (free(res), NULL);
 	return (ft_strjoinfree(res, chunk, BOTH));
 }
 

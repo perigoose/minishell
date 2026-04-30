@@ -31,6 +31,7 @@
         - [ ] Wildcards
         - [ ] Builtins
         - [ ] Signals (in the end, I want to see if they work when everything is done)
+        - [ ] Valgrind
 - [ ] Expander.c est le top en matiere de blindage erreur et d'atomicite des fonctions: make sure everything is of the same standard
 - [ ] Last quote detection in read_quoted_segment?
 - [ ] There are many if checks for !var, !*var... Some are probably redundant and to remove
@@ -48,16 +49,6 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Gros probleme
-
-```c
-char	*p = "test";
-
-free(p);
-tester avec `echo ls | mish 2>&1` et `2>file
-```
---------------------------------------------------------------------------------------------------------------------------------------------
-
 # Wildcards
 
 - Fix ls dir/*
@@ -70,19 +61,8 @@ tester avec `echo ls | mish 2>&1` et `2>file
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Other / Passe finale
-
-- add_word_to_cmd/grow_arrays (ast/words.c) : algorithme O(n²).
-  Chaque ajout de mot realloc tout. Utiliser un dynamic array avec
-  capacite doublante pour passer en O(n). Pas critique tant que les
-  commandes sont courtes.
-- Est-ce qu'on teste les "pure assignments"?
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
 # Unexported variables
 
-- [ ] Test (in pipes, child vs. parent, if line displays in non-interactive mode (misht))
 - [ ] expand_raw (variables_expansion.c) : remplacer la boucle malloc/join/free
   par un accumulateur (buffer dynamique) ou un ft_strjoin_char dans libft.
   Actuellement : 1 malloc + 2 strjoin + 2 free par caractere de la string.
@@ -95,16 +75,12 @@ tester avec `echo ls | mish 2>&1` et `2>file
 - [ ] a=1 b=2 cmd -> in cmd environment, disappear after, but are not expanded (it's done before)!
 - [ ] a=1 b=2 -> In parent environment (but not yet exported)
 - [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
-- [ ] Test assignment & command on a same line (w/ and w/o export)
+- [ ] Test assignment and command on a same line (w/ and w/o export)
 - [ ] `_` shows up when we do `export` but it does not in bash
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Redirections
-- [ ] &>
-- [ ] >&
-- [ ] 1>&2 makes our minishell crash (this should mean calling dup2)
-- [ ] >&- closes a file desctiptor
 - [ ] Weird redirections (1<, for heredocs as well 2<<...)
 - [ ] Closed fds (the command can fail or have an unexpected behavior)
 - [ ] Fd leaks
@@ -117,6 +93,7 @@ tester avec `echo ls | mish 2>&1` et `2>file
 # Heredocs
 
 - [ ] Add manual tests for line numbers (ctrl-D, etc.)
+- [ ] Problemes de lignes (cf. test wildcard)
 - [ ] Compliance with global variable guidelines
 - [ ] Taille du pipe buffer du pipe
         Le pipe a une taille max (65536 bytes = 64 Ko sous linux).
@@ -126,6 +103,9 @@ tester avec `echo ls | mish 2>&1` et `2>file
         Mais la commande n'etant pas lance, le minishell va freeze (deadlock).
         Parade 1: Tout garder en mémoire (gros char *, liste chaînée) au debut et ne creer et remplir le pipe qu'au moment du fork() juste avant l'exécution
         Parade 2: Faire un fork() pendant la collecte du heredoc : l'enfant lit le prompt et écrit dans le pipe, et le parent attend (pas compris)
+ - [ ] Heredoc deadlock parade : la parade 1 (buffer mémoire d'abord, write dans le pipe juste avant fork) est plus simple à implémenter et plus robuste.
+       La parade 2 (fork dédié pour la collecte) est plus "Unix idiomatique" mais ajoute un fork à gérer + un IPC.
+       Pour un rendu fatigué, parade 1.
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -146,13 +126,24 @@ I am lost.
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
+# Other
+
+- add_word_to_cmd/grow_arrays (ast/words.c) : algorithme O(n²).
+  Chaque ajout de mot realloc tout. Utiliser un dynamic array avec
+  capacite doublante pour passer en O(n). Pas critique tant que les
+  commandes sont courtes.
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
 # Tester
 
 - [ ] Add tests with literal character '\n'
 - [ ] Edge cases (Link in README)
 - [ ] cd (all cases)
 - [ ] Tests for line numbers (and maybe add a LINENO variable to test things)
+- [ ] Est-ce qu'on teste les "pure assignments"?
 - [ ] Manual tests
+- [ ] Test (in pipes, child vs. parent, if line displays in non-interactive mode (misht))
 - [ ] Cleanup
 
 --------------------------------------------------------------------------------------------------------------------------------------------
@@ -177,15 +168,14 @@ I am lost.
 
 - [ ] Unclosed quotes (not required by subject) (else a la fin dans read_quoted_segment (tester en I, NI, heredoc))
 - [ ] Symbolic links (cf. lstat)
-- [ ] Script mode
 - [ ] In env, bash shows `\E` and mish shows `^[` in variables like LESSTERMCAP
-- [ ] cat <<-EOF
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Won't do
 
 - `bash -c`
+- Script mode
 - Positional parameters ($1...)
 - Process ID of the current shell ($$)
 - Aliases and .mishrc
@@ -193,3 +183,4 @@ I am lost.
 - Pipefail
 - Noclobber redirections
 - SHLVL becomes negative if it is INT_MAX in the parent shell
+- cat <<-EOF (ignores tabs)

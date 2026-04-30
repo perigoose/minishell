@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   wildcards_quotes.c                                 :+:      :+:    :+:   */
+/*   quotes.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 17:22:36 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/19 17:22:36 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/04/30 13:00:12 by evaristegaloi    ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,12 +21,16 @@
 // C'est brillant car ça évite de complexifier l'algorithme de matching.
 
 // TODO: a mettre en lien avec le fichier segments quotes?
-// Une nuance : encode_quoted_stars mute seg->str in place (encode * quotés). Si on fail après, ces mutations restent dans le seg_array — anodin pour le free, mais sémantiquement le state est légèrement "intermédiaire". En pratique : aucune importance, on jette tout via free_ast à la prochaine itération REPL.
+// Une nuance : encode_quoted_stars mute seg->str in place (encode * quotés).
+// Si on fail après, ces mutations restent dans le seg_array — anodin pour
+// le free, mais sémantiquement le state est légèrement "intermédiaire".
+// En pratique : aucune importance,
+// on jette tout via free_ast à la prochaine itération REPL.
 void	encode_quoted_stars(t_segment *segment)
 {
 	int	i;
 
-	while(segment)
+	while (segment)
 	{
 		if (segment->quote_type != UNQUOTED)
 		{
@@ -49,7 +53,7 @@ void	decode_stars(char *str)
 	i = 0;
 	if (!str)
 		return ;
-	while(str[i])
+	while (str[i])
 	{
 		if (str[i] == '\x01')
 			str[i] = '*';

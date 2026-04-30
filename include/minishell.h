@@ -176,9 +176,6 @@ t_node			*parse_cmd(t_token **token);
 // redirs.c
 int				add_redir_to_cmd(t_cmd *cmd, t_token **token);
 
-// redirs_expand.c
-int				expand_redir_file(t_redir *redir, t_sh *sh);
-
 // utils.c
 t_node			*new_node(t_node_type type);
 int				flatten_pipeline_to_list(t_node *node, t_list **cmds);
@@ -318,22 +315,14 @@ int				apply_assigns_to_env(t_env **env, char **assigns, int exported);
 /*     expansion     */
 /* ***************** */
 
-// variables_expansion.c
+// argv.c
 int				expand_argv(t_cmd *cmd, t_sh *sh);
+
+// expander.c
 char			*expander(char *str, t_sh *sh);
 
-// wildcards_dir.c
-char			**get_wildcard_matches(char *pattern);
-
-// wildcards_expansion.c
-int				expand_wildcards_in_cmd(t_cmd *cmd);
-
-// wildcards_match.c
-int				match_pattern(char *pattern, char *str);
-
-// wildcards_quotes.c
-void			decode_stars(char *str);
-void			encode_quoted_stars(t_segment *segment);
+// redirs.c
+int				expand_redir_file(t_redir *redir, t_sh *sh);
 
 /* ************ */
 /*     free     */
@@ -435,6 +424,29 @@ void			sig_setup_child_signals(void);
 
 // syntax.c
 int				syntax_check(t_token *tokens, char *line, t_sh *sh);
+
+/* ***************** */
+/*     wildcards     */
+/* ***************** */
+
+// collect.c
+char			**get_wildcard_matches(char *pattern);
+
+// dir.c
+int				count_matches(char *dir_path, char *base);
+int				fill_matches(char *dir_path, char *base, char **matches, int count);
+
+// expansion.c
+int				expand_wildcards_in_cmd(t_cmd *cmd);
+
+// match.c
+void			sort_matches(char **matches, int count);
+int				match_pattern(char *pattern, char *str);
+
+// quotes.c
+void			decode_stars(char *str);
+void			encode_quoted_stars(t_segment *segment);
+
 
 /* ************* */
 /*     Other     */
