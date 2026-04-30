@@ -12,20 +12,7 @@
 
 #include "minishell.h"
 
-// Est-ce que c'est vraiment la bonne technique ?
-// -> In-Band Signaling (ou Escaping interne)
-// Bash fait exactement ça en interne :
-// il convertit temporairement les caractères spéciaux protégés par des
-// quotes en octets de contrôle (CTLESC),
-// fait ses expansions, puis les re-transforme.
-// C'est brillant car ça évite de complexifier l'algorithme de matching.
-
-// TODO: a mettre en lien avec le fichier segments quotes?
-// Une nuance : encode_quoted_stars mute seg->str in place (encode * quotés).
-// Si on fail après, ces mutations restent dans le seg_array — anodin pour
-// le free, mais sémantiquement le state est légèrement "intermédiaire".
-// En pratique : aucune importance,
-// on jette tout via free_ast à la prochaine itération REPL.
+// In-band signaling: replace '*' inside quoted segments with \x01 sentinel
 void	encode_quoted_stars(t_segment *segment)
 {
 	int	i;
@@ -46,6 +33,7 @@ void	encode_quoted_stars(t_segment *segment)
 	}
 }
 
+// Restore '*' from \x01 sentinels after wildcard matching is done
 void	decode_stars(char *str)
 {
 	int	i;

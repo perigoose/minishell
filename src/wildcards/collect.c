@@ -12,8 +12,7 @@
 
 #include "minishell.h"
 
-// Split pattern at last '/' into dir_path + base.
-// "" for cwd: prevents "./foo.c" prefix in results.
+// Split pattern at last '/' into dir_path + base ("" dir_path means cwd)
 static int	split_pattern(char *pattern, char **dir_path, char **base)
 {
 	char	*last_slash;
@@ -34,7 +33,7 @@ static int	split_pattern(char *pattern, char **dir_path, char **base)
 	return (1);
 }
 
-// Returns ["pattern"] when pattern matches nothing (bash literal fallback)
+// Bash literal fallback: returns ["pattern", NULL] when no match found
 static char	**make_literal_matches(char *pattern)
 {
 	char	**matches;
@@ -48,6 +47,7 @@ static char	**make_literal_matches(char *pattern)
 	return (matches);
 }
 
+// Allocate, fill, and sort the matches array (used when count > 0)
 static char	**collect_matches(char *dir_path, char *base, int count)
 {
 	char	**matches;
@@ -61,6 +61,7 @@ static char	**collect_matches(char *dir_path, char *base, int count)
 	return (matches);
 }
 
+// Public entry: returns sorted matches for pattern, or [pattern] if no match
 char	**get_wildcard_matches(char *pattern)
 {
 	char	*dir_path;

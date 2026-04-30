@@ -12,6 +12,7 @@
 
 #include "minishell.h"
 
+// opendir(".") if dir_path is empty, else opendir(dir_path)
 static DIR	*open_pattern_dir(char *dir_path)
 {
 	if (!*dir_path)
@@ -19,7 +20,7 @@ static DIR	*open_pattern_dir(char *dir_path)
 	return (opendir(dir_path));
 }
 
-// Hidden files only match if base also starts with '.'
+// True if entry is not '.'/'..' and matches base, respecting hidden-file rule
 static int	is_match(char *base, char *name)
 {
 	if (!ft_strcmp(name, ".") || !ft_strcmp(name, ".."))
@@ -29,7 +30,7 @@ static int	is_match(char *base, char *name)
 	return (match_pattern(base, name));
 }
 
-// Build "dir_path + entry->d_name" or just strdup(d_name) if no dir prefix
+// Concatenate dir_path + name, or just strdup name if dir_path is empty
 static char	*build_match(char *dir_path, char *name)
 {
 	if (!*dir_path)
@@ -37,6 +38,7 @@ static char	*build_match(char *dir_path, char *name)
 	return (ft_strjoin(dir_path, name));
 }
 
+// First pass: count entries matching base in dir_path
 int	count_matches(char *dir_path, char *base)
 {
 	DIR				*dir;
@@ -59,6 +61,7 @@ int	count_matches(char *dir_path, char *base)
 	return (count);
 }
 
+// Second pass: fill pre-allocated matches array with matched names
 int	fill_matches(char *dir_path, char *base, char **matches, int count)
 {
 	DIR				*dir;
@@ -84,4 +87,3 @@ int	fill_matches(char *dir_path, char *base, char **matches, int count)
 	closedir(dir);
 	return (1);
 }
-

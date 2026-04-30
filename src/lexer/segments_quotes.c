@@ -12,11 +12,6 @@
 
 #include "minishell.h"
 
-// TODO: refactor segments quotes logic / abstraire
-//      -> heredocs
-// 		-> variables_expansion
-// 		-> wildcard_quotes
-
 int	is_quoted(t_segment *segments)
 {
 	while (segments)
@@ -28,7 +23,6 @@ int	is_quoted(t_segment *segments)
 	return (0);
 }
 
-// TODO: peut-etre changer le nom? ou enlever la fonction
 int	was_quoted(t_cmd *cmd, int i)
 {
 	if (!cmd->seg_array || !cmd->seg_array[i])

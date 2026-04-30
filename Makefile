@@ -17,14 +17,6 @@ ifeq ($(shell uname),Darwin)
 	LDFLAGS += -L$(READLINE_PREFIX)/lib
 endif
 
-ifdef OPTIMIZED
-	CFLAGS += -O3
-endif
-
-ifdef DEBUG_OPTIMIZED
-	CFLAGS += -O2 -g
-endif
-
 ifdef DEBUG
 	CFLAGS += -O0 -g3 -fno-omit-frame-pointer
 endif
@@ -57,7 +49,7 @@ all: $(NAME)
 bonus: all
 
 $(NAME): $(LIBFT) $(OBJS)
-	@echo "\033[1;32m[LINKING] Build $@ binary:\033[m"
+	@echo "\033[1;32m[LINKING] Build $@ binary\033[m"
 	$(CC) $(CFLAGS) $(INCLUDES) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
@@ -65,16 +57,8 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 	$(CC) $(CFLAGS) $(INCLUDES) -MMD -MP -c $< -o $@
 
 $(LIBFT):
-	@echo "\033[1;33mMake libft:\033[m"
-	$(MAKE) -C $(LIBFT_DIR) --silent $(if $(OPTIMIZED),OPTIMIZED=1) $(if $(DEBUG_OPTIMIZED),DEBUG_OPTIMIZED=1) $(if $(DEBUG),DEBUG=1) $(if $(SAN),SAN=1)
-
-opti:
-	@echo "\033[1;7;36m-> [OPTIMIZED MODE] <-\033[m"
-	$(MAKE) OPTIMIZED=1
-
-debugopti:
-	@echo "\033[1;7;36m-> [DEBUG OPTIMIZED MODE] <-\033[m"
-	$(MAKE) DEBUG_OPTIMIZED=1
+	@echo "\033[1;33mMake libft\033[m"
+	$(MAKE) -C $(LIBFT_DIR) --silent $(if $(DEBUG),DEBUG=1) $(if $(SAN),SAN=1)
 
 debug:
 	@echo "\033[1;7;36m-> [DEBUG MODE] <-\033[m"
@@ -85,29 +69,25 @@ san:
 	$(MAKE) SAN=1
 
 clean:
-	@echo "\033[1;31mclean:\033[m"
+	@echo "\033[1;31mclean\033[m"
 	rm -rf $(OBJ_DIR)
-	@echo "\033[1;33mclean libft:\033[m"
+	@echo "\033[1;33mclean libft\033[m"
 	$(MAKE) -C $(LIBFT_DIR) clean --silent
 
 fclean: clean
-	@echo "\033[1;31mfclean:\033[m"
+	@echo "\033[1;31mfclean\033[m"
 	rm -rf $(NAME)
-	@echo "\033[1;33mfclean libft:\033[m"
+	@echo "\033[1;33mfclean libft\033[m"
 	$(MAKE) -C $(LIBFT_DIR) fclean --silent
 
 re: fclean all
-
-reopti: fclean opti
-
-redebugopti: fclean debugopti
 
 redebug: fclean debug
 
 resan: fclean san
 
 ptest: $(LIBFT) $(PARSING_TEST_SRCS)
-	@echo "\033[1;7;36m[PARSING TEST] Test lexer and AST :\033[m"
+	@echo "\033[1;7;36m[PARSING TEST] Test lexer and AST\033[m"
 	$(CC) $(CFLAGS) -g $(INCLUDES) $(PARSING_TEST_SRCS) $(LDFLAGS) $(LIBS) -o ptest
 
 ptestclean:
@@ -117,4 +97,4 @@ reptest: ptestclean ptest
 
 -include $(DEPS)
 
-.PHONY:	all bonus opti debugopti debug san clean fclean re reopti redebugopti redebug resan ptest ptestclean reptest
+.PHONY:	all bonus debug san clean fclean re redebug resan ptest ptestclean reptest

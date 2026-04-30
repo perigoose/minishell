@@ -12,6 +12,7 @@
 
 #include "minishell.h"
 
+// Replace redir->file with its variable-expanded value
 static int	expand_variables_in_file(t_redir *redir, t_sh *sh)
 {
 	char	*expanded;
@@ -24,8 +25,7 @@ static int	expand_variables_in_file(t_redir *redir, t_sh *sh)
 	return (1);
 }
 
-// Replace redir->file with the single matched filename
-// (bash semantics: ambiguous if multiple matches, no-op if zero)
+// Replace redir->file with the matched filename (error if multiple matches)
 static int	expand_wildcards_in_file(t_redir *redir, t_sh *sh)
 {
 	char	**matches;
@@ -50,6 +50,7 @@ static int	expand_wildcards_in_file(t_redir *redir, t_sh *sh)
 	return (1);
 }
 
+// Expand variables and wildcards in redir->file (in this order)
 int	expand_redir_file(t_redir *redir, t_sh *sh)
 {
 	if (!expand_variables_in_file(redir, sh))

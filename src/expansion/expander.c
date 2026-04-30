@@ -35,7 +35,6 @@ static char	*get_expanded_value(char *key, t_sh *sh)
 }
 
 // Process $VAR, $? or litteral $ when followed by a non-identifier
-// Expand the $... starting at *str; advance str past the expansion
 static char	*expand_dollar(char **str, t_sh *sh)
 {
 	char	*key;
@@ -71,7 +70,7 @@ static char	*expand_and_step(char *res, char **str, t_sh *sh)
 	return (ft_strjoinfree(res, chunk, BOTH));
 }
 
-// Expand $VAR and $? into a malloc'd string
+// Expand $VAR and $? in str, returning a fresh malloc'd string
 char	*expander(char *str, t_sh *sh)
 {
 	char	*res;

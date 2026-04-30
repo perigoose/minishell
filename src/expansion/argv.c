@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-// Expand a single segment based on its quote_type
+// Expand a single segment (single-quoted = strdup, else expand variables)
 static char	*expand_segment(t_segment *seg, t_sh *sh)
 {
 	if (seg->quote_type == SINGLE_QUOTED)
@@ -47,7 +47,7 @@ static void	remove_argv_at(t_cmd *cmd, int i)
 	cmd->seg_array[i] = NULL;
 }
 
-// CHECK: how and why $doesnotexist vs. "$doesnotexist" works
+// TODO: check how and why $doesnotexist vs. "$doesnotexist" works
 // Replace argv[i] with its expanded value; remove if empty and unquoted
 static int	expand_argv_at(t_cmd *cmd, int *i, t_sh *sh)
 {
@@ -68,7 +68,8 @@ static int	expand_argv_at(t_cmd *cmd, int *i, t_sh *sh)
 	return (1);
 }
 
-// CHECK: First protection seems to be needed for redirs without commands
+// TODO: Check: 1st protection seems to be needed for redirs without commands
+// Encode quoted stars, expand each argv entry, then expand wildcards
 int	expand_argv(t_cmd *cmd, t_sh *sh)
 {
 	int	i;

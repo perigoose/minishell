@@ -158,7 +158,7 @@ I am lost.
 - [ ] Env logic
 - [ ] Execute, especially pipe (with the fd table)
 - [ ] Variable expansions
-- [ ] Wildcards
+- [ ] Wildcards (and little wildcards.md text)
 - [ ] Redirs
 - [ ] Heredocs
 
