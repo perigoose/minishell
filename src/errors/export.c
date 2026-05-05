@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   export.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: evaristegalois <lrussier@student.42belgiu  +#+  +:+       +#+        */
+/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/04/29 13:56:05 by evaristegaloi     #+#    #+#             */
-/*   Updated: 2026/04/29 13:56:05 by evaristegaloi    ###   ########.fr       */
+/*   Created: 2026/05/04 15:09:00 by lrussier          #+#    #+#             */
+/*   Updated: 2026/05/04 15:09:00 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 

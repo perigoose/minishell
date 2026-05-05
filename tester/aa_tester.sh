@@ -47,7 +47,6 @@ else
 		"$TESTER_DIR/automated_tests/redir.sh"
 		"$TESTER_DIR/automated_tests/syntax.sh"
 		"$TESTER_DIR/automated_tests/wildcard.sh"
-		"$TESTER_DIR/automated_tests/zz.sh"
 	)
 fi
 

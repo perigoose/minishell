@@ -12,14 +12,14 @@
 
 #include "minishell.h"
 
-// pipe fd[1] (write) : refcount = 1
+// pipe fd[1] (write) : refcnt = 1
 //   -> process A finishes
 //   -> close(fd[1])
-//   -> refcount = 0
+//   -> refcnt = 0
 //   -> kernel marks pipe "no more writer"
 //   -> next read(fd[0]) returns 0
 //
-// refcount > 0 => read() blocks (waiting for data)
+// refcnt > 0 => read() blocks (waiting for data)
 // This is why not closing the good end of the pipe in the child or parent
 // will block the process indefinitely
 

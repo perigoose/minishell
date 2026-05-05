@@ -55,18 +55,18 @@ void	remove_env_var(t_env **env, char *key)
 	}
 }
 
-int	count_exported_env_var(t_env *env, int include_null_values)
+int	cnt_exported_env_var(t_env *env, int include_null_values)
 {
-	int	count;
+	int	cnt;
 
-	count = 0;
+	cnt = 0;
 	while (env)
 	{
 		if (env->is_exported && (env->value || include_null_values))
-			count++;
+			cnt++;
 		env = env->next;
 	}
-	return (count);
+	return (cnt);
 }
 
 static int	build_envp_entry(char **envp, int i, t_env *env)
@@ -89,7 +89,7 @@ char	**env_list_to_array(t_env *env)
 	char	**envp;
 	int		i;
 
-	envp = ft_calloc(count_exported_env_var(env, 0) + 1, sizeof(char *));
+	envp = ft_calloc(cnt_exported_env_var(env, 0) + 1, sizeof(char *));
 	if (!envp)
 		return (NULL);
 	i = 0;

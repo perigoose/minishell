@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   dir.c                                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: evaristegalois <lrussier@student.42belgiu  +#+  +:+       +#+        */
+/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/04/30 12:59:58 by evaristegaloi     #+#    #+#             */
-/*   Updated: 2026/04/30 13:00:07 by evaristegaloi    ###   ########.fr       */
+/*   Created: 2026/05/04 15:10:20 by lrussier          #+#    #+#             */
+/*   Updated: 2026/05/04 15:10:20 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,31 +38,31 @@ static char	*build_match(char *dir_path, char *name)
 	return (ft_strjoin(dir_path, name));
 }
 
-// First pass: count entries matching base in dir_path
-int	count_matches(char *dir_path, char *base)
+// First pass: cnt entries matching base in dir_path
+int	cnt_matches(char *dir_path, char *base)
 {
 	DIR				*dir;
 	struct dirent	*entry;
-	int				count;
+	int				cnt;
 
-	count = 0;
+	cnt = 0;
 	dir = open_pattern_dir(dir_path);
 	if (!dir)
 		return (0);
-	count = 0;
+	cnt = 0;
 	entry = readdir(dir);
 	while (entry)
 	{
 		if (is_match(base, entry->d_name))
-			count++;
+			cnt++;
 		entry = readdir(dir);
 	}
 	closedir(dir);
-	return (count);
+	return (cnt);
 }
 
 // Second pass: fill pre-allocated matches array with matched names
-int	fill_matches(char *dir_path, char *base, char **matches, int count)
+int	fill_matches(char *dir_path, char *base, char **matches, int cnt)
 {
 	DIR				*dir;
 	struct dirent	*entry;
@@ -73,7 +73,7 @@ int	fill_matches(char *dir_path, char *base, char **matches, int count)
 		return (0);
 	i = 0;
 	entry = readdir(dir);
-	while (entry && i < count)
+	while (entry && i < cnt)
 	{
 		if (is_match(base, entry->d_name))
 		{

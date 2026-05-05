@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-static int	count_assign_prefix(char **argv)
+static int	cnt_assign_prefix(char **argv)
 {
 	int	n;
 
@@ -40,7 +40,7 @@ int	split_assigns(t_cmd *cmd)
 	int	n;
 	int	i;
 
-	n = count_assign_prefix(cmd->argv);
+	n = cnt_assign_prefix(cmd->argv);
 	if (n == 0)
 		return (1);
 	cmd->assigns = malloc(sizeof(char *) * (n + 1));

@@ -41,7 +41,7 @@
 - [ ] Tester dup/pipe/open/fork en mettant ulimit -n 20 par exemple
 - [ ] Tester avec un malloc qui randomly fail (ou allocateur hook LD_PRELOAD ou en allouant des TB)
 - [ ] Harmonize exit codes in error functions (0, exit code...)
-- [ ] Pass tester (including mish_only and readme edge cases)
+- [ ] Tester
 - [ ] Harmonize all names: functions, types, files, tok, seg, singular/plural, order of args in funcs... and make sure function declarations are identical to definitions
 - [ ] Check comments on the 2 PRs
 - [ ] Pass tester on linux
@@ -128,6 +128,12 @@ I am lost.
 - [ ] Manual tests
 - [ ] Test (in pipes, child vs. parent, if line displays in non-interactive mode (misht))
 - [ ] Cleanup
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# Valgrind
+
+- [ ] --trace-children=yes
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

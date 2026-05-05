@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 16:18:01 by lrussier          #+#    #+#             */
-/*   Updated: 2026/04/30 13:00:10 by evaristegaloi    ###   ########.fr       */
+/*   Updated: 2026/05/04 15:10:30 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,17 +35,17 @@ static int	cmp_filenames(const char *s1, const char *s2)
 }
 
 // Bubble sort matches array in-place (case-insensitive)
-void	sort_matches(char **matches, int count)
+void	sort_matches(char **matches, int cnt)
 {
 	int		i;
 	int		j;
 	char	*tmp;
 
 	i = 0;
-	while (i < count - 1)
+	while (i < cnt - 1)
 	{
 		j = 0;
-		while (j < count - i - 1)
+		while (j < cnt - i - 1)
 		{
 			if (cmp_filenames(matches[j], matches[j + 1]) > 0)
 			{

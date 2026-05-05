@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-static int	count_argv(char **argv)
+static int	cnt_argv(char **argv)
 {
 	int	len;
 
@@ -81,7 +81,7 @@ int	add_word_to_cmd(t_cmd *cmd, t_token **token)
 {
 	int	len;
 
-	len = count_argv(cmd->argv);
+	len = cnt_argv(cmd->argv);
 	if (!grow_cmd_argv(cmd, len, *token))
 		return (0);
 	*token = (*token)->next;

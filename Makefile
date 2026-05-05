@@ -50,7 +50,7 @@ bonus: all
 
 $(NAME): $(LIBFT) $(OBJS)
 	@echo "\033[1;32m[LINKING] Build $@ binary\033[m"
-	$(CC) $(CFLAGS) $(INCLUDES) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
+	$(CC) $(CFLAGS) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)

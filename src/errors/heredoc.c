@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   heredoc.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: evaristegalois <lrussier@student.42belgiu  +#+  +:+       +#+        */
+/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/04/29 13:56:41 by evaristegaloi     #+#    #+#             */
-/*   Updated: 2026/04/29 13:56:41 by evaristegaloi    ###   ########.fr       */
+/*   Created: 2026/05/04 15:09:18 by lrussier          #+#    #+#             */
+/*   Updated: 2026/05/04 15:09:18 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 

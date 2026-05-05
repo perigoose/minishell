@@ -229,7 +229,7 @@ t_env			*get_env_var(t_env *env, char *var);
 char			*get_env_var_value(t_env *env, char *var);
 char			**env_list_to_array(t_env *env);
 void			remove_env_var(t_env **env, char *var);
-int				count_exported_env_var(t_env *env, int include_null_values);
+int				cnt_exported_env_var(t_env *env, int include_null_values);
 
 /* ************** */
 /*     errors     */
@@ -433,20 +433,19 @@ int				syntax_check(t_token *tokens, char *line, t_sh *sh);
 char			**get_wildcard_matches(char *pattern);
 
 // dir.c
-int				count_matches(char *dir_path, char *base);
-int				fill_matches(char *dir_path, char *base, char **matches, int count);
+int				cnt_matches(char *dir_path, char *base);
+int				fill_matches(char *dir_path, char *base, char **matches, int cnt);
 
 // expansion.c
 int				expand_wildcards_in_cmd(t_cmd *cmd);
 
 // match.c
-void			sort_matches(char **matches, int count);
+void			sort_matches(char **matches, int cnt);
 int				match_pattern(char *pattern, char *str);
 
 // quotes.c
 void			decode_stars(char *str);
 void			encode_quoted_stars(t_segment *segment);
-
 
 /* ************* */
 /*     Other     */
