@@ -45,8 +45,8 @@ static void	free_redirs(t_redir *redirs)
 	{
 		tmp = redirs->next;
 		free(redirs->file);
-		if (redirs->heredoc_fd != -1)
-			close(redirs->heredoc_fd);
+		if (redirs->hdc_fd != -1)
+			close(redirs->hdc_fd);
 		free(redirs);
 		redirs = tmp;
 	}

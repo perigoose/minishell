@@ -112,8 +112,9 @@ typedef struct s_redir
 	t_token_type	type;
 	int				fd_org;
 	char			*file;
-	int				heredoc_fd;
+	int				hdc_fd;
 	int				is_eof_quoted;
+	int				hdc_start_line;
 	struct s_redir	*next;
 }	t_redir;
 
@@ -261,7 +262,6 @@ int				err_export_invalid_identifier(char *arg, t_sh *sh);
 
 // heredoc.c
 void			err_heredoc_eof(t_sh *sh, t_redir *redir);
-int				err_heredoc_tmp(t_sh *sh);
 
 // redirs.c
 void			err_redir_ambiguous(t_redir *redir, t_sh *sh);
@@ -346,13 +346,14 @@ void			free_cmd(t_cmd *cmd);
 int				collect_heredocs(t_node *ast, t_sh *sh);
 
 // interactive.c
-int				handle_heredoc_interactive(t_redir *redir, t_sh *sh);
+int				handle_hdc_interactive(t_redir *redir, t_sh *sh);
 
 // non_interactive.c
-int				handle_heredoc_non_interactive(t_redir *redir, t_sh *sh);
+int				handle_hdc_non_interactive(t_redir *redir, t_sh *sh);
 
 // utils.c
-int				heredoc_read_loop(t_redir *redir, int fd, t_sh *sh, char *(*read_fn)(void));
+int				hdc_read_loop(t_redir *redir, int fd, t_sh *sh, char *(*read_fn)(void));
+int				create_hdc_tempfile(int *write_fd, int *read_fd);
 
 /* ************* */
 /*     lexer     */

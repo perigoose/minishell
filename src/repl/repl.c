@@ -28,7 +28,7 @@ static int	parse_and_execute_line(char *line, t_sh *sh)
 	if (!sh->ast)
 		return (err_perror("parser", sh));
 	if (!collect_heredocs(sh->ast, sh))
-		return (free_ast(sh->ast), sh->ast = NULL, err_heredoc_tmp(sh));
+		return (free_ast(sh->ast), sh->ast = NULL, ft_putstr_fd("\n", 1), 1);
 	status = exec_node(sh->ast, sh);
 	free_ast(sh->ast);
 	sh->ast = NULL;
@@ -52,14 +52,12 @@ void	shell_repl(t_sh *sh)
 			return ;
 		}
 		sh->line_number++;
-		if (!*line)
+		if (*line)
 		{
-			free(line);
-			continue ;
+			if (sh->is_interactive)
+				add_history(line);
+			sh->exit_status = parse_and_execute_line(line, sh);
 		}
-		if (sh->is_interactive)
-			add_history(line);
-		sh->exit_status = parse_and_execute_line(line, sh);
 		free(line);
 		update_exit_status_with_signal(sh);
 	}

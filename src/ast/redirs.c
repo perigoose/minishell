@@ -34,8 +34,9 @@ static t_redir	*new_redir(t_token *token)
 	redir->file = ft_strdup(token->next->content);
 	if (!redir->file)
 		return (free(redir), NULL);
-	redir->heredoc_fd = -1;
+	redir->hdc_fd = -1;
 	redir->is_eof_quoted = is_quoted(token->next->segments);
+	redir->hdc_start_line = 0;
 	return (redir);
 }
 

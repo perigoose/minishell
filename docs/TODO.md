@@ -29,10 +29,11 @@
 - [ ] Finish cleaning code (protect mallocs, no leaks, no fd leaks, correctly propagate errors, no redundancy, professional code, ...)
         - [ ] Heredoc
         - [ ] Builtins
+        - [ ] Bugs signals
         - [ ] Signals (in the end, I want to see if they work when everything is done)
 - [ ] Valgrind / Helgrind
 - [ ] Expander.c est le top en matiere de blindage erreur et d'atomicite des fonctions: make sure everything is of the same standard
-- [ ] Last quote detection in read_quoted_segment?
+- [ ] Last quote detection in read_quoted_segment? (else a la fin dans read_quoted_segment (tester en I, NI, heredoc))
 - [ ] There are many if checks for !var, !*var... Some are probably redundant and to remove
 - [ ] Harmonize error messages and make sure they're propagated properly (some are not very descriptive)
 - [ ] Check all redirections/fd edge cases
@@ -41,6 +42,7 @@
 - [ ] Tester avec un malloc qui randomly fail (ou allocateur hook LD_PRELOAD ou en allouant des TB)
 - [ ] Harmonize exit codes in error functions (0, exit code...)
 - [ ] Tester
+- [ ] Compliance with global variable guidelines
 - [ ] Harmonize all names: functions, types, files, tok, seg, singular/plural, order of args in funcs... and make sure function declarations are identical to definitions
 - [ ] Check comments on the 2 PRs
 - [ ] Pass tester on linux
@@ -50,9 +52,7 @@
 
 # Heredocs
 
-- [ ] Add manual tests for line numbers (ctrl-D, etc.)
-- [ ] Problemes de lignes (cf. test wildcard)
-- [ ] Compliance with global variable guidelines
+- [ ] line number toujours pas bon (cf. tests?)
 - [ ] Taille du pipe buffer du pipe
         Le pipe a une taille max (65536 bytes = 64 Ko sous linux).
         Pablo ne pouvait lire que 1024 bytes pour sa premiere eval, donc on est pas mal nous.
@@ -68,6 +68,7 @@
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Redirections
+
 - [ ] Weird redirections (1<, for heredocs as well 2<<...)
 - [ ] Closed fds (the command can fail or have an unexpected behavior)
 - [ ] Fd leaks
@@ -154,7 +155,6 @@ I am lost.
 
 # Could do
 
-- [ ] Unclosed quotes (not required by subject) (else a la fin dans read_quoted_segment (tester en I, NI, heredoc))
 - [ ] Symbolic links (cf. lstat)
 - [ ] In env, bash shows `\E` and mish shows `^[` in variables like LESSTERMCAP
 

@@ -3,28 +3,30 @@
 /*                                                        :::      ::::::::   */
 /*   non_interactive.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: evaristegalois <lrussier@student.42belgiu  +#+  +:+       +#+        */
+/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/04/29 13:53:47 by evaristegaloi     #+#    #+#             */
-/*   Updated: 2026/04/29 13:53:47 by evaristegaloi    ###   ########.fr       */
+/*   Created: 2026/05/04 15:09:29 by lrussier          #+#    #+#             */
+/*   Updated: 2026/05/04 15:09:29 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	handle_heredoc_non_interactive(t_redir *redir, t_sh *sh)
+// No fork in non-interactive: SIGINT default behavior (kill shell)
+// is what we want. heredoc_read_loop increments parent's
+// sh->line_number directly, so err_heredoc_eof gets the right value.
+int	handle_hdc_non_interactive(t_redir *redir, t_sh *sh)
 {
-	int		pipefd[2];
-	int		count;
+	int	write_fd;
+	int	read_fd;
+	int	ok;
 
-	if (pipe(pipefd) == -1)
-	{
-		perror("pipe");
-		return (0);
-	}
-	count = heredoc_read_loop(redir, pipefd[1], sh, read_line_non_interactive);
-	close(pipefd[1]);
-	sh->line_number += count;
-	redir->heredoc_fd = pipefd[0];
+	if (!create_hdc_tempfile(&write_fd, &read_fd))
+		return (err_perror("pipe", sh), 0);
+	ok = hdc_read_loop(redir, write_fd, sh, read_line_non_interactive);
+	close(write_fd);
+	if (!ok)
+		return (close(read_fd), 0);
+	redir->hdc_fd = read_fd;
 	return (1);
 }

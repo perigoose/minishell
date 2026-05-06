@@ -55,14 +55,14 @@ static int	apply_file_redir(t_redir *redir, t_sh *sh)
 // Reinitializing is a good practice
 static int	apply_heredoc_redir(t_redir *redir, t_sh *sh)
 {
-	if (dup2(redir->heredoc_fd, STDIN_FILENO) == -1)
+	if (dup2(redir->hdc_fd, STDIN_FILENO) == -1)
 	{
-		close(redir->heredoc_fd);
-		redir->heredoc_fd = -1;
+		close(redir->hdc_fd);
+		redir->hdc_fd = -1;
 		return (err_redir_dup2(sh), 0);
 	}
-	close(redir->heredoc_fd);
-	redir->heredoc_fd = -1;
+	close(redir->hdc_fd);
+	redir->hdc_fd = -1;
 	return (1);
 }
 

@@ -12,17 +12,13 @@
 
 #include "minishell.h"
 
-// TODO: Remplacer countfd sans variable globale?
-// 			- exit(line_count) in the child
-// 			- we catch it in the parent with WEXITSTATUS(status)
-// 			Limit: exit() encodes on 8 bits → max 255 lines (but fine for mish)
-// TODO: Rename write_fd to heredoc_fd ?
-
-static int	handle_heredoc(t_redir *redir, t_sh *sh)
+// Snapshot the heredoc declaration line for err_heredoc_eof.
+static int	handle_hdc(t_redir *redir, t_sh *sh)
 {
+	redir->hdc_start_line = sh->line_number;
 	if (sh->is_interactive)
-		return (handle_heredoc_interactive(redir, sh));
-	return (handle_heredoc_non_interactive(redir, sh));
+		return (handle_hdc_interactive(redir, sh));
+	return (handle_hdc_non_interactive(redir, sh));
 }
 
 int	collect_heredocs(t_node *node, t_sh *sh)
@@ -36,13 +32,13 @@ int	collect_heredocs(t_node *node, t_sh *sh)
 		redir = node->cmd->redirs;
 		while (redir)
 		{
-			if (redir->type == HEREDOC && handle_heredoc(redir, sh) == 0)
+			if (redir->type == HEREDOC && handle_hdc(redir, sh) == 0)
 				return (0);
 			redir = redir->next;
 		}
 		return (1);
 	}
-	if (collect_heredocs(node->left, sh) == 0)
+	if (!collect_heredocs(node->left, sh))
 		return (0);
 	return (collect_heredocs(node->right, sh));
 }

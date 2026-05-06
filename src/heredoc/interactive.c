@@ -3,101 +3,90 @@
 /*                                                        :::      ::::::::   */
 /*   interactive.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: evaristegalois <lrussier@student.42belgiu  +#+  +:+       +#+        */
+/*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/04/29 13:53:25 by evaristegaloi     #+#    #+#             */
-/*   Updated: 2026/04/29 13:53:25 by evaristegaloi    ###   ########.fr       */
+/*   Created: 2026/05/04 15:09:51 by lrussier          #+#    #+#             */
+/*   Updated: 2026/05/04 15:09:51 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+// TODO: On a enleve bcp de logique de open/close de fd normalement en passant
+// de pipe a tmp file, verifier que c'est ok..
+
 #include "minishell.h"
 
-static char	*read_heredoc_interactive(void)
+static char	*read_hdc_interactive(void)
 {
 	return (readline("> "));
 }
 
-static void	heredoc_child(t_redir *redir, int fd, int count_fd, t_sh *sh)
+// Child: writes body to tempfile via fd (write_fd), exits.
+// Exit 0 = OK, exit 1 = malloc fail (parent reads via WEXITSTATUS).
+static void	hdc_child(t_redir *redir, int fd, t_sh *sh)
 {
-	int	count;
+	int	ok;
 
-	count = heredoc_read_loop(redir, fd, sh, read_heredoc_interactive);
-	write(count_fd, &count, sizeof(int));
+	ok = hdc_read_loop(redir, fd, sh, read_hdc_interactive);
 	close(fd);
-	exit(0);
+	if (!ok)
+		err_perror("heredoc", sh);
+	child_exit(NULL, NULL, sh, !ok);
 }
 
-static pid_t	fork_heredoc(t_redir *redir, int pipefd[2], int countfd[2], t_sh *sh)
+// SIGINT IGN installed BEFORE fork to avoid race window where ^C
+// hits the parent's sigint_shell handler before the child has time
+// to install SIG_DFL.
+static pid_t	fork_hdc(t_redir *redir, int fd, t_sh *sh)
 {
 	pid_t	pid;
 
+	sig_sigint_ignore();
 	pid = fork();
 	if (pid == -1)
-	{
-		perror("fork");
-		return (-1);
-	}
+		return (sig_setup_parent_signals(), err_perror("fork", sh), -1);
 	if (pid == 0)
 	{
 		sig_sigint_default();
-		// TODO: avant ou apres la fonction heredoc_child ?
-		close(pipefd[0]);
-		close(countfd[0]);
-		heredoc_child(redir, pipefd[1], countfd[1], sh);
+		hdc_child(redir, fd, sh);
 	}
-	sig_sigint_ignore();
-	// NOTE: Prevents infinite waiting
-	close(pipefd[1]);
-	close(countfd[1]);
 	return (pid);
 }
 
-// For signals:
-// 1. Parent ignores SIGINT while child reads the heredoc
-//    Otherwise, we would kill both processes and therefore kill the sh
-// 2. When child is done, put parent signals back
-static int	wait_heredoc(pid_t pid, int readfd, int countfd[2], t_sh *sh)
+// Sets g_signal on child SIGINT so update_exit_status_with_signal()
+// turns exit_status into 130 next REPL turn.
+// Returns 1 on clean exit, 0 on signal or child malloc fail.
+static int	wait_hdc(pid_t pid)
 {
-	int		status;
-	int		lines_read;
+	int	status;
 
 	waitpid(pid, &status, 0);
 	sig_setup_parent_signals();
-	if (read(countfd[0], &lines_read, sizeof(int)) > 0)
-		sh->line_number += lines_read + 1;
-	close(countfd[0]);
 	if (WIFSIGNALED(status))
-	{
-		close(readfd);
+		return (g_signal = WTERMSIG(status), 0);
+	if (WIFEXITED(status) && WEXITSTATUS(status) != 0)
 		return (0);
-	}
 	return (1);
 }
 
-// Forking the heredoc prevents the pipe full buffer issue
-// Heredoc is saved in heredoc_fd for later
-int	handle_heredoc_interactive(t_redir *redir, t_sh *sh)
+// Forking the heredoc:
+//		- isolates SIGINT from the main shell
+//		- prevents the pipe full buffer issue
+// redir->hdc_fd will later be duped2 onto stdin
+int	handle_hdc_interactive(t_redir *redir, t_sh *sh)
 {
-	int		pipefd[2];
-	int		countfd[2];
+	// TODO: Pourquoi separer write_fd et read_fd
+	int		write_fd;
+	int		read_fd;
 	pid_t	pid;
 
-	if (pipe(pipefd) == -1 || pipe(countfd) == -1)
-	{
-		perror("pipe");
-		return (0);
-	}
-	pid = fork_heredoc(redir, pipefd, countfd, sh);
+	if (!create_hdc_tempfile(&write_fd, &read_fd))
+		return (err_perror("heredoc", sh), 0);
+	pid = fork_hdc(redir, write_fd, sh);
 	if (pid == -1)
-	{
-		close(pipefd[0]);
-		close(pipefd[1]);
-		close(countfd[0]);
-		close(countfd[1]);
-		return (0);
-	}
-	if (wait_heredoc(pid, pipefd[0], countfd, sh) == 0)
-		return (0);
-	redir->heredoc_fd = pipefd[0];
+		return (close(write_fd), close(read_fd), 0);
+	close(write_fd);
+	if (!wait_hdc(pid))
+		return (close(read_fd), 0);
+	redir->hdc_fd = read_fd;
 	return (1);
 }
