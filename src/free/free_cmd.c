@@ -54,8 +54,8 @@ static void	free_redirs(t_redir *redirs)
 
 void	free_cmd(t_cmd *cmd)
 {
-	free_array(cmd->argv);
-	free_array(cmd->assigns);
+	ft_arrfree(cmd->argv);
+	ft_arrfree(cmd->assigns);
 	free_redirs(cmd->redirs);
 	free_segment_array(cmd->seg_array);
 	free(cmd);

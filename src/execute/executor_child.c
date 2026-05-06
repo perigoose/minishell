@@ -51,7 +51,7 @@ static char	*resolve_path(char *cmd, t_env *env)
 	if (!paths)
 		return (NULL);
 	path = get_first_valid_path(cmd, paths);
-	free_array(paths);
+	ft_arrfree(paths);
 	return (path);
 }
 
@@ -78,7 +78,7 @@ static int	check_exec_access(char *path, char *cmd, t_sh *sh)
 void	child_exit(char *path, char **envp, t_sh *sh, int status)
 {
 	free(path);
-	free_array(envp);
+	ft_arrfree(envp);
 	free_sh(sh);
 	exit(status);
 }

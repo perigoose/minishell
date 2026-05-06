@@ -30,11 +30,10 @@
         - [ ] Heredoc
         - [ ] Builtins
         - [ ] Signals (in the end, I want to see if they work when everything is done)
-        - [ ] Valgrind
+- [ ] Valgrind / Helgrind
 - [ ] Expander.c est le top en matiere de blindage erreur et d'atomicite des fonctions: make sure everything is of the same standard
 - [ ] Last quote detection in read_quoted_segment?
 - [ ] There are many if checks for !var, !*var... Some are probably redundant and to remove
-- [ ] Add utils functions to libft
 - [ ] Harmonize error messages and make sure they're propagated properly (some are not very descriptive)
 - [ ] Check all redirections/fd edge cases
 - [ ] From Okraus: Support 2> because useful, but not 3> or higher (syntax error)

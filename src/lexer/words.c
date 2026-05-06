@@ -50,7 +50,7 @@ static int	lex_unquoted_segment(char **line, t_token *token)
 		if (**line == ';' || **line == '\\')
 		{
 			token->type = INVALID;
-			token->content = ft_char_to_str(*(*line)++);
+			token->content = ft_chrtostr(*(*line)++);
 			return (token->content != NULL);
 		}
 		buf[i++] = *(*line)++;

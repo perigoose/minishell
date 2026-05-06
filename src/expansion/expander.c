@@ -64,7 +64,7 @@ static char	*expand_and_step(char *res, char **str, t_sh *sh)
 	if (**str == '$')
 		chunk = expand_dollar(str, sh);
 	else
-		chunk = ft_char_to_str(*(*str)++);
+		chunk = ft_chrtostr(*(*str)++);
 	if (!chunk)
 		return (free(res), NULL);
 	return (ft_strjoinfree(res, chunk, BOTH));

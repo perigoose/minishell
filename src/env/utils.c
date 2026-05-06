@@ -98,7 +98,7 @@ char	**env_list_to_array(t_env *env)
 		if (env->value && env->is_exported)
 		{
 			if (!build_envp_entry(envp, i, env))
-				return (free_array(envp), NULL);
+				return (ft_arrfree(envp), NULL);
 			i++;
 		}
 		env = env->next;

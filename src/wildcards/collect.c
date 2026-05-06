@@ -56,7 +56,7 @@ static char	**collect_matches(char *dir_path, char *base, int cnt)
 	if (!matches)
 		return (NULL);
 	if (!fill_matches(dir_path, base, matches, cnt))
-		return (free_array(matches), NULL);
+		return (ft_arrfree(matches), NULL);
 	sort_matches(matches, cnt);
 	return (matches);
 }

@@ -37,16 +37,16 @@ static int	expand_wildcards_in_file(t_redir *redir, t_sh *sh)
 		return (0);
 	len = ft_arrlen(matches);
 	if (len > 1)
-		return (free_array(matches), err_redir_ambiguous(redir, sh), 0);
+		return (ft_arrfree(matches), err_redir_ambiguous(redir, sh), 0);
 	if (len == 1)
 	{
 		dup = ft_strdup(matches[0]);
 		if (!dup)
-			return (free_array(matches), 0);
+			return (ft_arrfree(matches), 0);
 		free(redir->file);
 		redir->file = dup;
 	}
-	free_array(matches);
+	ft_arrfree(matches);
 	return (1);
 }
 

@@ -329,7 +329,6 @@ int				expand_redir_file(t_redir *redir, t_sh *sh);
 /* ************ */
 
 // free.c
-void			free_array(char **array);
 void			free_env(t_env *env);
 void			free_tokens(t_token *tokens);
 void			free_ast(t_node *node);
@@ -455,9 +454,5 @@ void			encode_quoted_stars(t_segment *segment);
 void			print_tokens(t_token *tokens);
 const char		*get_token_name(int type);
 const char		*get_node_name(int type);
-
-// utils.c
-char			*ft_char_to_str(char c);
-int				ft_arrlen(char **arr);
 
 #endif

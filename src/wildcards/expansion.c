@@ -12,35 +12,6 @@
 
 #include "minishell.h"
 
-// Concatenate two NULL-terminated string arrays into a new one (deep copy)
-static char	**join_arrays(char **arr1, char **arr2)
-{
-	char	**new;
-	char	**ptr;
-
-	new = ft_calloc(ft_arrlen(arr1) + ft_arrlen(arr2) + 1, sizeof(char *));
-	if (!new)
-		return (NULL);
-	ptr = new;
-	while (*arr1)
-	{
-		*ptr = ft_strdup(*arr1);
-		if (!*ptr)
-			return (free_array(new), NULL);
-		ptr++;
-		arr1++;
-	}
-	while (*arr2)
-	{
-		*ptr = ft_strdup(*arr2);
-		if (!*ptr)
-			return (free_array(new), NULL);
-		ptr++;
-		arr2++;
-	}
-	return (new);
-}
-
 // Collect matches for argv[i], decode stars, append to new_argv
 static int	expand_one_argv_entry(char *arg, char ***new_argv)
 {
@@ -55,9 +26,9 @@ static int	expand_one_argv_entry(char *arg, char ***new_argv)
 	while (matches[j])
 		decode_stars(matches[j++]);
 	tmp = *new_argv;
-	*new_argv = join_arrays(*new_argv, matches);
-	free_array(tmp);
-	free_array(matches);
+	*new_argv = ft_arrjoin(*new_argv, matches);
+	ft_arrfree(tmp);
+	ft_arrfree(matches);
 	return (*new_argv != NULL);
 }
 
@@ -76,10 +47,10 @@ int	expand_wildcards_in_cmd(t_cmd *cmd)
 	while (cmd->argv[i])
 	{
 		if (!expand_one_argv_entry(cmd->argv[i], &new_argv))
-			return (free_array(new_argv), 0);
+			return (ft_arrfree(new_argv), 0);
 		i++;
 	}
-	free_array(cmd->argv);
+	ft_arrfree(cmd->argv);
 	cmd->argv = new_argv;
 	return (1);
 }
