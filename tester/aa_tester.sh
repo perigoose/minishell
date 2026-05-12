@@ -5,31 +5,29 @@ export TESTER_DIR="$MISH_DIR/tester"
 
 STOP_ON_FAIL=0
 SHOW_ALL=0
+VALGRIND=0
 
-while [[ $# -gt 0 ]]; do
-	case "$1" in
-		-a|--show-all)
-			SHOW_ALL=1
-			shift
-			;;
-		-s|--stop-on-fail)
-			STOP_ON_FAIL=1
-			shift
-			;;
-		-as|-sa)
-			SHOW_ALL=1
-			STOP_ON_FAIL=1
-			shift
-			;;
-		-*)
-			printf "Usage: %s [-a|--show-all] [-s|--stop-on-fail] [test_name]\n" "$(basename "$0")" >&2
-			exit 1
-			;;
+VALGRIND_OPTS=(
+	--leak-check=full
+	--show-leak-kinds=definite,indirect
+	--errors-for-leak-kinds=definite,indirect
+	--error-exitcode=666
+	--track-fds=yes
+	--trace-children=no
+	--suppressions="$TESTER_DIR/readline.supp"
+)
+
+while getopts "asv" opt; do
+	case "$opt" in
+		s) SHOW_ALL=1 ;;
+		a) STOP_ON_FAIL=1 ;;
+		v) VALGRIND=1 ;;
 		*)
-			break
-			;;
+			printf "Usage: %s [-a|--show-all] [-s|--stop-on-fail] [-v|--valgrind] [test_name]\n" "$(basename "$0")" >&2
+			exit 1 ;;
 	esac
 done
+shift $((OPTIND - 1))
 
 # Run a specific test if the file name was specified
 if [[ $1 ]]; then
