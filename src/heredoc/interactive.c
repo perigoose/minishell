@@ -10,9 +10,6 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-// TODO: On a enleve bcp de logique de open/close de fd normalement en passant
-// de pipe a tmp file, verifier que c'est ok..
-
 #include "minishell.h"
 
 static char	*read_hdc_interactive(void)
@@ -26,16 +23,17 @@ static void	hdc_child(t_redir *redir, int fd, t_sh *sh)
 {
 	int	ok;
 
-	ok = hdc_read_loop(redir, fd, sh, read_hdc_interactive);
+	ok = read_hdc(redir, fd, sh, read_hdc_interactive);
 	close(fd);
 	if (!ok)
 		err_perror("heredoc", sh);
 	child_exit(NULL, NULL, sh, !ok);
 }
 
-// SIGINT IGN installed BEFORE fork to avoid race window where ^C
-// hits the parent's sigint_shell handler before the child has time
-// to install SIG_DFL.
+// Fork to isolate SIGINT: ^C kills the heredoc reader without
+// touching the main shell. SIG_IGN installed BEFORE fork to close
+// the race window where ^C could hit the parent's sigint_shell
+// handler before the child installs SIG_DFL.
 static pid_t	fork_hdc(t_redir *redir, int fd, t_sh *sh)
 {
 	pid_t	pid;
@@ -68,11 +66,11 @@ static int	wait_hdc(pid_t pid)
 	return (1);
 }
 
-// Forking the heredoc:
-//		- isolates SIGINT from the main shell
-//		- prevents the pipe full buffer issue
+// Fork to isolate SIGINT: ^C kills the heredoc reader without
+// touching the main shell. Installed BEFORE fork to close the race
+// window where ^C hits the parent's sigint_shell handler before the
+// child has time to install SIG_DFL.
 // redir->hdc_fd will later be duped2 onto stdin
-// TODO: Pourquoi separer write_fd et read_fd
 int	handle_hdc_interactive(t_redir *redir, t_sh *sh)
 {
 	int		write_fd;

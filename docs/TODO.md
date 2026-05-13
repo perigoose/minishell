@@ -32,6 +32,8 @@
         - [ ] Norminette
         - [ ] Remove unauthorized files
         - [ ] Makefile (explicitly mention files, pull tester)
+        - [ ] zz
+        - [ ] Tests manuels en interactif
         - [ ] Pass tester on macOS && linux
         - [ ] README
 
@@ -39,18 +41,7 @@
 
 # Heredocs
 
-- [ ] line number toujours pas bon (cf. tests?)
-- [ ] Taille du pipe buffer du pipe
-        Le pipe a une taille max (65536 bytes = 64 Ko sous linux).
-        Pablo ne pouvait lire que 1024 bytes pour sa premiere eval, donc on est pas mal nous.
-        En collant un heredoc enorme, on remplit le pipe (write(fd[1], line, len)).
-        Une fois plein, write() va se bloquer (block) en attendant que l'autre cote soit lu...
-        Mais la commande n'etant pas lance, le minishell va freeze (deadlock).
-        Parade 1: Tout garder en mémoire (gros char *, liste chaînée) au debut et ne creer et remplir le pipe qu'au moment du fork() juste avant l'exécution
-        Parade 2: Faire un fork() pendant la collecte du heredoc : l'enfant lit le prompt et écrit dans le pipe, et le parent attend (pas compris)
- - [ ] Heredoc deadlock parade : la parade 1 (buffer mémoire d'abord, write dans le pipe juste avant fork) est plus simple à implémenter et plus robuste.
-       La parade 2 (fork dédié pour la collecte) est plus "Unix idiomatique" mais ajoute un fork à gérer + un IPC.
-       Pour un rendu fatigué, parade 1.
+- [ ] line number toujours pas bon
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -64,6 +55,20 @@
 - [ ] TESTS: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
 - [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
 - [ ] Check all redirections/fd edge cases
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# Variables
+
+- [ ] expand_raw (variables_expansion.c) : remplacer la boucle malloc/join/free
+  par un accumulateur (buffer dynamique) ou un ft_strjoin_char dans libft.
+  Actuellement : 1 malloc + 2 strjoin + 2 free par caractere de la string.
+- [ ] Commandes et variable sur la meme ligne?
+- [ ] a=1 b=2 cmd -> in cmd environment, disappear after, but are not expanded (it's done before)!
+- [ ] a=1 b=2 -> In parent environment (but not yet exported)
+- [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
+- [ ] Test assignment and command on a same line (w/ and w/o export)
+- [ ] `_` shows up when we do `export` but it does not in bash
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -88,20 +93,6 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Variables
-
-- [ ] expand_raw (variables_expansion.c) : remplacer la boucle malloc/join/free
-  par un accumulateur (buffer dynamique) ou un ft_strjoin_char dans libft.
-  Actuellement : 1 malloc + 2 strjoin + 2 free par caractere de la string.
-- [ ] Commandes et variable sur la meme ligne?
-- [ ] a=1 b=2 cmd -> in cmd environment, disappear after, but are not expanded (it's done before)!
-- [ ] a=1 b=2 -> In parent environment (but not yet exported)
-- [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
-- [ ] Test assignment and command on a same line (w/ and w/o export)
-- [ ] `_` shows up when we do `export` but it does not in bash
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
 # TODO
 
 - [ ] Last quote detection in read_quoted_segment? (else a la fin dans read_quoted_segment (tester en I, NI, heredoc))
@@ -120,6 +111,7 @@
 
 # Tester
 
+- [ ] Test big heredoc on our tempfile (pipe could only do 64 Ko)
 - [ ] Add tests with literal character '\n'
 - [ ] Edge cases (Link in README)
 - [ ] cd (all cases)

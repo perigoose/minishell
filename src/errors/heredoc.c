@@ -15,6 +15,6 @@
 void	err_heredoc_eof(t_sh *sh, t_redir *redir)
 {
 	print_mish_error_prefix(sh);
-	ft_dprintf(2, "warning: here-document at line %d ", redir->hdc_start_line);
+	ft_dprintf(2, "warning: here-document at line %d ", sh->cmd_line_nb);
 	ft_dprintf(2, "delimited by end-of-file (wanted `%s')\n", redir->file);
 }

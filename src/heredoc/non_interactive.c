@@ -23,7 +23,7 @@ int	handle_hdc_non_interactive(t_redir *redir, t_sh *sh)
 
 	if (!create_hdc_tempfile(&write_fd, &read_fd))
 		return (err_perror("pipe", sh), 0);
-	ok = hdc_read_loop(redir, write_fd, sh, read_line_non_interactive);
+	ok = read_hdc(redir, write_fd, sh, read_line_non_interactive);
 	close(write_fd);
 	if (!ok)
 		return (close(read_fd), 0);

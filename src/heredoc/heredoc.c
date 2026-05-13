@@ -12,16 +12,15 @@
 
 #include "minishell.h"
 
-// Snapshot the heredoc declaration line for err_heredoc_eof.
+// Dispatch to interactive or non-interactive heredoc reader.
 static int	handle_hdc(t_redir *redir, t_sh *sh)
 {
-	redir->hdc_start_line = sh->line_number;
 	if (sh->is_interactive)
 		return (handle_hdc_interactive(redir, sh));
 	return (handle_hdc_non_interactive(redir, sh));
 }
 
-int	collect_heredocs(t_node *node, t_sh *sh)
+int	collect_hdc(t_node *node, t_sh *sh)
 {
 	t_redir	*redir;
 
@@ -32,13 +31,13 @@ int	collect_heredocs(t_node *node, t_sh *sh)
 		redir = node->cmd->redirs;
 		while (redir)
 		{
-			if (redir->type == HEREDOC && handle_hdc(redir, sh) == 0)
+			if (redir->type == HEREDOC && !handle_hdc(redir, sh))
 				return (0);
 			redir = redir->next;
 		}
 		return (1);
 	}
-	if (!collect_heredocs(node->left, sh))
+	if (!collect_hdc(node->left, sh))
 		return (0);
-	return (collect_heredocs(node->right, sh));
+	return (collect_hdc(node->right, sh));
 }

@@ -33,16 +33,16 @@ static int	write_one_hdc_line(char *line, t_redir *redir, int fd, t_sh *sh)
 // In interactive mode this runs in the child: increments are local, fine
 // for the eof warning, then discarded on child exit.
 // Returns 1 on success (delim or EOF), 0 on malloc fail.
-int	hdc_read_loop(t_redir *redir, int fd, t_sh *sh, char *(*read_fn)(void))
+int	read_hdc(t_redir *redir, int fd, t_sh *sh, char *(*fn)(void))
 {
 	char	*line;
 
 	while (1)
 	{
-		line = read_fn();
+		line = fn();
 		if (!line)
 			return (err_heredoc_eof(sh, redir), 1);
-		sh->line_number++;
+		sh->line_nb++;
 		if (!ft_strcmp(line, redir->file))
 			return (free(line), 1);
 		if (!write_one_hdc_line(line, redir, fd, sh))
@@ -67,18 +67,24 @@ static char	*build_tempfile_path(int counter)
 	return (ft_strjoinfree(tmp, cnt_str, BOTH));
 }
 
-// Anonymous tempfile: open W, open R, unlink — both fds stay valid,
-// file is kernel-only (auto-cleanup on close/crash).
-// Two opens because lseek is not in the allowed function list.
-// Returns 1 on success (out fds set), 0 on failure.
-
+// Anonymous tempfile pattern: open W + open R + unlink.
+// Two opens give two independent file descriptors with separate
+// offsets (write_fd grows the file, read_fd stays at offset 0).
+// O_RDWR with a single fd cannot work: shared offset, lseek() not
+// allowed to rewind after writes. unlink() makes the file invisible
+// in the filesystem -> auto-cleanup on close or crash.
+//
+// The retry loop is purely defensive: O_EXCL only fails if another
+// process squats the path (race with attacker). In normal use, the
+// first iteration succeeds because unlink() frees the path right
+// after the previous heredoc.
 int	create_hdc_tempfile(int *write_fd, int *read_fd)
 {
-	char	*path;
 	int		i;
+	char	*path;
 
 	i = 0;
-	while (i < 1000)
+	while (i < 100)
 	{
 		path = build_tempfile_path(i);
 		if (!path)

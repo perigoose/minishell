@@ -114,7 +114,6 @@ typedef struct s_redir
 	char			*file;
 	int				hdc_fd;
 	int				is_eof_quoted;
-	int				hdc_start_line;
 	struct s_redir	*next;
 }	t_redir;
 
@@ -168,7 +167,8 @@ typedef struct s_sh
 	t_node		*ast;
 	int			is_running;
 	int			exit_status;
-	int			line_number;
+	int			line_nb;
+	int			cmd_line_nb;
 	int			is_interactive;
 }	t_sh;
 
@@ -354,7 +354,7 @@ void			free_cmd(t_cmd *cmd);
 /* *************** */
 
 // heredoc.c
-int				collect_heredocs(t_node *ast, t_sh *sh);
+int				collect_hdc(t_node *ast, t_sh *sh);
 
 // interactive.c
 int				handle_hdc_interactive(t_redir *redir, t_sh *sh);
@@ -363,8 +363,7 @@ int				handle_hdc_interactive(t_redir *redir, t_sh *sh);
 int				handle_hdc_non_interactive(t_redir *redir, t_sh *sh);
 
 // utils.c
-int				hdc_read_loop(t_redir *redir, int fd, t_sh *sh,
-					char *(*read_fn)(void));
+int				read_hdc(t_redir *redir, int fd, t_sh *sh, char *(*fn)(void));
 int				create_hdc_tempfile(int *write_fd, int *read_fd);
 
 /* ************* */
