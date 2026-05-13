@@ -15,6 +15,7 @@
 static int	parse_and_execute_line(char *line, t_sh *sh)
 {
 	t_token	*tokens;
+	t_token *cursor;
 	int		status;
 
 	if (!lexer(line, &tokens))
@@ -23,7 +24,8 @@ static int	parse_and_execute_line(char *line, t_sh *sh)
 		return (0);
 	if (!syntax_check(tokens, line, sh))
 		return (free_tokens(tokens), 2);
-	sh->ast = parser(&tokens);
+	cursor = tokens;
+	sh->ast = parser(&cursor);
 	free_tokens(tokens);
 	if (!sh->ast)
 		return (err_perror("parser", sh));

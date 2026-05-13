@@ -21,10 +21,6 @@ ifdef DEBUG
 	CFLAGS += -O0 -g3 -fno-omit-frame-pointer
 endif
 
-ifdef SAN
-	CFLAGS += -O0 -g3 -fno-omit-frame-pointer -fsanitize=address,undefined
-endif
-
 SRC_DIR := src
 OBJ_DIR := obj
 PARSING_TEST_DIR := parsing_test
@@ -58,15 +54,11 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 
 $(LIBFT):
 	@echo "\033[1;33mMake libft\033[m"
-	$(MAKE) -C $(LIBFT_DIR) --silent $(if $(DEBUG),DEBUG=1) $(if $(SAN),SAN=1)
+	$(MAKE) -C $(LIBFT_DIR) --silent $(if $(DEBUG),DEBUG=1)
 
 debug:
 	@echo "\033[1;7;36m-> [DEBUG MODE] <-\033[m"
 	$(MAKE) DEBUG=1
-
-san:
-	@echo "\033[1;7;36m-> [SANITIZE MODE] <-\033[m"
-	$(MAKE) SAN=1
 
 clean:
 	@echo "\033[1;31mclean\033[m"
@@ -84,8 +76,6 @@ re: fclean all
 
 redebug: fclean debug
 
-resan: fclean san
-
 ptest: $(LIBFT) $(PARSING_TEST_SRCS)
 	@echo "\033[1;7;36m[PARSING TEST] Test lexer and AST\033[m"
 	$(CC) $(CFLAGS) -g $(INCLUDES) $(PARSING_TEST_SRCS) $(LDFLAGS) $(LIBS) -o ptest
@@ -97,4 +87,4 @@ reptest: ptestclean ptest
 
 -include $(DEPS)
 
-.PHONY:	all bonus debug san clean fclean re redebug resan ptest ptestclean reptest
+.PHONY:	all bonus debug clean fclean re redebug ptest ptestclean reptest

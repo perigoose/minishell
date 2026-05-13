@@ -7,29 +7,39 @@ STOP_ON_FAIL=0
 SHOW_ALL=0
 VALGRIND=0
 
-VALGRIND_OPTS=(
+# --suppressions=mish.supp
+VG_OPTS=(
 	--leak-check=full
-	--show-leak-kinds=definite,indirect
-	--errors-for-leak-kinds=definite,indirect
-	--error-exitcode=666
+	--show-leak-kinds=all
 	--track-fds=yes
 	--trace-children=no
-	--suppressions="$TESTER_DIR/readline.supp"
 )
+VG_ERROR_PATTERNS=(
+	"(definitely|indirectly|possibly) lost: [1-9]"
+	"(still reachable|suppressed): [1-9]"
+	"Open file descriptor ([3-9]|[0-9]{2,}):"
+	"Invalid (read|write|free)"
+	"uninitialised"
+	"Mismatched"
+	"overlap"
+)
+VG_ERROR_REGEX=$(IFS='|'; echo "${VG_ERROR_PATTERNS[*]}")
 
-while getopts "asv" opt; do
+while getopts ":asv" opt; do
 	case "$opt" in
-		s) SHOW_ALL=1 ;;
-		a) STOP_ON_FAIL=1 ;;
+		a) SHOW_ALL=1 ;;
+		s) STOP_ON_FAIL=1 ;;
 		v) VALGRIND=1 ;;
-		*)
-			printf "Usage: %s [-a|--show-all] [-s|--stop-on-fail] [-v|--valgrind] [test_name]\n" "$(basename "$0")" >&2
-			exit 1 ;;
+		*) printf "Usage: %s [-asv] [test_name]\n" "$(basename "$0")" >&2; exit 2 ;;
 	esac
 done
 shift $((OPTIND - 1))
 
-# Run a specific test if the file name was specified
+if [[ $VALGRIND -eq 1 && "$(uname -s)" == "Darwin" ]]; then
+	printf "%s: '-v' option can't be used: valgrind not available on macOS\n" "$(basename "$0")"
+	exit 2
+fi
+
 if [[ $1 ]]; then
 	test_lists=("$TESTER_DIR/automated_tests/$1.sh")
 else
@@ -121,16 +131,28 @@ run_test() {
 		-z "$OUTFILES_DIFF"
 	]]
 
-	is_test_success=$?
+	test_exit_status=$?
 
-	if [[ $SHOW_ALL -eq 0 && $is_test_success -eq 0 ]]; then
+	VG_FAILED=0
+	VG_LOG=""
+	if [[ $VALGRIND -eq 1 ]]; then
+		VG_LOG=$(mktemp)
+		printf "%s" "$tested" | valgrind "${VG_OPTS[@]}" --log-file="$VG_LOG" mish &>/dev/null
+		if grep -qE "$VG_ERROR_REGEX" "$VG_LOG"; then
+			test_exit_status=1
+			VG_FAILED=1
+		fi
+	fi
+
+	if [[ $SHOW_ALL -eq 0 && $test_exit_status -eq 0 ]]; then
 		((++total_passed))
+		[[ -n "$VG_LOG" ]] && rm -f "$VG_LOG"
 		return
 	fi
 
 	printf "\033[1;33mTest %s: \033[m\n" "$total_tests"
 
-	if [[ $is_test_success -eq 0 ]]; then
+	if [[ $test_exit_status -eq 0 ]]; then
 		printf "\033[1;30;102m OK \033[m\n"
 		((++total_passed))
 	else
@@ -154,7 +176,14 @@ run_test() {
 		printf "\033[1;32mBASH error\033[22;35m\n%s\033[m\n" "$BASH_ERROR_MSG"
 	fi
 
-	if [[ $is_test_success -eq 1 && $STOP_ON_FAIL -eq 1 ]]; then
+	if [[ $VG_FAILED -eq 1 ]]; then
+		printf "\n\033[1;30;105m VALGRIND FAIL \033[m\n"
+		cat "$VG_LOG"
+		printf "\033[1;30;105m ───────────── \033[m\n"
+	fi
+	[[ -n "$VG_LOG" ]] && rm -f "$VG_LOG"
+
+	if [[ $test_exit_status -eq 1 && $STOP_ON_FAIL -eq 1 ]]; then
 		exit 1
 	fi
 
