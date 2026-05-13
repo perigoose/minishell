@@ -10,25 +10,33 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <fcntl.h>
-#include <stdio.h>
-#include <unistd.h>
+#include "minishell.h"
 
 // more info here: https://claude.ai/chat/5caf92c5-cd17-4465-a3fa-c0aa198084e6
 
 // À quoi sert le fork dans ce code
 // Pas à tester les fd leaks directement. Les vraies raisons :
 // 1. Tester la gestion des signaux
-// Avec deux process qui tournent, tu vérifies que Ctrl+C tue bien tout le foreground process group, pas juste un. Ton minishell doit setup le bon process group avec setpgid().
+// Avec deux process qui tournent, tu vérifies que Ctrl+C tue bien tout le
+// foreground process group, pas juste un.
+// Ton minishell doit setup le bon process group avec setpgid().
 // 2. Tester le waiting / zombies
-// Si ton minishell ne wait() pas correctement tous ses descendants, tu chopes des zombies. Vérifiable avec ps aux | grep Z.
+// Si ton minishell ne wait() pas correctement tous ses descendants,
+// tu chopes des zombies. Vérifiable avec ps aux | grep Z.
 // 3. Tester la persistance des leaks à travers fork
-// Le child d'un fork() hérite aussi des fds. Donc si le minishell leak, le leak est dans le child, et dans son sous-child après fork. Tu peux le vérifier en regardant les /proc/PID/fd/ des deux process.
+// Le child d'un fork() hérite aussi des fds.
+// Donc si le minishell leak, le leak est dans le child,
+// et dans son sous-child après fork.
+// Tu peux le vérifier en regardant les /proc/PID/fd/ des deux process.
 // 4. Stress-test du parsing
-// Un programme qui boucle longtemps t'oblige à gérer le cas "process actif" plutôt que "process qui termine immédiatement", ce qui révèle des bugs de wait/blocking.
+// Un programme qui boucle longtemps t'oblige à gérer
+// le cas "process actif" plutôt que "process qui termine immédiatement",
+// ce qui révèle des bugs de wait/blocking.
 // TL;DR
-// Le open() dans ton C est un symptôme à observer, pas un test en soi. Le fork() sert à tester signaux/zombies/process groups, pas les fd leaks. Pour les leaks, l'outil c'est /proc/PID/fd/ ou lsof -p PID.
-
+// Le open() dans ton C est un symptôme à observer,
+// pas un test en soi.
+// Le fork() sert à tester signaux/zombies/process groups,
+// pas les fd leaks. Pour les leaks, l'outil c'est /proc/PID/fd/ ou lsof -p PID.
 
 // Tester leak
 //

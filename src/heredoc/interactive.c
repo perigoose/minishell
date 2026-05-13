@@ -72,9 +72,9 @@ static int	wait_hdc(pid_t pid)
 //		- isolates SIGINT from the main shell
 //		- prevents the pipe full buffer issue
 // redir->hdc_fd will later be duped2 onto stdin
+// TODO: Pourquoi separer write_fd et read_fd
 int	handle_hdc_interactive(t_redir *redir, t_sh *sh)
 {
-	// TODO: Pourquoi separer write_fd et read_fd
 	int		write_fd;
 	int		read_fd;
 	pid_t	pid;

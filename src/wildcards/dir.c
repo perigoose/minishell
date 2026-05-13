@@ -12,12 +12,14 @@
 
 #include "minishell.h"
 
-// opendir(".") if dir_path is empty, else opendir(dir_path)
-static DIR	*open_pattern_dir(char *dir_path)
+// TODO: difference entre base et name
+
+// opendir(".") if dir is empty, else opendir(dir)
+static DIR	*open_pattern_dir(char *dir)
 {
-	if (!*dir_path)
+	if (!*dir)
 		return (opendir("."));
-	return (opendir(dir_path));
+	return (opendir(dir));
 }
 
 // True if entry is not '.'/'..' and matches base, respecting hidden-file rule
@@ -30,60 +32,60 @@ static int	is_match(char *base, char *name)
 	return (match_pattern(base, name));
 }
 
-// Concatenate dir_path + name, or just strdup name if dir_path is empty
-static char	*build_match(char *dir_path, char *name)
+// Concatenate dir + name, or just strdup name if dir is empty
+static char	*build_match(char *dir, char *name)
 {
-	if (!*dir_path)
+	if (!*dir)
 		return (ft_strdup(name));
-	return (ft_strjoin(dir_path, name));
+	return (ft_strjoin(dir, name));
 }
 
 // First pass: cnt entries matching base in dir_path
-int	cnt_matches(char *dir_path, char *base)
+int	cnt_matches(char *dir, char *base)
 {
-	DIR				*dir;
+	DIR				*d;
 	struct dirent	*entry;
 	int				cnt;
 
 	cnt = 0;
-	dir = open_pattern_dir(dir_path);
-	if (!dir)
+	d = open_pattern_dir(dir);
+	if (!d)
 		return (0);
 	cnt = 0;
-	entry = readdir(dir);
+	entry = readdir(d);
 	while (entry)
 	{
 		if (is_match(base, entry->d_name))
 			cnt++;
-		entry = readdir(dir);
+		entry = readdir(d);
 	}
-	closedir(dir);
+	closedir(d);
 	return (cnt);
 }
 
 // Second pass: fill pre-allocated matches array with matched names
-int	fill_matches(char *dir_path, char *base, char **matches, int cnt)
+int	fill_matches(char *dir, char *base, char **matches, int cnt)
 {
-	DIR				*dir;
+	DIR				*d;
 	struct dirent	*entry;
 	int				i;
 
-	dir = open_pattern_dir(dir_path);
-	if (!dir)
+	d = open_pattern_dir(dir);
+	if (!d)
 		return (0);
 	i = 0;
-	entry = readdir(dir);
+	entry = readdir(d);
 	while (entry && i < cnt)
 	{
 		if (is_match(base, entry->d_name))
 		{
-			matches[i] = build_match(dir_path, entry->d_name);
+			matches[i] = build_match(dir, entry->d_name);
 			if (!matches[i])
-				return (closedir(dir), 0);
+				return (closedir(d), 0);
 			i++;
 		}
-		entry = readdir(dir);
+		entry = readdir(d);
 	}
-	closedir(dir);
+	closedir(d);
 	return (1);
 }

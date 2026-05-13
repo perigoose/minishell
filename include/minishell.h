@@ -364,7 +364,8 @@ int				handle_hdc_interactive(t_redir *redir, t_sh *sh);
 int				handle_hdc_non_interactive(t_redir *redir, t_sh *sh);
 
 // utils.c
-int				hdc_read_loop(t_redir *redir, int fd, t_sh *sh, char *(*read_fn)(void));
+int				hdc_read_loop(t_redir *redir, int fd, t_sh *sh,
+					char *(*read_fn)(void));
 int				create_hdc_tempfile(int *write_fd, int *read_fd);
 
 /* ************* */
@@ -424,7 +425,6 @@ void			update_exit_status_with_signal(t_sh *sh);
 int				handle_child_status(int status);
 void			sig_sigint_ignore(void);
 void			sig_sigquit_ignore(void);
-void			sig_sigint_shell(void);
 void			sig_sigint_default(void);
 void			sig_sigquit_default(void);
 void			sig_setup_parent_signals(void);
@@ -445,8 +445,8 @@ int				syntax_check(t_token *tokens, char *line, t_sh *sh);
 char			**get_wildcard_matches(char *pattern);
 
 // dir.c
-int				cnt_matches(char *dir_path, char *base);
-int				fill_matches(char *dir_path, char *base, char **matches, int cnt);
+int				cnt_matches(char *dir, char *base);
+int				fill_matches(char *dir, char *base, char **matches, int cnt);
 
 // expansion.c
 int				expand_wildcards_in_cmd(t_cmd *cmd);

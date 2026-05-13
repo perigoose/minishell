@@ -23,22 +23,11 @@ endif
 
 SRC_DIR := src
 OBJ_DIR := obj
-PARSING_TEST_DIR := parsing_test
 
 # TODO: Update before submission
 SRCS := $(shell find $(SRC_DIR) -type f -name '*.c')
-
 OBJS := $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
-
 DEPS := $(OBJS:%.o=%.d)
-
-PARSING_TEST_SRCS :=	$(filter-out 	$(SRC_DIR)/main.c \
-										$(SRC_DIR)/signals.c \
-										$(SRC_DIR)/heredoc.c \
-										$(SRC_DIR)/execute/% \
-										$(SRC_DIR)/test_utils.c \
-						, $(SRCS)) \
-						$(wildcard $(PARSING_TEST_DIR)/*.c)
 
 all: $(NAME)
 
@@ -76,15 +65,6 @@ re: fclean all
 
 redebug: fclean debug
 
-ptest: $(LIBFT) $(PARSING_TEST_SRCS)
-	@echo "\033[1;7;36m[PARSING TEST] Test lexer and AST\033[m"
-	$(CC) $(CFLAGS) -g $(INCLUDES) $(PARSING_TEST_SRCS) $(LDFLAGS) $(LIBS) -o ptest
-
-ptestclean:
-	rm -rf ptest ptest.dSYM
-
-reptest: ptestclean ptest
-
 -include $(DEPS)
 
-.PHONY:	all bonus debug clean fclean re redebug ptest ptestclean reptest
+.PHONY:	all bonus debug clean fclean re redebug
