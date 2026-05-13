@@ -137,6 +137,18 @@ typedef struct s_node
 	t_cmd			*cmd;
 }	t_node;
 
+/* ************************* */
+/*     STRUCTURES (PIPE)     */
+/* ************************* */
+
+typedef struct s_pipe_ctx
+{
+	t_list	*head;
+	t_list	*cmd;
+	int		prev_read;
+	int		fd[2];
+}	t_pipe_ctx;
+
 /* ************************** */
 /*     STRUCTURES (SHELL)     */
 /* ************************** */
@@ -292,7 +304,7 @@ int				exec_cmd(t_cmd *cmd, t_sh *sh);
 int				exec_node(t_node *node, t_sh *sh);
 
 // exec_pipe_child.c
-void			exec_pipe_child(int prev_read, t_list *cmd, int *fd, t_sh *sh);
+void			exec_pipe_child(t_pipe_ctx *ctx, t_sh *sh);
 
 // exec_pipeline.c
 int				exec_pipeline(t_node *node, t_sh *sh);

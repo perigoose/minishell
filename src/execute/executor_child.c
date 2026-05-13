@@ -89,6 +89,7 @@ void	executor_child(t_cmd *cmd, t_sh *sh)
 	char	**envp;
 	int		error;
 
+	get_next_line(-1);
 	if (!handle_redirections(cmd->redirs, sh))
 		child_exit(NULL, NULL, sh, 1);
 	if (!apply_assigns_to_env(&sh->env, cmd->assigns, 0))

@@ -15,15 +15,16 @@
 static int	parse_and_execute_line(char *line, t_sh *sh)
 {
 	t_token	*tokens;
-	t_token *cursor;
+	t_token	*cursor;
 	int		status;
 
 	if (!lexer(line, &tokens))
 		return (err_perror("lexer", sh));
 	if (!tokens)
-		return (0);
+		return (free(line), 0);
 	if (!syntax_check(tokens, line, sh))
-		return (free_tokens(tokens), 2);
+		return (free(line), free_tokens(tokens), 2);
+	free(line);
 	cursor = tokens;
 	sh->ast = parser(&cursor);
 	free_tokens(tokens);
@@ -60,7 +61,8 @@ void	shell_repl(t_sh *sh)
 				add_history(line);
 			sh->exit_status = parse_and_execute_line(line, sh);
 		}
-		free(line);
+		else
+			free(line);
 		update_exit_status_with_signal(sh);
 	}
 }

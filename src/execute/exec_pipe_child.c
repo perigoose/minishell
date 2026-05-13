@@ -30,6 +30,12 @@ static int	setup_pipe_fds(int prev_read, int *fd, int has_next)
 	return (1);
 }
 
+static void	free_inherited_state(t_list *cmds)
+{
+	ft_lstclear(&cmds, NULL);
+	get_next_line(-1);
+}
+
 static void	dispatch_pipe_cmd(t_cmd *cmd, t_sh *sh)
 {
 	int	status;
@@ -52,10 +58,14 @@ static void	dispatch_pipe_cmd(t_cmd *cmd, t_sh *sh)
 	executor_child(cmd, sh);
 }
 
-void	exec_pipe_child(int prev_read, t_list *cmd, int *fd, t_sh *sh)
+void	exec_pipe_child(t_pipe_ctx *ctx, t_sh *sh)
 {
+	t_cmd	*target;
+
 	sig_setup_child_signals();
-	if (!setup_pipe_fds(prev_read, fd, cmd->next != NULL))
+	if (!setup_pipe_fds(ctx->prev_read, ctx->fd, ctx->cmd->next != NULL))
 		exit(err_perror("dup2", sh));
-	dispatch_pipe_cmd((t_cmd *)cmd->content, sh);
+	target = (t_cmd *)ctx->cmd->content;
+	free_inherited_state(ctx->head);
+	dispatch_pipe_cmd(target, sh);
 }
