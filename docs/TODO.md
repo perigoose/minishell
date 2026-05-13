@@ -1,4 +1,5 @@
 # High-level TODO
+
 - [x] Input loop
 - [x] Lexer
 - [x] Parser / AST
@@ -26,27 +27,13 @@
 - [x] Handle tabs in lexer
 - [x] Update $SHLVL
 - [x] Syntax
-- [ ] Finish cleaning code (protect mallocs, no leaks, no fd leaks, correctly propagate errors, no redundancy, professional code, ...)
-        - [ ] Heredoc
-        - [ ] Builtins
-        - [ ] Bugs signals
-        - [ ] Signals (in the end, I want to see if they work when everything is done)
-- [ ] Valgrind / Helgrind
-- [ ] Expander.c est le top en matiere de blindage erreur et d'atomicite des fonctions: make sure everything is of the same standard
-- [ ] Last quote detection in read_quoted_segment? (else a la fin dans read_quoted_segment (tester en I, NI, heredoc))
-- [ ] There are many if checks for !var, !*var... Some are probably redundant and to remove
-- [ ] Harmonize error messages and make sure they're propagated properly (some are not very descriptive)
-- [ ] Check all redirections/fd edge cases
-- [ ] From Okraus: Support 2> because useful, but not 3> or higher (syntax error)
-- [ ] Tester dup/pipe/open/fork en mettant ulimit -n 20 par exemple
-- [ ] Tester avec un malloc qui randomly fail (ou allocateur hook LD_PRELOAD ou en allouant des TB)
-- [ ] Harmonize exit codes in error functions (0, exit code...)
-- [ ] Tester
-- [ ] Compliance with global variable guidelines
-- [ ] Harmonize all names: functions, types, files, tok, seg, singular/plural, order of args in funcs... and make sure function declarations are identical to definitions
-- [ ] Check comments on the 2 PRs
-- [ ] Pass tester on linux
-- [ ] Review README
+- [x] Valgrind
+- [ ] Final
+        - [ ] Norminette
+        - [ ] Remove unauthorized files
+        - [ ] Makefile (explicitly mention files, pull tester)
+        - [ ] Pass tester on macOS && linux
+        - [ ] README
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -69,18 +56,24 @@
 
 # Redirections
 
+- [ ] okr: Support 2> because useful, but not 3> or higher (syntax error)
 - [ ] Weird redirections (1<, for heredocs as well 2<<...)
 - [ ] Closed fds (the command can fail or have an unexpected behavior)
 - [ ] Fd leaks
 - [ ] Add more tests for redirections w/o commands
 - [ ] TESTS: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
 - [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
+- [ ] Check all redirections/fd edge cases
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+# Builtins
+
+- [ ] Review
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Signals
-
-I am lost.
 
 - [x] Heredoc: Signal should use sigaction
 - [ ] SA_RESTART or 0 ?
@@ -109,12 +102,19 @@ I am lost.
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Other
+# TODO
 
-- add_word_to_cmd/grow_arrays (ast/words.c) : algorithme O(n²).
-  Chaque ajout de mot realloc tout. Utiliser un dynamic array avec
-  capacite doublante pour passer en O(n). Pas critique tant que les
-  commandes sont courtes.
+- [ ] Last quote detection in read_quoted_segment? (else a la fin dans read_quoted_segment (tester en I, NI, heredoc))
+- [ ] Compliance with global variable guidelines
+- [ ] Harmonize error messages and make sure they're propagated properly (some are not very descriptive)
+- [ ] Harmonize all names: functions, types, files, tok, seg, singular/plural, order of args in funcs... and make sure function declarations are identical to definitions
+- [ ] Harmonize exit codes in error functions (0, exit code...)
+- [ ] Tester dup/pipe/open/fork en mettant ulimit -n 20 par exemple
+- [ ] Tester avec un malloc qui randomly fail (ou allocateur hook LD_PRELOAD ou en allouant des TB)
+- [ ] There are many if checks for !var, !*var... Some are probably redundant and to remove
+- [ ] add_word_to_cmd/grow_arrays (ast/words.c) : algorithme O(n²).
+        Chaque ajout de mot realloc tout. Utiliser un dynamic array avec capacite doublante pour passer en O(n).
+        Pas critique tant que les commandes sont courtes.
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -128,12 +128,8 @@ I am lost.
 - [ ] Manual tests
 - [ ] Test (in pipes, child vs. parent, if line displays in non-interactive mode (misht))
 - [ ] Cleanup
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-# Valgrind
-
 - [ ] Faire des tests avec --trace-children=yes ?
+- [ ] Helgrind ?
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

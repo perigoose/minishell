@@ -234,9 +234,6 @@ int				set_env_var(t_env **env, char *key, char *value, int exported);
 int				parse_and_set_env_var(t_env **env, char *var, int is_exported);
 t_env			*init_env(char **envp);
 
-// prompt.c
-char			*build_prompt(t_sh *sh);
-
 // utils.c
 t_env			*get_env_var(t_env *env, char *var);
 char			*get_env_var_value(t_env *env, char *var);
@@ -312,6 +309,11 @@ int				exec_pipeline(t_node *node, t_sh *sh);
 // assigns.c
 int				exec_pure_assign(t_cmd *cmd, t_sh *sh);
 int				split_assigns(t_cmd *cmd);
+int				apply_assigns_to_env(t_env **env, char **assigns, int exported);
+
+// path_resolve.c
+char			*resolve_path(char *cmd, t_env *env);
+int				check_exec_access(char *path, char *cmd, t_sh *sh);
 
 // executor_child.c
 void			child_exit(char *path, char **envp, t_sh *sh, int status);
@@ -319,9 +321,6 @@ void			executor_child(t_cmd *cmd, t_sh *sh);
 
 // redirs.c
 int				handle_redirections(t_redir *redirs, t_sh *sh);
-
-// utils.c
-int				apply_assigns_to_env(t_env **env, char **assigns, int exported);
 
 /* ***************** */
 /*     expansion     */
@@ -407,6 +406,9 @@ int				lex_word(char **line, t_token *new);
 /* ************ */
 /*     REPL     */
 /* ************ */
+
+// prompt.c
+char			*build_prompt(t_sh *sh);
 
 // repl.c
 void			shell_repl(t_sh *sh);
