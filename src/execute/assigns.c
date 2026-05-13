@@ -47,11 +47,24 @@ int	split_assigns(t_cmd *cmd)
 	if (!cmd->assigns)
 		return (0);
 	i = 0;
-	while (i <= n - 1)
+	while (i < n)
 	{
 		cmd->assigns[i] = cmd->argv[i];
 		i++;
 	}
+	i = 0;
+	while (i < n)
+	{
+		free_segments(cmd->seg_array[i]);  // free segments des assigns
+		i++;
+	}
+	i = 0;
+	while (cmd->seg_array[n + i])
+	{
+		cmd->seg_array[i] = cmd->seg_array[n + i];
+		i++;
+	}
+	cmd->seg_array[i] = NULL;
 	cmd->assigns[n] = NULL;
 	i = 0;
 	while (cmd->argv[n + i])

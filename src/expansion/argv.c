@@ -37,6 +37,7 @@ static char	*expand_segments(t_segment *segs, t_sh *sh)
 // Shift argv/seg_array left by 1 starting at index i (removes argv[i])
 static void	remove_argv_at(t_cmd *cmd, int i)
 {
+	free_segments(cmd->seg_array[i]);
 	while (cmd->argv[i + 1])
 	{
 		cmd->argv[i] = cmd->argv[i + 1];
