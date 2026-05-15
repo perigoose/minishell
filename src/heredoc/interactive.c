@@ -17,25 +17,27 @@ static char	*read_hdc_line_interactive(void)
 	return (readline("> "));
 }
 
-static void	hdc_child(t_redir *redir, int wfd, int cnt_wfd, t_sh *sh)
+static void	hdc_child(t_hdc_ctx *ctx, t_sh *sh)
 {
 	int	start_line;
 	int	cnt_lines;
 	int	status;
 
+	close(ctx->rfd);
+	close(ctx->cnt_fd[0]);
 	start_line = sh->line_nb;
-	status = read_hdc(redir, wfd, sh, read_hdc_line_interactive);
+	status = read_hdc(ctx->redir, ctx->wfd, sh, read_hdc_line_interactive);
 	cnt_lines = sh->line_nb - start_line;
-	write(cnt_wfd, &cnt_lines, sizeof(int));
-	close(cnt_wfd);
-	close(wfd);
+	write(ctx->cnt_fd[1], &cnt_lines, sizeof(int));
+	close(ctx->cnt_fd[1]);
+	close(ctx->wfd);
 	if (!status)
 		err_perror("heredoc", sh);
 	child_exit(NULL, NULL, sh, !status);
 }
 
 // SIG_IGN before fork to avoid ^C race window with sigint_shell handler.
-static pid_t	fork_hdc(t_redir *redir, int wfd, int cnt_wfd, t_sh *sh)
+static pid_t	fork_hdc(t_hdc_ctx *ctx, t_sh *sh)
 {
 	pid_t	pid;
 
@@ -46,7 +48,7 @@ static pid_t	fork_hdc(t_redir *redir, int wfd, int cnt_wfd, t_sh *sh)
 	if (pid == 0)
 	{
 		sig_sigint_default();
-		hdc_child(redir, wfd, cnt_wfd, sh);
+		hdc_child(ctx, sh);
 	}
 	return (pid);
 }
@@ -66,26 +68,25 @@ static int	wait_hdc(pid_t pid)
 
 int	prepare_hdc_interactive(t_redir *redir, t_sh *sh)
 {
-	int		wfd;
-	int		rfd;
-	int		cnt_fd[2];
-	pid_t	pid;
-	int		cnt_lines;
+	t_hdc_ctx	ctx;
+	pid_t		pid;
+	int			cnt_lines_read;
 
-	if (!create_hdc_tempfile(&wfd, &rfd))
+	ctx.redir = redir;
+	if (!create_hdc_tempfile(&ctx.wfd, &ctx.rfd))
 		return (err_perror("heredoc", sh), 0);
-	if (pipe(cnt_fd) == -1)
-		return (close(wfd), close(rfd), err_perror("pipe", sh), 0);
-	pid = fork_hdc(redir, wfd, cnt_fd[1], sh);
-	close(wfd);
-	close(cnt_fd[1]);
+	if (pipe(ctx.cnt_fd) == -1)
+		return (close(ctx.wfd), close(ctx.rfd), err_perror("pipe", sh), 0);
+	pid = fork_hdc(&ctx, sh);
+	close(ctx.wfd);
+	close(ctx.cnt_fd[1]);
 	if (pid == -1)
-		return (close(rfd), close(cnt_fd[0]), 0);
+		return (close(ctx.rfd), close(ctx.cnt_fd[0]), 0);
 	if (!wait_hdc(pid))
-		return (close(rfd), close(cnt_fd[0]), 0);
-	if (read(cnt_fd[0], &cnt_lines, sizeof(int)) > 0)
-		sh->line_nb += cnt_lines;
-	close(cnt_fd[0]);
-	redir->hdc_fd = rfd;
+		return (close(ctx.rfd), close(ctx.cnt_fd[0]), 0);
+	if (read(ctx.cnt_fd[0], &cnt_lines_read, sizeof(int)) > 0)
+		sh->line_nb += cnt_lines_read;
+	close(ctx.cnt_fd[0]);
+	redir->hdc_fd = ctx.rfd;
 	return (1);
 }

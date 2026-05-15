@@ -41,29 +41,39 @@ static int	executor_builtin(t_cmd *cmd, t_sh *sh)
 		return (my_unset(cmd->argv, sh));
 }
 
-static int	save_std_fds(int saved[3])
+static int	save_redirected_fds(t_redir *redirs, int saved[3])
 {
-	saved[0] = dup(STDIN_FILENO);
-	saved[1] = dup(STDOUT_FILENO);
-	saved[2] = dup(STDERR_FILENO);
-	if (saved[0] == -1 || saved[1] == -1 || saved[2] == -1)
+	saved[0] = -1;
+	saved[1] = -1;
+	saved[2] = -1;
+	while (redirs)
 	{
-		close(saved[0]);
-		close(saved[1]);
-		close(saved[2]);
-		return (0);
+		if (saved[redirs->fd_org] == -1)
+		{
+			saved[redirs->fd_org] = dup(redirs->fd_org);
+			if (saved[redirs->fd_org] == -1)
+				return (0);
+		}
+		redirs = redirs->next;
 	}
 	return (1);
 }
 
-static void	restore_std_fds(int saved[3])
+static void	restore_redirected_fds(int saved[3])
 {
-	dup2(saved[0], STDIN_FILENO);
-	dup2(saved[1], STDOUT_FILENO);
-	dup2(saved[2], STDERR_FILENO);
-	close(saved[0]);
-	close(saved[1]);
-	close(saved[2]);
+	int	i;
+
+	i = 0;
+	while (i < 3)
+	{
+		// printf("restore fd[%d]=%d\n", i, saved[i]);
+		if (saved[i] != -1)
+		{
+			dup2(saved[i], i);
+			close(saved[i]);
+		}
+		i++;
+	}
 }
 
 int	exec_builtin_parent(t_cmd *cmd, t_sh *sh)
@@ -71,12 +81,12 @@ int	exec_builtin_parent(t_cmd *cmd, t_sh *sh)
 	int	saved[3];
 	int	status;
 
-	if (!save_std_fds(saved))
+	if (!save_redirected_fds(cmd->redirs, saved))
 		return (err_perror("dup", sh));
 	if (!handle_redirections(cmd->redirs, sh))
 		status = 1;
 	else
 		status = executor_builtin(cmd, sh);
-	restore_std_fds(saved);
+	restore_redirected_fds(saved);
 	return (status);
 }

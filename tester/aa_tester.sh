@@ -7,7 +7,6 @@ STOP_ON_FAIL=0
 SHOW_ALL=0
 VALGRIND=0
 
-# --suppressions=mish.supp
 VG_OPTS=(
 	--leak-check=full
 	--show-leak-kinds=all
@@ -17,7 +16,7 @@ VG_OPTS=(
 VG_ERROR_PATTERNS=(
 	"(definitely|indirectly|possibly) lost: [1-9]"
 	"(still reachable|suppressed): [1-9]"
-	"Open file descriptor ([3-9]|[0-9]{2,}):"
+	"Open file descriptor ([0-9]|[0-9]{2,}):"
 	"Invalid (read|write|free)"
 	"uninitialised"
 	"Mismatched"
@@ -150,7 +149,7 @@ run_test() {
 		return
 	fi
 
-	printf "\033[1;33mTest %s: \033[m\n" "$total_tests"
+	printf "\033[1;33mTest %s \033[m" "$total_tests"
 
 	if [[ $test_exit_status -eq 0 ]]; then
 		printf "\033[1;30;102m OK \033[m\n"
@@ -159,7 +158,7 @@ run_test() {
 		printf "\033[1;30;101m FAIL \033[m\n"
 	fi
 
-	printf "\033[2;3m%s \033[m\n" "$tested"
+	printf "\033[2;3m%s \033[m\n\n" "$tested"
 	printf "\033[1;31mMISH [%s]\n\033[m%s" "$MISH_EXIT_CODE" "$MISH_OUTPUT"
 	printf "\033[1;32mBASH [%s]\n\033[m%s\n" "$BASH_EXIT_CODE" "$BASH_OUTPUT"
 
@@ -172,14 +171,14 @@ run_test() {
 	fi
 
 	if [[ "$MISH_ERROR_MSG" || "$BASH_ERROR_MSG" ]]; then
-		printf "\033[1;31mMISH error\033[22;35m\n%s\033[m" "$MISH_ERROR_MSG"
-		printf "\033[1;32mBASH error\033[22;35m\n%s\033[m\n" "$BASH_ERROR_MSG"
+		printf "\033[1;31mMISH error\033[22;95m\n%s\033[m" "$MISH_ERROR_MSG"
+		printf "\033[1;32mBASH error\033[22;95m\n%s\033[m\n" "$BASH_ERROR_MSG"
 	fi
 
 	if [[ $VG_FAILED -eq 1 ]]; then
-		printf "\n\033[1;30;105m VALGRIND FAIL \033[m\n"
+		printf "\n\033[1;30;44m VALGRIND FAIL \033[22;34;49m\n"
 		cat "$VG_LOG"
-		printf "\033[1;30;105m ───────────── \033[m\n"
+		printf "\033[m\n"
 	fi
 	[[ -n "$VG_LOG" ]] && rm -f "$VG_LOG"
 
@@ -187,7 +186,7 @@ run_test() {
 		exit 1
 	fi
 
-	printf "\033[0;2m───────────────────────────────────────────────────────────────────────────────────\033[m\n"
+	printf "\033[m───────────────────────────────────────────────────────────────────────────────────\033[m\n\n"
 }
 
 NL=$'\n'

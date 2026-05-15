@@ -75,4 +75,3 @@ int	read_hdc(t_redir *redir, int fd, t_sh *sh, char *(*fn)(void))
 		free(line);
 	}
 }
-

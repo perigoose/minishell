@@ -1,6 +1,7 @@
 # High-level TODO
 
 - [ ] Final
+        - [ ] Add one-line descriptions and review everything
         - [ ] Norminette
         - [ ] Remove unauthorized files
         - [ ] Makefile (explicitly mention files, pull tester)
@@ -8,20 +9,6 @@
         - [ ] Tests manuels en interactif
         - [ ] Pass tester on macOS && linux
         - [ ] README
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-# Redirections
-
-- [ ] 0,1,2>
-- [ ] 3+> -> syntax error
-- [ ] Redirections of fds greater than 9 (not POSIX, but bash: 256)
-- [ ] Weird: 1<, 1<<, 2<, 1<<, 2<<...
-- [ ] Closed fds (command can fail or have a UB)
-- [ ] Tests: Check that we actually test fd leaks
-- [ ] Tests: more redirections w/o commands
-- [ ] Tests: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
-- [ ] Tests: edge cases
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -78,6 +65,7 @@
 
 # Tester
 
+- [ ] Redirections: more w/o commands, edge cases
 - [ ] Big heredoc on our tempfile (pipe could only do 64 Ko)
 - [ ] Tests with literal character '\n'
 - [ ] cd (all cases)
@@ -114,7 +102,7 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Won't do
+# Won't do (add to README)
 
 - `bash -c`
 - Script mode

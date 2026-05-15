@@ -34,7 +34,11 @@ static int	check_pair(t_token *prev, t_token *token, char *line, t_sh *sh)
 
 	next = token->next;
 	if (token->type == INVALID)
+	{
+		if (ft_isdigit(token->content[0]))
+			return (err_syntax_unsupported_fd(token, sh));
 		return (err_syntax_invalid_token(token, sh));
+	}
 	if (is_redir(token->type) && (!next || next->type != WORD))
 		return (err_syntax(next, line, sh));
 	if (is_ctrl_op(token->type) && (!next || is_ctrl_op_or_rparen(next->type)))

@@ -58,7 +58,7 @@ static int	lex_one_token(char **line, t_token **tokens)
 	new = new_token();
 	if (!new)
 		return (0);
-	if (!try_operator(line, new))
+	if (!try_unsupported_fd(line, new) && !try_operator(line, new))
 		if (!lex_word(line, new))
 			return (free_tokens(new), 0);
 	if (!new->content)

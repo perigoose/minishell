@@ -148,6 +148,18 @@ typedef struct s_pipe_ctx
 	int		fd[2];
 }	t_pipe_ctx;
 
+/* **************************** */
+/*     STRUCTURES (HEREDOC)     */
+/* **************************** */
+
+typedef struct s_hdc_ctx
+{
+	t_redir	*redir;
+	int		wfd;
+	int		rfd;
+	int		cnt_fd[2];
+}	t_hdc_ctx;
+
 /* ************************** */
 /*     STRUCTURES (SHELL)     */
 /* ************************** */
@@ -270,7 +282,7 @@ int				err_exit_too_many_arguments(t_sh *sh);
 int				err_export_invalid_identifier(char *arg, t_sh *sh);
 
 // heredoc.c
-int				err_heredoc_eof(t_redir *redir, int hdc_start_line_nb, t_sh *sh);
+int				err_heredoc_eof(t_redir *redir, int start_line_nb, t_sh *sh);
 
 // redirs.c
 void			err_redir_ambiguous(t_redir *redir, t_sh *sh);
@@ -281,6 +293,7 @@ void			err_redir_perror(t_redir *redir, t_sh *sh);
 int				err_syntax(t_token *token, char *line, t_sh *sh);
 int				err_syntax_invalid_token(t_token *token, t_sh *sh);
 int				err_syntax_paren_usage(t_sh *sh);
+int				err_syntax_unsupported_fd(t_token *token, t_sh *sh);
 
 /* *************** */
 /*     execute     */
@@ -380,6 +393,7 @@ int				try_paren(char **line, t_token *token);
 int				lexer(char *line, t_token **tokens);
 
 // redir.c
+int				try_unsupported_fd(char **line, t_token *token);
 int				try_redir_in(char **line, t_token *token);
 int				try_heredoc(char **line, t_token *token);
 int				try_redir_out(char **line, t_token *token);

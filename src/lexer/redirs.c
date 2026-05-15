@@ -12,6 +12,23 @@
 
 #include "minishell.h"
 
+int	try_unsupported_fd(char **line, t_token *token)
+{
+	int	n;
+
+	n = 0;
+	while (ft_isdigit((*line)[n]))
+		n++;
+	if (n == 0 || ((*line)[n] != '<' && (*line)[n] != '>'))
+		return (0);
+	if (n == 1 && (**line - '0') <= 2)
+		return (0);
+	token->type = INVALID;
+	token->content = ft_substr(*line, 0, n);
+	*line += n;
+	return (token->content != NULL);
+}
+
 int	try_heredoc(char **line, t_token *token)
 {
 	if (ft_isdigit(**line) && *(*line + 1) == '<' && *(*line + 2) == '<')
