@@ -42,6 +42,7 @@ static void	update_lineno(t_sh *sh)
 {
 	char	*lineno;
 
+	sh->line_nb++;
 	sh->cmd_line_nb = sh->line_nb;
 	lineno = ft_itoa(sh->cmd_line_nb);
 	if (!lineno)
@@ -66,7 +67,6 @@ void	shell_repl(t_sh *sh)
 			my_exit(NULL, sh);
 			return ;
 		}
-		sh->line_nb++;
 		update_lineno(sh);
 		if (*line)
 		{

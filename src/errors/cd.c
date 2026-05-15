@@ -12,8 +12,6 @@
 
 #include "minishell.h"
 
-// TODO: on est bien au niveau du code de retour ou peut mieux faire?
-
 void	*err_cd_null_directory(t_sh *sh)
 {
 	print_mish_error_prefix(sh);

@@ -1,33 +1,5 @@
 # High-level TODO
 
-- [x] Input loop
-- [x] Lexer
-- [x] Parser / AST
-- [x] Pipes
-- [x] Executor
-- [x] Redirections
-- [x] Signals
-- [x] Environment variables
-- [x] Builtins
-- [x] Heredocs
-- [x] Variable expansion
-- [x] Display path
-- [x] Non-interactive mode
-- [x] Add Tester
-- [x] Word Splitting
-- [x] Repasser tout le tester sans $TESTER_DIR dans mon environnement
-- [x] Pass tester (automatic tests)
-- [x] Check that all errors go to stderr
-- [x] Multiline commands (enabled by deactivating bracketed paste)
-- [x] Unexported variables
-- [x] Auto-tests for heredocs
-- [x] Auto-tests for unexported variables
-- [x] Wildcards
-- [x] Comments
-- [x] Handle tabs in lexer
-- [x] Update $SHLVL
-- [x] Syntax
-- [x] Valgrind
 - [ ] Final
         - [ ] Norminette
         - [ ] Remove unauthorized files
@@ -39,22 +11,17 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Heredocs
-
-- [ ] line number toujours pas bon
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
 # Redirections
 
-- [ ] okr: Support 2> because useful, but not 3> or higher (syntax error)
-- [ ] Weird redirections (1<, for heredocs as well 2<<...)
-- [ ] Closed fds (the command can fail or have an unexpected behavior)
-- [ ] Fd leaks
-- [ ] Add more tests for redirections w/o commands
-- [ ] TESTS: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
-- [ ] Redirections of fds greater than 9 (cf. POSIX, but it can be implemented -> bash goes up to 256)
-- [ ] Check all redirections/fd edge cases
+- [ ] 0,1,2>
+- [ ] 3+> -> syntax error
+- [ ] Redirections of fds greater than 9 (not POSIX, but bash: 256)
+- [ ] Weird: 1<, 1<<, 2<, 1<<, 2<<...
+- [ ] Closed fds (command can fail or have a UB)
+- [ ] Tests: Check that we actually test fd leaks
+- [ ] Tests: more redirections w/o commands
+- [ ] Tests: https://copyconstruct.medium.com/bash-redirection-fun-with-descriptors-e799ec5a3c16
+- [ ] Tests: edge cases
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -81,6 +48,7 @@
 # Signals
 
 - [x] Heredoc: Signal should use sigaction
+- [x] ^D after signal
 - [ ] SA_RESTART or 0 ?
 - [ ] Illegal macros to remove?
 - [ ] ^C: line number not updated
@@ -88,7 +56,6 @@
 - [ ] ^C on sleep 10 gives a double prompt
         -> not anymore apparently (because of illegal macros?)
         -> fork not closed? (https://42born2code.slack.com/archives/CMX2R5JSW/p1681215508224769)
-- [x] ^D after signal
 - [ ] Could do: print process group when doing SIGQUIT
 
 --------------------------------------------------------------------------------------------------------------------------------------------
@@ -111,17 +78,16 @@
 
 # Tester
 
-- [ ] Test big heredoc on our tempfile (pipe could only do 64 Ko)
-- [ ] Add tests with literal character '\n'
-- [ ] Edge cases (Link in README)
+- [ ] Big heredoc on our tempfile (pipe could only do 64 Ko)
+- [ ] Tests with literal character '\n'
 - [ ] cd (all cases)
-- [ ] Tests for line numbers (and maybe add a LINENO variable to test things)
+- [ ] Tests for line numbers (with LINENO?)
 - [ ] Est-ce qu'on teste les "pure assignments"?
-- [ ] Manual tests
-- [ ] Test (in pipes, child vs. parent, if line displays in non-interactive mode (misht))
-- [ ] Cleanup
-- [ ] Faire des tests avec --trace-children=yes ?
 - [ ] Helgrind ?
+- [ ] --trace-children=yes
+- [ ] zz / zz_edge / mish_only
+- [ ] Manual tests
+- [ ] Cleanup
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 

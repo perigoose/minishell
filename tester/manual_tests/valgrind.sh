@@ -107,3 +107,11 @@ echo a | cat | cat | cat | cat
 #------------------------------------------------------------------------------------------------------------------------------------------
 # Ligne tres longue (buffer)
 echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+#------------------------------------------------------------------------------------------------------------------------------------------
+# Heredoc to test correct line numbers in interactive
+cat <<foo <<bar
+hello
+bar
+world
+foo
+<Ctrl-D>

@@ -12,21 +12,19 @@
 
 #include "minishell.h"
 
-// No fork in non-interactive: SIGINT default behavior (kill shell)
-// is what we want. heredoc_read_loop increments parent's
-// sh->line_number directly, so err_heredoc_eof gets the right value.
-int	handle_hdc_non_interactive(t_redir *redir, t_sh *sh)
+// No fork: SIGINT terminates the script, line_nb advances live.
+int	prepare_hdc_non_interactive(t_redir *redir, t_sh *sh)
 {
-	int	write_fd;
-	int	read_fd;
-	int	ok;
+	int	wfd;
+	int	rfd;
+	int	status;
 
-	if (!create_hdc_tempfile(&write_fd, &read_fd))
+	if (!create_hdc_tempfile(&wfd, &rfd))
 		return (err_perror("pipe", sh), 0);
-	ok = read_hdc(redir, write_fd, sh, read_line_non_interactive);
-	close(write_fd);
-	if (!ok)
-		return (close(read_fd), 0);
-	redir->hdc_fd = read_fd;
+	status = read_hdc(redir, wfd, sh, read_line_non_interactive);
+	close(wfd);
+	if (!status)
+		return (close(rfd), 0);
+	redir->hdc_fd = rfd;
 	return (1);
 }

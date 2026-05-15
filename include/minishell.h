@@ -270,7 +270,7 @@ int				err_exit_too_many_arguments(t_sh *sh);
 int				err_export_invalid_identifier(char *arg, t_sh *sh);
 
 // heredoc.c
-void			err_heredoc_eof(t_sh *sh, t_redir *redir);
+int				err_heredoc_eof(t_redir *redir, int hdc_start_line_nb, t_sh *sh);
 
 // redirs.c
 void			err_redir_ambiguous(t_redir *redir, t_sh *sh);
@@ -357,10 +357,10 @@ void			free_cmd(t_cmd *cmd);
 int				collect_hdc(t_node *ast, t_sh *sh);
 
 // interactive.c
-int				handle_hdc_interactive(t_redir *redir, t_sh *sh);
+int				prepare_hdc_interactive(t_redir *redir, t_sh *sh);
 
 // non_interactive.c
-int				handle_hdc_non_interactive(t_redir *redir, t_sh *sh);
+int				prepare_hdc_non_interactive(t_redir *redir, t_sh *sh);
 
 // utils.c
 int				read_hdc(t_redir *redir, int fd, t_sh *sh, char *(*fn)(void));

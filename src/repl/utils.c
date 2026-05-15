@@ -42,8 +42,6 @@ int	init_mish(t_sh *sh, char **envp)
 	if (!set_env_var(&sh->env, "0", "mish", 0))
 		return (0);
 	sh->is_running = 1;
-	sh->exit_status = 0;
-	sh->line_nb = 0;
 	sh->is_interactive = isatty(STDIN_FILENO);
 	return (1);
 }

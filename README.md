@@ -10,8 +10,9 @@
 
 1. Compile the minishell with `make`
 
-2. Add `set bracketed-paste-enabled off` to `~/.inputrc`. This is the config file for readline.
+2. [REPHRASE] Add `set bracketed-paste-enabled off` to `~/.inputrc`. This is the config file for readline.
    This prevents bracketed paste, which is a feature not implemented in our minishell and prevent multi-line pasting.
+   With bracketed-paste-enabled, we cannot do multi-line commands properly in our shell.
 
 3. To run tests properly with `./tester/aa_tester.sh`, you need to add a symlink to minishell in your `.local/bin` first. (check if it's the same path on Linux)
 
@@ -33,8 +34,8 @@ exit, etc.) affect the parent shell, which differs from bash.
 - [Bash features](https://www.gnu.org/software/bash/manual/html_node/index.html#SEC_Contents)
 
 ### Testing
-- [Edge cases](https://swift-healer-09e.notion.site/Minishell-Edge-Cases-WIP-19070ced3da3808ca44ec22ec5e41436)
 - [Minishell tester](https://github.com/LucasKuhn/minishell_tester?tab=readme-ov-file) (we use a tweaked version of this tester)
+- [Edge cases](https://swift-healer-09e.notion.site/Minishell-Edge-Cases-WIP-19070ced3da3808ca44ec22ec5e41436)
 
 ### Videos
 - [AST (Core Dumped)](https://www.youtube.com/watch?v=0c8b7YfsBKs)

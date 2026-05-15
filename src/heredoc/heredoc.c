@@ -12,12 +12,11 @@
 
 #include "minishell.h"
 
-// Dispatch to interactive or non-interactive heredoc reader.
-static int	handle_hdc(t_redir *redir, t_sh *sh)
+static int	prepare_hdc(t_redir *redir, t_sh *sh)
 {
 	if (sh->is_interactive)
-		return (handle_hdc_interactive(redir, sh));
-	return (handle_hdc_non_interactive(redir, sh));
+		return (prepare_hdc_interactive(redir, sh));
+	return (prepare_hdc_non_interactive(redir, sh));
 }
 
 int	collect_hdc(t_node *node, t_sh *sh)
@@ -31,7 +30,7 @@ int	collect_hdc(t_node *node, t_sh *sh)
 		redir = node->cmd->redirs;
 		while (redir)
 		{
-			if (redir->type == HEREDOC && !handle_hdc(redir, sh))
+			if (redir->type == HEREDOC && !prepare_hdc(redir, sh))
 				return (0);
 			redir = redir->next;
 		}

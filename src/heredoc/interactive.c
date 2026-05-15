@@ -12,29 +12,30 @@
 
 #include "minishell.h"
 
-static char	*read_hdc_interactive(void)
+static char	*read_hdc_line_interactive(void)
 {
 	return (readline("> "));
 }
 
-// Child: writes body to tempfile via fd (write_fd), exits.
-// Exit 0 = OK, exit 1 = malloc fail (parent reads via WEXITSTATUS).
-static void	hdc_child(t_redir *redir, int fd, t_sh *sh)
+static void	hdc_child(t_redir *redir, int wfd, int cnt_wfd, t_sh *sh)
 {
-	int	ok;
+	int	start_line;
+	int	cnt_lines;
+	int	status;
 
-	ok = read_hdc(redir, fd, sh, read_hdc_interactive);
-	close(fd);
-	if (!ok)
+	start_line = sh->line_nb;
+	status = read_hdc(redir, wfd, sh, read_hdc_line_interactive);
+	cnt_lines = sh->line_nb - start_line;
+	write(cnt_wfd, &cnt_lines, sizeof(int));
+	close(cnt_wfd);
+	close(wfd);
+	if (!status)
 		err_perror("heredoc", sh);
-	child_exit(NULL, NULL, sh, !ok);
+	child_exit(NULL, NULL, sh, !status);
 }
 
-// Fork to isolate SIGINT: ^C kills the heredoc reader without
-// touching the main shell. SIG_IGN installed BEFORE fork to close
-// the race window where ^C could hit the parent's sigint_shell
-// handler before the child installs SIG_DFL.
-static pid_t	fork_hdc(t_redir *redir, int fd, t_sh *sh)
+// SIG_IGN before fork to avoid ^C race window with sigint_shell handler.
+static pid_t	fork_hdc(t_redir *redir, int wfd, int cnt_wfd, t_sh *sh)
 {
 	pid_t	pid;
 
@@ -45,14 +46,11 @@ static pid_t	fork_hdc(t_redir *redir, int fd, t_sh *sh)
 	if (pid == 0)
 	{
 		sig_sigint_default();
-		hdc_child(redir, fd, sh);
+		hdc_child(redir, wfd, cnt_wfd, sh);
 	}
 	return (pid);
 }
 
-// Sets g_signal on child SIGINT so update_exit_status_with_signal()
-// turns exit_status into 130 next REPL turn.
-// Returns 1 on clean exit, 0 on signal or child malloc fail.
 static int	wait_hdc(pid_t pid)
 {
 	int	status;
@@ -61,30 +59,33 @@ static int	wait_hdc(pid_t pid)
 	sig_setup_parent_signals();
 	if (WIFSIGNALED(status))
 		return (g_signal = WTERMSIG(status), 0);
-	if (WIFEXITED(status) && WEXITSTATUS(status) != 0)
+	if (WIFEXITED(status) && WEXITSTATUS(status))
 		return (0);
 	return (1);
 }
 
-// Fork to isolate SIGINT: ^C kills the heredoc reader without
-// touching the main shell. Installed BEFORE fork to close the race
-// window where ^C hits the parent's sigint_shell handler before the
-// child has time to install SIG_DFL.
-// redir->hdc_fd will later be duped2 onto stdin
-int	handle_hdc_interactive(t_redir *redir, t_sh *sh)
+int	prepare_hdc_interactive(t_redir *redir, t_sh *sh)
 {
-	int		write_fd;
-	int		read_fd;
+	int		wfd;
+	int		rfd;
+	int		cnt_fd[2];
 	pid_t	pid;
+	int		cnt_lines;
 
-	if (!create_hdc_tempfile(&write_fd, &read_fd))
+	if (!create_hdc_tempfile(&wfd, &rfd))
 		return (err_perror("heredoc", sh), 0);
-	pid = fork_hdc(redir, write_fd, sh);
+	if (pipe(cnt_fd) == -1)
+		return (close(wfd), close(rfd), err_perror("pipe", sh), 0);
+	pid = fork_hdc(redir, wfd, cnt_fd[1], sh);
+	close(wfd);
+	close(cnt_fd[1]);
 	if (pid == -1)
-		return (close(write_fd), close(read_fd), 0);
-	close(write_fd);
+		return (close(rfd), close(cnt_fd[0]), 0);
 	if (!wait_hdc(pid))
-		return (close(read_fd), 0);
-	redir->hdc_fd = read_fd;
+		return (close(rfd), close(cnt_fd[0]), 0);
+	if (read(cnt_fd[0], &cnt_lines, sizeof(int)) > 0)
+		sh->line_nb += cnt_lines;
+	close(cnt_fd[0]);
+	redir->hdc_fd = rfd;
 	return (1);
 }
