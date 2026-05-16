@@ -12,30 +12,13 @@
 
 #include "minishell.h"
 
-static int	parse_and_execute_line(char *line, t_sh *sh)
+static void	update_exit_status_with_signal(t_sh *sh)
 {
-	t_token	*tokens;
-	t_token	*cursor;
-	int		status;
-
-	if (!lexer(line, &tokens))
-		return (err_perror("lexer", sh));
-	if (!tokens)
-		return (free(line), 0);
-	if (!syntax_check(tokens, line, sh))
-		return (free(line), free_tokens(tokens), 2);
-	free(line);
-	cursor = tokens;
-	sh->ast = parser(&cursor);
-	free_tokens(tokens);
-	if (!sh->ast)
-		return (err_perror("parser", sh));
-	if (!collect_hdc(sh->ast, sh))
-		return (free_ast(sh->ast), sh->ast = NULL, ft_putstr_fd("\n", 1), 1);
-	status = exec_node(sh->ast, sh);
-	free_ast(sh->ast);
-	sh->ast = NULL;
-	return (status);
+	if (g_signal)
+	{
+		sh->exit_status = 128 + g_signal;
+		g_signal = 0;
+	}
 }
 
 static void	update_lineno(t_sh *sh)
@@ -68,7 +51,7 @@ static void	process_line(char *line, t_sh *sh)
 	{
 		if (sh->is_interactive)
 			add_history(line);
-		sh->exit_status = parse_and_execute_line(line, sh);
+		sh->exit_status = process_command_line(line, sh);
 	}
 	else
 		free(line);

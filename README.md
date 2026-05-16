@@ -71,3 +71,42 @@ FOO=bar env | grep FOO
 # both shells: FOO=bar
 
 ```
+
+- Explain why it does not work
+a=1 env | grep a=
+
+- Explain why it does not work
+a=1 printenv a
+
+- Explain why it does not work
+a=1 env | grep ^a= || echo 'nothing'
+echo $a
+export b=parent
+b=child env | grep ^b=
+echo $b
+FOO=bar export FOO
+echo $FOO
+
+# Won't do (add to README)
+
+- word splitting based on IFS (a="1 2 3" prints on multiple line)
+- `bash -c`
+- Script mode
+- Positional parameters ($1...)
+- Process ID of the current shell ($$)
+- Aliases and .mishrc
+- IFS
+- Pipefail
+- Noclobber redirections
+- Unlike bash, SHLVL becomes negative if it is INT_MAX in the parent shell
+- Unlike bash, SHLVL can be negative and has no upper limit
+- cat <<-EOF (ignores tabs)
+- Tester dup/pipe/open/fork en mettant ulimit -n 20 par exemple
+- Tester avec un malloc qui randomly fail (ou allocateur hook LD_PRELOAD ou en allouant des TB)
+- Could do: print process group when doing SIGQUIT
+- Symbolic links (cf. lstat)
+- $_
+- word-splitting
+- we don't check for unclosed quotes / parentheses
+- &, ; and \ are automatically rejected
+- parentheses can only group || and &&, or are rejected

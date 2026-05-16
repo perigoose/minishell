@@ -44,7 +44,6 @@ static char	*build_user(t_sh *sh)
 	return (ft_strjoinfree(res, "@minishell\001\033[22;33;49m\002 ", S1));
 }
 
-// TODO: itoa not protected ?
 char	*build_prompt(t_sh *sh)
 {
 	char	*prompt;

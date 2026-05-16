@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-static int	lex_quoted_segment(char **line, t_token *token)
+static int	lex_quoted_segment(char **line, t_token *token, t_sh *sh)
 {
 	char			quote;
 	t_quote_type	qtype;
@@ -28,8 +28,9 @@ static int	lex_quoted_segment(char **line, t_token *token)
 	i = 0;
 	while (**line && **line != quote && i <= BUF_SIZE - 2)
 		buf[i++] = *(*line)++;
-	if (**line == quote)
-		(*line)++;
+	if (**line != quote)
+		err_syntax_missing_quote(quote, sh);
+	(*line)++;
 	buf[i] = '\0';
 	new = new_segment(buf, qtype);
 	if (!new)
@@ -63,14 +64,14 @@ static int	lex_unquoted_segment(char **line, t_token *token)
 	return (1);
 }
 
-int	lex_word(char **line, t_token *token)
+int	lex_word(char **line, t_token *token, t_sh *sh)
 {
 	token->type = WORD;
 	while (**line && !ft_strchr("<>|&() \t", **line))
 	{
 		if (**line == '\'' || **line == '"')
 		{
-			if (!lex_quoted_segment(line, token))
+			if (!lex_quoted_segment(line, token, sh))
 				return (0);
 		}
 		else

@@ -182,6 +182,7 @@ typedef struct s_sh
 	int			cmd_line_nb;
 	int			is_interactive;
 	int			saved_stdin;
+	int			lex_syntax_err;
 }	t_sh;
 
 /* ***************************** */
@@ -294,6 +295,7 @@ int				err_syntax(t_token *token, char *line, t_sh *sh);
 int				err_syntax_invalid_token(t_token *token, t_sh *sh);
 int				err_syntax_paren_usage(t_sh *sh);
 int				err_syntax_unsupported_fd(t_token *token, t_sh *sh);
+int				err_syntax_missing_quote(char quote, t_sh *sh);
 
 /* *************** */
 /*     execute     */
@@ -390,7 +392,7 @@ int				try_and(char **line, t_token *token);
 int				try_paren(char **line, t_token *token);
 
 // lexer.c
-int				lexer(char *line, t_token **tokens);
+int				lexer(char *line, t_token **tokens, t_sh *sh);
 
 // redir.c
 int				try_unsupported_fd(char **line, t_token *token);
@@ -414,23 +416,27 @@ int				is_ctrl_op_or_rparen(int type);
 int				is_redir(int type);
 
 // words.c
-int				lex_word(char **line, t_token *new);
+int				lex_word(char **line, t_token *new, t_sh *sh);
 
 /* ************ */
 /*     REPL     */
 /* ************ */
 
+// process.c
+int				process_command_line(char *line, t_sh *sh);
+
 // prompt.c
 char			*build_prompt(t_sh *sh);
+
+// read_line.c
+char			*read_line_interactive(t_sh *sh);
+char			*read_line_non_interactive(void);
 
 // repl.c
 void			shell_repl(t_sh *sh);
 
 // utils.c
-int				init_mish(t_sh *sh, char **envp);
-char			*read_line_interactive(t_sh *sh);
-char			*read_line_non_interactive(void);
-void			update_exit_status_with_signal(t_sh *sh);
+int				init_shell(t_sh *sh, char **envp);
 
 /* *************** */
 /*     signals     */
