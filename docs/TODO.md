@@ -30,15 +30,7 @@ sh: line 1: unexpected EOF while looking for matching `''
 # Tester
 
 - [ ] Repasser un coup de misht -v (on a un souci je crois)
-- [ ] Cleanup tester
-- [ ] Redirections: more w/o commands, edge cases
 - [ ] Big heredoc on our tempfile (pipe could only do 64 Ko)
-- [ ] cd (all cases)
-- [ ] Tests for line numbers (with LINENO?)
-- [ ] Est-ce qu'on teste les "pure assignments"?
-- [ ] Helgrind ?
-- [ ] --trace-children=yes
-- [ ] zz / zz_edge / mish_only
 - [ ] Manual tests
 
 --------------------------------------------------------------------------------------------------------------------------------------------
@@ -54,9 +46,15 @@ sh: line 1: unexpected EOF while looking for matching `''
 - IFS
 - Pipefail
 - Noclobber redirections
-- SHLVL becomes negative if it is INT_MAX in the parent shell
+- Unlike bash, SHLVL becomes negative if it is INT_MAX in the parent shell
+- Unlike bash, SHLVL can be negative and has no upper limit
 - cat <<-EOF (ignores tabs)
 - Tester dup/pipe/open/fork en mettant ulimit -n 20 par exemple
 - Tester avec un malloc qui randomly fail (ou allocateur hook LD_PRELOAD ou en allouant des TB)
 - Could do: print process group when doing SIGQUIT
 - Symbolic links (cf. lstat)
+- $_
+- word-splitting
+- we don't check for unclosed quotes / parentheses
+- &, ; and \ are automatically rejected
+- parentheses can only group || and &&, or are rejected

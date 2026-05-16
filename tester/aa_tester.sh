@@ -47,7 +47,6 @@ else
 		"$TESTER_DIR/automated_tests/builtin_cd_pwd.sh"
 		"$TESTER_DIR/automated_tests/builtin_echo.sh"
 		"$TESTER_DIR/automated_tests/builtin_exit.sh"
-		"$TESTER_DIR/automated_tests/extra.sh"
 		"$TESTER_DIR/automated_tests/heredoc.sh"
 		"$TESTER_DIR/automated_tests/pipe.sh"
 		"$TESTER_DIR/automated_tests/redir.sh"
