@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-// Collect matches for argv[i], decode stars, append to new_argv
+// 1. Collect matches for argv[i], 2. decode stars, 3. append to new_argv
 static int	expand_one_argv_entry(char *arg, char ***new_argv)
 {
 	char	**matches;

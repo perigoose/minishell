@@ -12,16 +12,15 @@
 
 #include "minishell.h"
 
-// pipe fd[1] (write) : refcnt = 1
-//   -> process A finishes
-//   -> close(fd[1])
-//   -> refcnt = 0
-//   -> kernel marks pipe "no more writer"
-//   -> next read(fd[0]) returns 0
+// PIPE:
+// -> write to fd[1] (refcnt = 1)
+// -> process A finishes
+// -> close(fd[1]) (refcnt = 0)
+// -> kernel marks pipe "no more writer"
+// -> next read(fd[0]) returns 0
 //
-// refcnt > 0 => read() blocks (waiting for data)
-// This is why not closing the good end of the pipe in the child or parent
-// will block the process indefinitely
+// While refcnt > 0, read() blocks (waiting for data)
+// => not closing the good pipe fd in child/parent blocks the process
 
 // Open with the right flags based on redir type
 static int	open_redir_file(t_redir *redir)
@@ -35,7 +34,7 @@ static int	open_redir_file(t_redir *redir)
 	return (-1);
 }
 
-// Open file + dup2 onto target fd
+// Open file + dup2 onto redirected fd
 static int	apply_file_redir(t_redir *redir, t_sh *sh)
 {
 	int	fd;
@@ -49,10 +48,7 @@ static int	apply_file_redir(t_redir *redir, t_sh *sh)
 	return (1);
 }
 
-// Reuse existing heredoc fd as stdin
-// `redir->heredoc_fd = -1` to avoid free_redirs trying to re-close a closed fd
-// Double close is a UB (-1 (EBADF) or potential exploit?)
-// Reinitializing is a good practice
+// redir->heredoc_fd = -1 to avoid closing a closed fd (UB)
 static int	apply_heredoc_redir(t_redir *redir, t_sh *sh)
 {
 	if (dup2(redir->hdc_fd, redir->fd_org) == -1)

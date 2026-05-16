@@ -1,6 +1,5 @@
 # High-level TODO
 
-- [ ] Remove TODO and comments, cleanup
 - [ ] Makefile (explicitly mention files)
 - [ ] Norminette
 - [ ] README

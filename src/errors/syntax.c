@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/17 18:32:40 by lrussier          #+#    #+#             */
-/*   Updated: 2026/04/17 18:33:09 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 14:11:41 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,6 +35,13 @@ int	err_syntax_invalid_token(t_token *token, t_sh *sh)
 	return (0);
 }
 
+int	err_syntax_missing_quote(char quote, t_sh *sh)
+{
+	print_mish_error_prefix(sh);
+	ft_dprintf(2, "unexpected EOF while looking for matching `%c'\n", quote);
+	return (0);
+}
+
 int	err_syntax_paren_usage(t_sh *sh)
 {
 	print_mish_error_prefix(sh);
@@ -46,12 +53,5 @@ int	err_syntax_unsupported_fd(t_token *token, t_sh *sh)
 {
 	print_mish_error_prefix(sh);
 	ft_dprintf(2, "%s: only fd 0, 1 and 2 can be redirected\n", token->content);
-	return (0);
-}
-
-int	err_syntax_missing_quote(char quote, t_sh *sh)
-{
-	print_mish_error_prefix(sh);
-	ft_dprintf(2, "unexpected EOF while looking for matching `%c'\n", quote);
 	return (0);
 }

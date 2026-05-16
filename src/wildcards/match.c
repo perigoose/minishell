@@ -34,7 +34,7 @@ static int	cmp_filenames(const char *s1, const char *s2)
 	return ((unsigned char)ft_tolower(*s1) - (unsigned char)ft_tolower(*s2));
 }
 
-// Bubble sort matches array in-place (case-insensitive)
+// Bubble sort matches array in-place
 void	sort_matches(char **matches, int cnt)
 {
 	int		i;
@@ -59,25 +59,25 @@ void	sort_matches(char **matches, int cnt)
 	}
 }
 
-// One step of the matching state machine (advance, wildcard, or backtrack)
-static int	step_pattern(char **p, char **s, char **pb, char **sb)
+// 1 step of glob backtracking: handles char match, wildcard match, or retry
+static int	step_pattern(char **p_pos, char **s_pos, char **p_sta, char **s_sta)
 {
-	if (**p == **s)
+	if (**p_pos == **s_pos)
 	{
-		(*p)++;
-		(*s)++;
+		(*p_pos)++;
+		(*s_pos)++;
 		return (1);
 	}
-	if (**p == '*')
+	if (**p_pos == '*')
 	{
-		*pb = (*p)++;
-		*sb = *s;
+		*p_sta = (*p_pos)++;
+		*s_sta = *s_pos;
 		return (1);
 	}
-	else if (*pb)
+	else if (*p_sta)
 	{
-		*p = *pb + 1;
-		*s = ++(*sb);
+		*p_pos = *p_sta + 1;
+		*s_pos = ++(*s_sta);
 		return (1);
 	}
 	return (0);

@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 14:50:27 by lrussier          #+#    #+#             */
-/*   Updated: 2026/04/17 18:31:38 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 13:59:57 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,6 @@ static char	*get_old_pwd_path(t_sh *sh)
 	return (path);
 }
 
-// QU: else if (!*argv[1]) -> check in AST how we manage to keep a null string
 static char	*get_cd_path(t_sh *sh, t_cmd *cmd)
 {
 	char	**argv;
@@ -42,7 +41,7 @@ static char	*get_cd_path(t_sh *sh, t_cmd *cmd)
 	if (!argv[1] || (argv[1][0] == '~' && !argv[1][1] && !was_quoted(cmd, 1)))
 		return (get_home_path(sh));
 	else if (!*argv[1])
-		return (err_cd_null_directory(sh));
+		return (err_cd_null_directory(sh), NULL);
 	else if (argv[1][0] == '-' && !argv[1][1])
 		return (get_old_pwd_path(sh));
 	return (argv[1]);

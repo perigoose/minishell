@@ -6,16 +6,12 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 14:50:43 by lrussier          #+#    #+#             */
-/*   Updated: 2026/04/17 18:31:46 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 14:01:05 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-// Valid identifiers are:
-// "foo"
-// "foo=bar"
-// "foo="
 int	is_valid_identifier(char *str)
 {
 	if (!str || !*str)

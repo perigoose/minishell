@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 18:02:14 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/24 18:03:35 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 13:59:33 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,9 +50,6 @@ static int	alloc_new_arrays(int len, char ***new_argv, t_segment ***new_segs)
 	return (1);
 }
 
-// new_argv et new_segs sont des copies superficielles de cmd->argv/seg_array.
-// En cas d'echec, on free uniquement les containers, pas les elements:
-// les pointeurs originaux restent owned par cmd->argv/seg_array.
 static int	grow_cmd_argv(t_cmd *cmd, int len, t_token *token)
 {
 	char		**new_argv;

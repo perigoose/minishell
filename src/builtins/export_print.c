@@ -6,14 +6,13 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 14:50:46 by lrussier          #+#    #+#             */
-/*   Updated: 2026/04/21 18:11:13 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 14:02:37 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-// Creates an array of t_env, in order to sort keys more easily
-// Includes variables with NULL value
+// Creates array from t_env to sort keys more easily (including NULL values)
 static t_env	**build_array(t_env *env, int cnt)
 {
 	t_env	**array;

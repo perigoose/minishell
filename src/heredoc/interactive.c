@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/04 15:09:51 by lrussier          #+#    #+#             */
-/*   Updated: 2026/05/04 15:09:51 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 15:17:13 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,7 @@ static void	hdc_child(t_hdc_ctx *ctx, t_sh *sh)
 	child_exit(NULL, NULL, sh, !status);
 }
 
-// SIG_IGN before fork to avoid ^C race window with sigint_shell handler.
+// SIG_IGN before fork to avoid ^C race window with sigint_shell handler
 static pid_t	fork_hdc(t_hdc_ctx *ctx, t_sh *sh)
 {
 	pid_t	pid;

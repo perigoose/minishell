@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/13 07:19:40 by lrussier          #+#    #+#             */
-/*   Updated: 2026/05/13 07:19:40 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 14:26:05 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ static char	*get_first_valid_path(char *cmd, char **paths)
 		free(tmp_path);
 		if (!path)
 			return (NULL);
-		if (access(path, X_OK) == 0)
+		if (!access(path, X_OK))
 			return (path);
 		free(path);
 		i++;
@@ -73,4 +73,4 @@ int	check_exec_access(char *path, char *cmd, t_sh *sh)
 	if (access(path, X_OK) == -1)
 		return (err_cmd_no_permission(cmd, sh));
 	return (0);
-}
+} 

@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 14:43:40 by lrussier          #+#    #+#             */
-/*   Updated: 2026/02/24 18:03:14 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 13:56:48 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,7 @@ static t_node	*parse_parentheses(t_token **token)
 	return (inner);
 }
 
-// node->left = left -> Old ast becomes left child
+// node->left = left -> old ast becomes left child
 static t_node	*attach_pipe(t_token **token, t_node *left)
 {
 	t_node	*node;

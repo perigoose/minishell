@@ -6,21 +6,21 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 16:09:45 by lrussier          #+#    #+#             */
-/*   Updated: 2026/04/25 11:20:22 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 14:58:25 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-// Expand a single segment (single-quoted = strdup, else expand variables)
-static char	*expand_segment(t_segment *seg, t_sh *sh)
+// single-quoted => strdup; else => expand variables
+static char	*expand_one_segment(t_segment *seg, t_sh *sh)
 {
 	if (seg->quote_type == SINGLE_QUOTED)
 		return (ft_strdup(seg->str));
 	return (expander(seg->str, sh));
 }
 
-// Concatenate all segments of an argv entry, expanding each per quote_type
+// Concat all segments of an argv entry (expanding each based on quote_type)
 static char	*expand_segments(t_segment *segs, t_sh *sh)
 {
 	char	*res;
@@ -28,13 +28,13 @@ static char	*expand_segments(t_segment *segs, t_sh *sh)
 	res = ft_strdup("");
 	while (res && segs)
 	{
-		res = ft_strjoinfree(res, expand_segment(segs, sh), BOTH);
+		res = ft_strjoinfree(res, expand_one_segment(segs, sh), BOTH);
 		segs = segs->next;
 	}
 	return (res);
 }
 
-// Shift argv/seg_array left by 1 starting at index i (removes argv[i])
+// Removes argv[i] (= shift argv & seg_array left by 1 starting at index i)
 static void	remove_argv_at(t_cmd *cmd, int i)
 {
 	free_segments(cmd->seg_array[i]);
@@ -48,7 +48,7 @@ static void	remove_argv_at(t_cmd *cmd, int i)
 	cmd->seg_array[i] = NULL;
 }
 
-// Replace argv[i] with its expanded value; remove if empty and unquoted
+// Expand argv entry, remove if empty and unquoted
 static int	expand_argv_at(t_cmd *cmd, int *i, t_sh *sh)
 {
 	char	*expanded;
@@ -68,7 +68,7 @@ static int	expand_argv_at(t_cmd *cmd, int *i, t_sh *sh)
 	return (1);
 }
 
-// Encode quoted stars, expand each argv entry, then expand wildcards
+// 1. Encode quoted stars, 2. expand argv entries, 3. expand wildcards
 int	expand_argv(t_cmd *cmd, t_sh *sh)
 {
 	int	i;

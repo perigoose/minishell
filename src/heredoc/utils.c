@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/04 15:09:35 by lrussier          #+#    #+#             */
-/*   Updated: 2026/05/04 15:09:35 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 15:20:06 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,7 +56,7 @@ static int	write_hdc_line(char *line, t_redir *redir, int fd, t_sh *sh)
 	return (1);
 }
 
-int	read_hdc(t_redir *redir, int fd, t_sh *sh, char *(*fn)(void))
+int	read_hdc(t_redir *redir, int fd, t_sh *sh, char *(*read_fn)(void))
 {
 	int		start_line_nb;
 	char	*line;
@@ -64,7 +64,7 @@ int	read_hdc(t_redir *redir, int fd, t_sh *sh, char *(*fn)(void))
 	start_line_nb = sh->line_nb;
 	while (1)
 	{
-		line = fn();
+		line = read_fn();
 		if (!line)
 		{
 			if (g_signal)

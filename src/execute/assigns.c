@@ -6,7 +6,7 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/22 15:05:22 by lrussier          #+#    #+#             */
-/*   Updated: 2026/04/22 15:21:15 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 14:16:08 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,18 +22,6 @@ static int	cnt_assign_prefix(char **argv)
 	return (n);
 }
 
-int	exec_pure_assign(t_cmd *cmd, t_sh *sh)
-{
-	int		i;
-
-	i = 0;
-	while (cmd->assigns[i])
-		if (!parse_and_set_env_var(&sh->env, cmd->assigns[i++], 0))
-			return (1);
-	return (0);
-}
-
-// Move leading assignment args from argv into cmd->assigns.
 // argv: [a=1, b=2, echo, hi] -> assigns: [a=1, b=2], argv: [echo, hi]
 int	split_assigns(t_cmd *cmd)
 {
@@ -63,8 +51,7 @@ int	split_assigns(t_cmd *cmd)
 	return (1);
 }
 
-// Assign done before a command? -> exported to the child's process
-// Does not apply for builtins
+// Assign before command? -> exported to child process (except for builtins)
 int	apply_assigns_to_env(t_env **env, char **assigns, int exported)
 {
 	int	i;
@@ -74,4 +61,15 @@ int	apply_assigns_to_env(t_env **env, char **assigns, int exported)
 		if (!parse_and_set_env_var(env, assigns[i++], exported))
 			return (0);
 	return (1);
+}
+
+int	exec_pure_assign(t_cmd *cmd, t_sh *sh)
+{
+	int		i;
+
+	i = 0;
+	while (cmd->assigns[i])
+		if (!parse_and_set_env_var(&sh->env, cmd->assigns[i++], 0))
+			return (1);
+	return (0);
 }

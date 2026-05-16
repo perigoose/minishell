@@ -6,13 +6,13 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/19 14:50:59 by lrussier          #+#    #+#             */
-/*   Updated: 2026/05/13 10:36:39 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 14:07:23 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-// This function duplicated the `key` and `value` strings (DEEP COPY)
+// This function duplicates `key` and `value` (deep copy)
 static t_env	*new_env_var(char *key, char *value, int is_exported)
 {
 	t_env	*node;

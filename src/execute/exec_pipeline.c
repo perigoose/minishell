@@ -6,19 +6,17 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 10:57:41 by lrussier          #+#    #+#             */
-/*   Updated: 2026/03/02 12:56:12 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 14:24:25 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-// Cleanup of parent fds if pipe() or fork() fails
-// -> read-fd is closed
+// Cleanup of parent fds (if pipe or fork fails)
+// -> read fd closed
 // -> SIGPIPE
-// -> will kill upstream children if they try to write again
-//    or we might have to wait for their natural death if they don't write...
-//    NB: issue if there is a `cat` upstream, for example
-// -> wait() will reap all the children
+// -> kills upstream children, if they try to write again
+// -> or we wait for their death, if they don't
 static void	cleanup_pipe_fds(int prev_read, int *fd, int has_pipe)
 {
 	if (prev_read != -1)

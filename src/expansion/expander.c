@@ -6,13 +6,13 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/25 11:17:32 by lrussier          #+#    #+#             */
-/*   Updated: 2026/04/25 11:19:04 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 15:04:37 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-// Extract var_name starting at *str, advance str; return name
+// Extract var_name starting at *str, advance str
 static char	*parse_var_name(char **str)
 {
 	char	*start;
@@ -23,7 +23,7 @@ static char	*parse_var_name(char **str)
 	return (ft_substr(start, 0, *str - start));
 }
 
-// Get var value as a fresh malloc'd string ("" if undefined)
+// Obtain var value as a fresh malloc'd string ("" if undefined)
 static char	*get_expanded_value(char *key, t_sh *sh)
 {
 	char	*value;
@@ -34,7 +34,7 @@ static char	*get_expanded_value(char *key, t_sh *sh)
 	return (ft_strdup(value));
 }
 
-// Process $VAR, $? or litteral $ when followed by a non-identifier
+// Process $VAR, $? or litteral $
 static char	*expand_dollar(char **str, t_sh *sh)
 {
 	char	*key;
@@ -56,7 +56,7 @@ static char	*expand_dollar(char **str, t_sh *sh)
 	return (value);
 }
 
-// Append next character or expanded $ to result; advance str
+// Append next character or expanded variable to result; advance str
 static char	*expand_and_step(char *res, char **str, t_sh *sh)
 {
 	char	*chunk;
@@ -70,7 +70,6 @@ static char	*expand_and_step(char *res, char **str, t_sh *sh)
 	return (ft_strjoinfree(res, chunk, BOTH));
 }
 
-// Expand $VAR and $? in str, returning a fresh malloc'd string
 char	*expander(char *str, t_sh *sh)
 {
 	char	*res;

@@ -6,13 +6,12 @@
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 14:24:44 by lrussier          #+#    #+#             */
-/*   Updated: 2026/04/18 15:45:15 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 14:19:11 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-// !node should not happen, but this is defensive programming
 int	exec_node(t_node *node, t_sh *sh)
 {
 	int	status;

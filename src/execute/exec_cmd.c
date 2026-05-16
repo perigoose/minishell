@@ -12,7 +12,6 @@
 
 #include "minishell.h"
 
-// TODO: uniformiser le naming des erreurs de malloc... ("exec: fonction" ?)
 int	exec_cmd(t_cmd *cmd, t_sh *sh)
 {
 	pid_t	pid;
