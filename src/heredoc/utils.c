@@ -66,7 +66,11 @@ int	read_hdc(t_redir *redir, int fd, t_sh *sh, char *(*fn)(void))
 	{
 		line = fn();
 		if (!line)
+		{
+			if (g_signal)
+				return (0);
 			return (err_heredoc_eof(redir, start_line_nb, sh));
+		}
 		sh->line_nb++;
 		if (!ft_strcmp(line, redir->file))
 			return (free(line), 1);

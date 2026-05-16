@@ -1,60 +1,36 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   handlers.c                                         :+:      :+:    :+:   */
+/*   setup.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lrussier <lrussier@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/13 06:49:42 by lrussier          #+#    #+#             */
-/*   Updated: 2026/05/13 06:49:42 by lrussier         ###   ########.fr       */
+/*   Updated: 2026/05/16 06:18:40 by lrussier         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-static void	sigint_handler(int signal)
+static void	sigint_hdc_handler(int signal)
 {
 	(void)signal;
 	g_signal = 2;
-	write(1, "\n", 1);
-	rl_free_line_state();
-	rl_cleanup_after_signal();
-	rl_on_new_line();
-	rl_replace_line("", 0);
-	rl_redisplay();
+	close(STDIN_FILENO);
 }
 
-static void	sig_sigint_shell(void)
+void	sig_setup_hdc_signals(void)
 {
 	struct sigaction	sa;
 
 	sigemptyset(&sa.sa_mask);
-	sa.sa_flags = SA_RESTART;
-	sa.sa_handler = sigint_handler;
+	sa.sa_flags = 0;
+	sa.sa_handler = sigint_hdc_handler;
 	sigaction(SIGINT, &sa, NULL);
-}
-
-void	sig_setup_parent_signals(void)
-{
-	sig_sigint_shell();
-	sig_sigquit_ignore();
 }
 
 void	sig_setup_child_signals(void)
 {
 	sig_sigint_default();
 	sig_sigquit_default();
-}
-
-int	handle_child_status(int status)
-{
-	if (WIFSIGNALED(status))
-	{
-		if (WTERMSIG(status) == SIGINT)
-			ft_putstr_fd("\n", 2);
-		else if (WTERMSIG(status) == SIGQUIT)
-			ft_putstr_fd("Quit: 3\n", 2);
-		return (128 + WTERMSIG(status));
-	}
-	return (WEXITSTATUS(status));
 }

@@ -25,12 +25,15 @@ static void	hdc_child(t_hdc_ctx *ctx, t_sh *sh)
 
 	close(ctx->rfd);
 	close(ctx->cnt_fd[0]);
+	close(sh->saved_stdin);
 	start_line = sh->line_nb;
 	status = read_hdc(ctx->redir, ctx->wfd, sh, read_hdc_line_interactive);
 	cnt_lines = sh->line_nb - start_line;
 	write(ctx->cnt_fd[1], &cnt_lines, sizeof(int));
 	close(ctx->cnt_fd[1]);
 	close(ctx->wfd);
+	if (!status && g_signal)
+		child_exit(NULL, NULL, sh, 130);
 	if (!status)
 		err_perror("heredoc", sh);
 	child_exit(NULL, NULL, sh, !status);
@@ -47,7 +50,7 @@ static pid_t	fork_hdc(t_hdc_ctx *ctx, t_sh *sh)
 		return (sig_setup_parent_signals(), err_perror("fork", sh), -1);
 	if (pid == 0)
 	{
-		sig_sigint_default();
+		sig_setup_hdc_signals();
 		hdc_child(ctx, sh);
 	}
 	return (pid);
@@ -61,6 +64,8 @@ static int	wait_hdc(pid_t pid)
 	sig_setup_parent_signals();
 	if (WIFSIGNALED(status))
 		return (g_signal = WTERMSIG(status), 0);
+	if (WIFEXITED(status) && WEXITSTATUS(status) == 130)
+		return (g_signal = SIGINT, 0);
 	if (WIFEXITED(status) && WEXITSTATUS(status))
 		return (0);
 	return (1);

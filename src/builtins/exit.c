@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-static int	parse_exit_status(char *str, long long *exit_status)
+static int	parse_exit_status(char *str, long long *status)
 {
 	int					sign;
 	unsigned long long	max_value;
@@ -32,10 +32,12 @@ static int	parse_exit_status(char *str, long long *exit_status)
 			return (0);
 		if (nb > (max_value - (*str - '0')) / 10)
 			return (0);
-		nb = nb * 10 + (*str - '0');
-		str++;
+		nb = nb * 10 + *str++ - '0';
 	}
-	*exit_status = (long long)(nb * sign);
+	if (sign < 0)
+		*status = -(long long)nb;
+	else
+		*status = (long long)nb;
 	return (1);
 }
 
@@ -50,7 +52,7 @@ int	my_exit(char **argv, t_sh *sh)
 		sh->is_running = 0;
 		return (sh->exit_status);
 	}
-	if (parse_exit_status(argv[1], &status) == 0)
+	if (!parse_exit_status(argv[1], &status))
 		return (err_exit_numeric_argument(argv[1], sh));
 	if (argv[2])
 		return (err_exit_too_many_arguments(sh));

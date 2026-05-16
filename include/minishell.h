@@ -181,6 +181,7 @@ typedef struct s_sh
 	int			line_nb;
 	int			cmd_line_nb;
 	int			is_interactive;
+	int			saved_stdin;
 }	t_sh;
 
 /* ***************************** */
@@ -435,14 +436,19 @@ void			update_exit_status_with_signal(t_sh *sh);
 /*     signals     */
 /* *************** */
 
-// signals.c
-int				handle_child_status(int status);
+// actions.c
 void			sig_sigint_ignore(void);
 void			sig_sigquit_ignore(void);
 void			sig_sigint_default(void);
 void			sig_sigquit_default(void);
-void			sig_setup_parent_signals(void);
+
+// child.c
+void			sig_setup_hdc_signals(void);
 void			sig_setup_child_signals(void);
+
+// signals.c
+void			sig_setup_parent_signals(void);
+int				handle_child_status(int status);
 
 /* ************** */
 /*     syntax     */

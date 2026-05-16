@@ -1,6 +1,6 @@
 # High-level TODO
 
-- [ ] Final
+- [ ] Final checks
         - [ ] Add one-line descriptions and review everything
         - [ ] Norminette
         - [ ] Remove unauthorized files
@@ -12,25 +12,14 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Signals
-
-- [ ] SA_RESTART or 0 ?
-- [ ] Illegal macros to remove?
-- [ ] ^C: line number not updated
-- [ ] ^C: exit status only updated after another line
-- [ ] ^C on sleep 10 gives a double prompt
-        -> not anymore apparently (because of illegal macros?)
-        -> fork not closed? (https://42born2code.slack.com/archives/CMX2R5JSW/p1681215508224769)
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
 # TODO
 
-- [ ] Last quote detection in read_quoted_segment? (else a la fin dans read_quoted_segment (tester en I, NI, heredoc))
-- [ ] Compliance with global variable guidelines
-- [ ] Harmonize error messages and make sure they're propagated properly (some are not very descriptive)
-- [ ] Harmonize all names: functions, types, files, tok, seg, singular/plural, order of args in funcs... and make sure function declarations are identical to definitions
+- [ ] Fix exit
+- [ ] Last quote detection in read_quoted_segment? (else a la fin) -> tester en I, NI, heredoc
+- [ ] Harmonize error messages + make them descriptive + check propagated properly
 - [ ] Harmonize exit codes in error functions (0, exit code...)
+- [ ] Harmonize all names (func, types, files, tok, seg, sing/plur, args order in funcs
+- [ ] Make sure function declarations are identical to definitions
 - [ ] There are many if checks for !var, !*var... Some are probably redundant and to remove
 
 --------------------------------------------------------------------------------------------------------------------------------------------

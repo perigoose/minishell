@@ -79,12 +79,18 @@ static pid_t	fork_all_cmds(t_list *cmds, t_sh *sh)
 static int	wait_pipeline(pid_t last_pid)
 {
 	int	status;
+	int	tmp;
+	int	sigint_received;
 
 	status = 0;
+	sigint_received = 0;
 	if (last_pid != -1)
 		waitpid(last_pid, &status, 0);
-	while (wait(NULL) > 0)
-		continue ;
+	while (wait(&tmp) > 0)
+		if (WIFSIGNALED(tmp) && WTERMSIG(tmp) == SIGINT)
+			sigint_received = 1;
+	if (sigint_received && !WIFSIGNALED(status))
+		ft_putstr_fd("\n", 2);
 	sig_setup_parent_signals();
 	return (handle_child_status(status));
 }

@@ -51,31 +51,50 @@ static void	update_lineno(t_sh *sh)
 	free(lineno);
 }
 
+static int	handle_sigint_reset(t_sh *sh)
+{
+	if (!g_signal)
+		return (0);
+	dup2(sh->saved_stdin, STDIN_FILENO);
+	update_exit_status_with_signal(sh);
+	sh->line_nb++;
+	return (1);
+}
+
+static void	process_line(char *line, t_sh *sh)
+{
+	update_lineno(sh);
+	if (*line)
+	{
+		if (sh->is_interactive)
+			add_history(line);
+		sh->exit_status = parse_and_execute_line(line, sh);
+	}
+	else
+		free(line);
+	update_exit_status_with_signal(sh);
+}
+
 // `line` is NULL when EOF.
 void	shell_repl(t_sh *sh)
 {
 	char	*line;
 
+	sh->saved_stdin = dup(STDIN_FILENO);
 	while (sh->is_running)
 	{
-		update_exit_status_with_signal(sh);
 		if (sh->is_interactive)
 			line = read_line_interactive(sh);
 		else
 			line = read_line_non_interactive();
 		if (!line)
 		{
+			if (handle_sigint_reset(sh))
+				continue ;
 			my_exit(NULL, sh);
-			return ;
+			break ;
 		}
-		update_lineno(sh);
-		if (*line)
-		{
-			if (sh->is_interactive)
-				add_history(line);
-			sh->exit_status = parse_and_execute_line(line, sh);
-		}
-		else
-			free(line);
+		process_line(line, sh);
 	}
+	close(sh->saved_stdin);
 }
