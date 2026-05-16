@@ -1,0 +1,49 @@
+#include "minishell.h"
+
+// Replace redir->file with variable-expanded value
+static int	expand_variables_in_file(t_redir *redir, t_sh *sh)
+{
+	char	*expanded;
+
+	expanded = expander(redir->file, sh);
+	if (!expanded)
+		return (0);
+	free(redir->file);
+	redir->file = expanded;
+	return (1);
+}
+
+// Replace redir->file with matched filename (error if multiple)
+static int	expand_wildcards_in_file(t_redir *redir, t_sh *sh)
+{
+	char	**matches;
+	char	*dup;
+	int		len;
+
+	matches = get_wildcard_matches(redir->file);
+	if (!matches)
+		return (0);
+	len = ft_arrlen(matches);
+	if (len > 1)
+		return (ft_arrfree(matches), err_redir_ambiguous(redir, sh), 0);
+	if (len == 1)
+	{
+		dup = ft_strdup(matches[0]);
+		if (!dup)
+			return (ft_arrfree(matches), 0);
+		free(redir->file);
+		redir->file = dup;
+	}
+	ft_arrfree(matches);
+	return (1);
+}
+
+// Expand variables and wildcards in redir->file
+int	expand_redir_file(t_redir *redir, t_sh *sh)
+{
+	if (!expand_variables_in_file(redir, sh))
+		return (0);
+	if (!expand_wildcards_in_file(redir, sh))
+		return (0);
+	return (1);
+}

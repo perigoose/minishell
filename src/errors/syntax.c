@@ -23,9 +23,23 @@ int	err_syntax_invalid_token(t_token *token, t_sh *sh)
 	return (0);
 }
 
+int	err_syntax_missing_quote(char quote, t_sh *sh)
+{
+	print_mish_error_prefix(sh);
+	ft_dprintf(2, "unexpected EOF while looking for matching `%c'\n", quote);
+	return (0);
+}
+
 int	err_syntax_paren_usage(t_sh *sh)
 {
 	print_mish_error_prefix(sh);
 	ft_putendl_fd("parentheses can only group `&&' or `||' sequences", 2);
+	return (0);
+}
+
+int	err_syntax_unsupported_fd(t_token *token, t_sh *sh)
+{
+	print_mish_error_prefix(sh);
+	ft_dprintf(2, "%s: only fd 0, 1 and 2 can be redirected\n", token->content);
 	return (0);
 }

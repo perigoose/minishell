@@ -14,7 +14,7 @@ static t_node	*parse_parentheses(t_token **token)
 	return (inner);
 }
 
-// node->left = left -> Old ast becomes left child
+// node->left = left -> old ast becomes left child
 static t_node	*attach_pipe(t_token **token, t_node *left)
 {
 	t_node	*node;

@@ -8,11 +8,12 @@ int	main(int argc, char **argv, char **envp)
 
 	(void)argv;
 	(void)argc;
-	if (!init_minishell(&sh, envp))
-		return(ft_putendl_fd("fatal: initialization failed", 2), 1);
+	if (!init_shell(&sh, envp))
+		return (ft_putendl_fd("fatal: initialization failed", 2), 1);
 	if (sh.is_interactive)
 		sig_setup_parent_signals();
 	shell_repl(&sh);
+	get_next_line(-1);
 	if (sh.is_interactive)
 		rl_clear_history();
 	free_env(sh.env);

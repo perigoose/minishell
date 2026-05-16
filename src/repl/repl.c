@@ -1,28 +1,49 @@
 #include "minishell.h"
 
-// TODO: on ne verifie nulle part que tokens existe bien ?
-// 		 ou bien peut-etre dans les trefonds de l'ast? (c'est pas du early return..)
-static int	parse_and_execute_line(char *line, t_sh *sh)
+static void	update_exit_status_with_signal(t_sh *sh)
 {
-	t_token	*tokens;
-	t_node	*ast;
-	int		status;
-
-	tokens = lexer(line);
-	if (!syntax_check(tokens, line, sh))
-		return(free_tokens(tokens), 2);
-	ast = parser(&tokens);
-	free_tokens(tokens);
-	if (!ast)
-		return (1);
-	if (!collect_heredocs(ast, sh))
+	if (g_signal)
 	{
-		free_ast(ast);
-		return (err_heredoc_tmp(sh));
+		sh->exit_status = 128 + g_signal;
+		g_signal = 0;
 	}
-	status = exec_node(ast, sh);
-	free_ast(ast);
-	return (status);
+}
+
+static void	update_lineno(t_sh *sh)
+{
+	char	*lineno;
+
+	sh->line_nb++;
+	sh->cmd_line_nb = sh->line_nb;
+	lineno = ft_itoa(sh->cmd_line_nb);
+	if (!lineno)
+		return ;
+	set_env_var(&sh->env, "LINENO", lineno, 0);
+	free(lineno);
+}
+
+static int	handle_sigint_reset(t_sh *sh)
+{
+	if (!g_signal)
+		return (0);
+	dup2(sh->saved_stdin, STDIN_FILENO);
+	update_exit_status_with_signal(sh);
+	sh->line_nb++;
+	return (1);
+}
+
+static void	process_line(char *line, t_sh *sh)
+{
+	update_lineno(sh);
+	if (*line)
+	{
+		if (sh->is_interactive)
+			add_history(line);
+		sh->exit_status = process_command_line(line, sh);
+	}
+	else
+		free(line);
+	update_exit_status_with_signal(sh);
 }
 
 // `line` is NULL when EOF.
@@ -30,6 +51,7 @@ void	shell_repl(t_sh *sh)
 {
 	char	*line;
 
+	sh->saved_stdin = dup(STDIN_FILENO);
 	while (sh->is_running)
 	{
 		if (sh->is_interactive)
@@ -38,19 +60,12 @@ void	shell_repl(t_sh *sh)
 			line = read_line_non_interactive();
 		if (!line)
 		{
+			if (handle_sigint_reset(sh))
+				continue ;
 			my_exit(NULL, sh);
-			return ;
+			break ;
 		}
-		sh->line_number++;
-		if (!*line)
-		{
-			free(line);
-			continue ;
-		}
-		if (sh->is_interactive)
-			add_history(line);
-		sh->exit_status = parse_and_execute_line(line, sh);
-		free(line);
-		update_exit_status_with_signal(sh);
+		process_line(line, sh);
 	}
+	close(sh->saved_stdin);
 }

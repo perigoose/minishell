@@ -1,6 +1,5 @@
 #include "minishell.h"
 
-// !node should not happen, but this is defensive programming
 int	exec_node(t_node *node, t_sh *sh)
 {
 	int	status;

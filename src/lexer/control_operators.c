@@ -33,6 +33,13 @@ int	try_and(char **line, t_token *token)
 		*line += 2;
 		return (1);
 	}
+	if (**line == '&')
+	{
+		token->type = INVALID;
+		token->content = ft_strdup("&");
+		(*line)++;
+		return (1);
+	}
 	return (0);
 }
 

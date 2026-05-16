@@ -1,105 +1,62 @@
 #include "minishell.h"
 
-// if an assign is done before a command, it will be exported
-// to the child's process
-// Does not apply for builtins
-// TODO: je pense pas que cette fonction devrait etre ici car aussi utilisee dans pipe
-int	apply_assigns_to_env(t_env **env, char **assigns, int exported)
+void	child_exit(char *path, char **envp, t_sh *sh, int status)
 {
-	int	i;
-
-	i = 0;
-	while (assigns && assigns[i])
-		if (!parse_and_set_env_var(env, assigns[i++], exported))
-			return (0);
-	return (1);
+	free(path);
+	ft_arrfree(envp);
+	free_sh(sh);
+	exit(status);
 }
 
-static char	*select_first_valid_path(char *cmd, char **paths)
+void	close_inherited_fds(t_sh *sh)
 {
-	int		i;
-	char	*tmp_path;
-	char	*path;
-
-	i = -1;
-	while (paths[++i])
+	if (sh->saved_stdin >= 0)
 	{
-		tmp_path = ft_strjoin(paths[i], "/");
-		if (!tmp_path)
-			return (NULL);
-		path = ft_strjoin(tmp_path, cmd);
-		free(tmp_path);
-		if (!path)
-			return (NULL);
-		if (access(path, X_OK) == 0)
-			return (path);
-		free(path);
+		close(sh->saved_stdin);
+		sh->saved_stdin = -1;
 	}
-	return (NULL);
 }
 
-static char	*resolve_path(char *cmd, t_env *env)
+static void	setup_child_exec(t_cmd *cmd, t_sh *sh)
 {
-	char	*path_var;
-	char	**paths;
-	char	*path;
+	close_inherited_fds(sh);
+	get_next_line(-1);
+	sig_setup_child_signals();
+	if (!handle_redirections(cmd->redirs, sh))
+		child_exit(NULL, NULL, sh, 1);
+	if (!apply_assigns_to_env(&sh->env, cmd->assigns, 0))
+		child_exit(NULL, NULL, sh, 1);
+	if (!cmd->argv || !cmd->argv[0])
+		child_exit(NULL, NULL, sh, 0);
+	if (!*cmd->argv[0])
+		child_exit(NULL, NULL, sh, err_cmd_not_found(cmd->argv[0], sh));
+}
 
-	if (ft_strchr(cmd, '/'))
-		return (cmd);
-	path_var = get_env_var_value(env, "PATH");
-	if (!path_var)
-		return (NULL);
-	paths = ft_split(path_var, ':');
-	if (!paths)
-		return (NULL);
-	path = select_first_valid_path(cmd, paths);
-	free_array(paths);
+static char	*resolve_and_check(t_cmd *cmd, t_sh *sh)
+{
+	char	*path;
+	int		error;
+
+	path = resolve_path(cmd->argv[0], sh->env);
+	if (!path)
+		child_exit(NULL, NULL, sh, err_cmd_not_found(cmd->argv[0], sh));
+	error = check_exec_access(path, cmd->argv[0], sh);
+	if (error)
+		child_exit(path, NULL, sh, error);
 	return (path);
 }
 
-static int	is_directory(const char *path)
-{
-	struct stat	buf;
-
-	if (stat(path, &buf) == -1)
-		return (0);
-	return (S_ISDIR(buf.st_mode));
-}
-
-// Child executes the command (failure -> exit, success -> execve replaces everything)
-// CHECK: Check nulls, empty... (cmd->argv, cmd->argv[0]) ?
-// CHECK: Do we really need to recheck the path in this function?
-// TODO: many leaks? Do we care as we are in a child process and the OS will free everything at exit ?
-int	executor_child(t_cmd *cmd, t_sh *sh)
+void	executor_child(t_cmd *cmd, t_sh *sh)
 {
 	char	*path;
 	char	**envp;
 
-	// TODO: peut-etre plutot le mettre JUSTE avant le lancement de execve ?
-	sig_setup_child_signals();
-	if (!handle_redirections(cmd->redirs, sh))
-		exit(1);
-	// CHECK: Verifier les conditions necessaires en fonction de expand_argv
-	// CHECK: I check for "" because argv is not emptied?
-	if (!apply_assigns_to_env(&sh->env, cmd->assigns, 0))
-		exit (1);
-	if (!cmd->argv || !cmd->argv[0] || !*cmd->argv[0])
-		exit(0);
-	path = resolve_path(cmd->argv[0], sh->env);
-	if (!path)
-		exit(err_cmd_not_found(cmd->argv[0], sh));
-	if (is_directory(path))
-		exit(err_cmd_is_dir(cmd->argv[0], sh));
-	if (access(path, F_OK) == -1)
-		exit(err_cmd_no_such_file(cmd->argv[0], sh));
-	if (access(path, X_OK) == -1)
-		exit(err_cmd_no_permission(cmd->argv[0], sh));
+	setup_child_exec(cmd, sh);
+	path = resolve_and_check(cmd, sh);
 	envp = env_list_to_array(sh->env);
+	if (!envp)
+		child_exit(path, NULL, sh, err_perror("env", sh));
 	execve(path, cmd->argv, envp);
-	// CHECK: When do we enter here ? Is it a 126 ?
-	perror("execve");
-	free_array(envp);
-	if (path != cmd->argv[0])
-		free(path);
-	exit(126);
+	err_perror("execve", sh);
+	child_exit(path, envp, sh, 126);
 }

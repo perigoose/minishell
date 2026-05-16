@@ -17,104 +17,173 @@ ifeq ($(shell uname),Darwin)
 	LDFLAGS += -L$(READLINE_PREFIX)/lib
 endif
 
-ifdef OPTIMIZED
-	CFLAGS += -O3
-endif
-
-ifdef DEBUG_OPTIMIZED
-	CFLAGS += -O2 -g
-endif
-
 ifdef DEBUG
 	CFLAGS += -O0 -g3 -fno-omit-frame-pointer
 endif
 
-ifdef SAN
-	CFLAGS += -O0 -g3 -fno-omit-frame-pointer -fsanitize=address,undefined
-endif
-
 SRC_DIR := src
 OBJ_DIR := obj
-PARSING_TEST_DIR := parsing_test
 
-# TODO: Update before submission
-SRCS := $(shell find $(SRC_DIR) -type f -name '*.c')
+DIRS :=	ast \
+		builtins \
+		env \
+		errors \
+		execute \
+		expansion \
+		free \
+		heredoc \
+		lexer \
+		repl \
+		signals \
+		syntax \
+		wildcards
+
+AST_FILES :=	branches.c \
+				leaves.c \
+				redirs.c \
+				utils.c \
+				words.c
+
+BUILTINS_FILES :=	cd.c \
+					echo.c \
+					env.c \
+					exit.c \
+					export.c \
+					export_print.c \
+					pwd.c \
+					unset.c
+
+ENV_FILES :=	env_to_envp.c \
+				read.c \
+				remove.c \
+				write.c
+
+ERRORS_FILES :=	cd.c \
+				cmd.c \
+				errors.c \
+				exit.c \
+				export.c \
+				heredoc.c \
+				redirs.c \
+				syntax.c
+
+EXECUTE_FILES :=	assigns.c \
+					exec_and_or.c \
+					exec_builtin.c \
+					exec_cmd.c \
+					exec_node.c \
+					exec_pipe_child.c \
+					exec_pipeline.c \
+					executor_child.c \
+					path_resolve.c \
+					redirs.c
+
+EXPANSION_FILES :=	argv.c \
+					expander.c \
+					redirs.c
+
+FREE_FILES :=	free.c \
+				free_cmd.c
+
+HEREDOC_FILES :=	heredoc.c \
+					interactive.c \
+					non_interactive.c \
+					utils.c
+
+LEXER_FILES :=	control_operators.c \
+				lexer.c \
+				redirs.c \
+				segments.c \
+				segments_quotes.c \
+				token_utils.c \
+				words.c
+
+REPL_FILES :=	process_line.c \
+				prompt.c \
+				read_line.c \
+				repl.c \
+				shell_init.c
+
+SIGNALS_FILES :=	actions.c \
+					child.c \
+					parent.c
+
+SYNTAX_FILES :=	syntax.c
+
+WILDCARDS_FILES :=	collect.c \
+					dir.c \
+					expansion.c \
+					match.c \
+					quotes.c
+
+SRCS :=	$(SRC_DIR)/main.c \
+		$(addprefix $(SRC_DIR)/ast/, $(AST_FILES)) \
+		$(addprefix $(SRC_DIR)/builtins/, $(BUILTINS_FILES)) \
+		$(addprefix $(SRC_DIR)/env/, $(ENV_FILES)) \
+		$(addprefix $(SRC_DIR)/errors/, $(ERRORS_FILES)) \
+		$(addprefix $(SRC_DIR)/execute/, $(EXECUTE_FILES)) \
+		$(addprefix $(SRC_DIR)/expansion/, $(EXPANSION_FILES)) \
+		$(addprefix $(SRC_DIR)/free/, $(FREE_FILES)) \
+		$(addprefix $(SRC_DIR)/heredoc/, $(HEREDOC_FILES)) \
+		$(addprefix $(SRC_DIR)/lexer/, $(LEXER_FILES)) \
+		$(addprefix $(SRC_DIR)/repl/, $(REPL_FILES)) \
+		$(addprefix $(SRC_DIR)/signals/, $(SIGNALS_FILES)) \
+		$(addprefix $(SRC_DIR)/syntax/, $(SYNTAX_FILES)) \
+		$(addprefix $(SRC_DIR)/wildcards/, $(WILDCARDS_FILES))
 
 OBJS := $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
-
 DEPS := $(OBJS:%.o=%.d)
 
-PARSING_TEST_SRCS :=	$(filter-out 	$(SRC_DIR)/main.c \
-										$(SRC_DIR)/signals.c \
-										$(SRC_DIR)/heredoc.c \
-										$(SRC_DIR)/execute/% \
-										$(SRC_DIR)/test_utils.c \
-						, $(SRCS)) \
-						$(wildcard $(PARSING_TEST_DIR)/*.c)
+TESTER_DIR := tester
+TESTER_REPO := git@github.com:perigoose/mish_tester
 
 all: $(NAME)
 
 bonus: all
 
 $(NAME): $(LIBFT) $(OBJS)
-	@echo "\033[1;32m[LINKING] Build $@ binary:\033[m"
-	$(CC) $(CFLAGS) $(INCLUDES) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
+	@printf "\033[1;32m[LINKING] Build %s binary\033[m\n" "$@"
+	$(CC) $(CFLAGS) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INCLUDES) -MMD -MP -c $< -o $@
 
-$(LIBFT):
-	@echo "\033[1;33mMake libft:\033[m"
-	$(MAKE) -C $(LIBFT_DIR) --silent $(if $(OPTIMIZED),OPTIMIZED=1) $(if $(DEBUG_OPTIMIZED),DEBUG_OPTIMIZED=1) $(if $(DEBUG),DEBUG=1) $(if $(SAN),SAN=1)
+$(LIBFT): FORCE
+	@printf "\033[1;33mMake libft\033[m\n"
+	$(MAKE) -C $(LIBFT_DIR) --silent $(if $(DEBUG),DEBUG=1)
 
-opti:
-	@echo "\033[1;7;36m-> [OPTIMIZED MODE] <-\033[m"
-	$(MAKE) OPTIMIZED=1
-
-debugopti:
-	@echo "\033[1;7;36m-> [DEBUG OPTIMIZED MODE] <-\033[m"
-	$(MAKE) DEBUG_OPTIMIZED=1
+FORCE:
 
 debug:
-	@echo "\033[1;7;36m-> [DEBUG MODE] <-\033[m"
+	@printf "\033[1;7;36m-> [DEBUG MODE] <-\033[m\n"
 	$(MAKE) DEBUG=1
 
-san:
-	@echo "\033[1;7;36m-> [SANITIZE MODE] <-\033[m"
-	$(MAKE) SAN=1
-
 clean:
-	@echo "\033[1;31mclean:\033[m"
-	rm -rf $(OBJ_DIR)
-	@echo "\033[1;33mclean libft:\033[m"
+	@printf "\033[1;31mclean\033[m\n"
+	$(RM) -r $(OBJ_DIR)
+	@printf "\033[1;33mclean libft\033[m\n"
 	$(MAKE) -C $(LIBFT_DIR) clean --silent
 
 fclean: clean
-	@echo "\033[1;31mfclean:\033[m"
-	rm -rf $(NAME)
-	@echo "\033[1;33mfclean libft:\033[m"
+	@printf "\033[1;31mfclean\033[m\n"
+	$(RM) -r $(NAME)
+	@printf "\033[1;33mfclean libft\033[m\n"
 	$(MAKE) -C $(LIBFT_DIR) fclean --silent
 
 re: fclean all
 
-reopti: fclean opti
-
-redebugopti: fclean debugopti
-
 redebug: fclean debug
 
-resan: fclean san
+clone_tester:
+	@git clone $(TESTER_REPO) $(TESTER_DIR)
 
-ptest: $(LIBFT) $(PARSING_TEST_SRCS)
-	@echo "\033[1;7;36m[PARSING TEST] Test lexer and AST :\033[m"
-	$(CC) $(CFLAGS) -g $(INCLUDES) $(PARSING_TEST_SRCS) $(LDFLAGS) $(LIBS) -o ptest
+test:
+	./tester/aa_tester.sh
 
-ptestclean:
-	rm -rf ptest ptest.dSYM
-
-reptest: ptestclean ptest
+fclean_tester:
+	$(RM) -r tester
 
 -include $(DEPS)
 
-.PHONY:	all bonus opti debugopti debug san clean fclean re reopti redebugopti redebug resan ptest ptestclean reptest
+.PHONY:	FORCE all bonus debug clean fclean re redebug clone_tester test fclean_tester

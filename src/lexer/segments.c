@@ -4,12 +4,13 @@ t_segment	*new_segment(char *str, t_quote_type quote_type)
 {
 	t_segment	*segment;
 
-	segment = malloc(sizeof(t_segment));
+	segment = ft_calloc(1, sizeof(t_segment));
 	if (!segment)
 		return (NULL);
-	segment->str = str;
+	segment->str = ft_strdup(str);
+	if (!segment->str)
+		return (free(segment), NULL);
 	segment->quote_type = quote_type;
-	segment->next = NULL;
 	return (segment);
 }
 
@@ -28,23 +29,18 @@ void	add_segment_back(t_segment **segments, t_segment *new)
 	last->next = new;
 }
 
-// TODO: if !segments won't happen (depends on error handling upstream),
-// 		 let's re-simplify the function
 char	*join_segments(t_segment *segments)
 {
-	char	*result;
-	char	*tmp;
+	char	*res;
 
 	if (!segments)
 		return (ft_strdup(""));
-	result = ft_strdup(segments->str);
+	res = ft_strdup(segments->str);
 	segments = segments->next;
 	while (segments)
 	{
-		tmp = ft_strjoin(result, segments->str);
-		free(result);
-		result = tmp;
+		res = ft_strjoinfree(res, segments->str, S1);
 		segments = segments->next;
 	}
-	return (result);
+	return (res);
 }

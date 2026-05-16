@@ -2,7 +2,7 @@
 
 int	my_pwd(void)
 {
-	char	cwd[4096];
+	char	cwd[PATH_MAX];
 
 	if (getcwd(cwd, sizeof(cwd)) == NULL)
 	{

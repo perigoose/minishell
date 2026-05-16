@@ -1,6 +1,6 @@
 #include "minishell.h"
 
-static int	count_argv(char **argv)
+static int	cnt_argv(char **argv)
 {
 	int	len;
 
@@ -14,17 +14,13 @@ static t_segment	*dup_segments(t_segment *src)
 {
 	t_segment	*head;
 	t_segment	*new;
-	char		*str_dup;
 
 	head = NULL;
 	while (src)
 	{
-		str_dup = ft_strdup(src->str);
-		if (!str_dup)
-			return (free_segments(head), NULL);
-		new = new_segment(str_dup, src->quote_type);
+		new = new_segment(src->str, src->quote_type);
 		if (!new)
-			return (free(str_dup), free_segments(head), NULL);
+			return (free_segments(head), NULL);
 		add_segment_back(&head, new);
 		src = src->next;
 	}
@@ -49,16 +45,14 @@ static int	grow_cmd_argv(t_cmd *cmd, int len, t_token *token)
 
 	if (!alloc_new_arrays(len, &new_argv, &new_segs))
 		return (0);
-	if (len > 0)
-	{
-		ft_memcpy(new_argv, cmd->argv, len * sizeof(char *));
-		ft_memcpy(new_segs, cmd->seg_array, len * sizeof(t_segment *));
-	}
+	ft_memcpy(new_argv, cmd->argv, len * sizeof(char *));
+	ft_memcpy(new_segs, cmd->seg_array, len * sizeof(t_segment *));
 	new_argv[len] = ft_strdup(token->content);
+	if (!new_argv[len])
+		return (free(new_argv), free(new_segs), 0);
 	new_segs[len] = dup_segments(token->segments);
-	if (!new_argv[len] || !new_segs[len])
-		return (free(new_argv[len]), free_segments(new_segs[len]),
-			free(new_argv), free(new_segs), 0);
+	if (!new_segs[len])
+		return (free(new_argv[len]), free(new_argv), free(new_segs), 0);
 	new_argv[len + 1] = NULL;
 	new_segs[len + 1] = NULL;
 	free(cmd->argv);
@@ -72,7 +66,7 @@ int	add_word_to_cmd(t_cmd *cmd, t_token **token)
 {
 	int	len;
 
-	len = count_argv(cmd->argv);
+	len = cnt_argv(cmd->argv);
 	if (!grow_cmd_argv(cmd, len, *token))
 		return (0);
 	*token = (*token)->next;

@@ -1,26 +1,10 @@
 #include "minishell.h"
 
-static int	collect_cmds(t_node *node, t_list **cmds)
-{
-	t_list	*new;
-
-	if (!node)
-		return (1);
-	if (node->type == NODE_PIPE)
-	{
-		collect_cmds(node->left, cmds);
-		collect_cmds(node->right, cmds);
-	}
-	if (node->type == NODE_CMD)
-	{
-		new = ft_lstnew(node->cmd);
-		if (!new)
-			return (0);
-		ft_lstadd_back(cmds, new);
-	}
-	return (1);
-}
-
+// Cleanup of parent fds (if pipe or fork fails)
+// -> read fd closed
+// -> SIGPIPE
+// -> kills upstream children, if they try to write again
+// -> or we wait for their death, if they don't
 static void	cleanup_pipe_fds(int prev_read, int *fd, int has_pipe)
 {
 	if (prev_read != -1)
@@ -32,63 +16,81 @@ static void	cleanup_pipe_fds(int prev_read, int *fd, int has_pipe)
 	}
 }
 
-static int	fork_pipe_cmd(t_list *cmds, int *prev_read, int *fd, t_sh *sh)
+static int	fork_pipe_cmd(t_pipe_ctx *ctx, t_sh *sh)
 {
 	pid_t	pid;
 
-	if (cmds->next && pipe(fd) == -1)
+	if (ctx->cmd->next && pipe(ctx->fd) == -1)
 	{
-		cleanup_pipe_fds(*prev_read, NULL, 0);
+		cleanup_pipe_fds(ctx->prev_read, NULL, 0);
 		return (err_perror("pipe", sh), -1);
 	}
 	pid = fork();
 	if (pid == -1)
 	{
-		cleanup_pipe_fds(*prev_read, fd, cmds->next != NULL);
+		cleanup_pipe_fds(ctx->prev_read, ctx->fd, ctx->cmd->next != NULL);
 		return (err_perror("fork", sh), -1);
 	}
 	if (pid == 0)
-		exec_pipe_child(*prev_read, cmds, fd, sh);
-	if (*prev_read != -1)
-		close(*prev_read);
-	if (cmds->next)
+		exec_pipe_child(ctx, sh);
+	if (ctx->prev_read != -1)
+		close(ctx->prev_read);
+	if (ctx->cmd->next)
 	{
-		close(fd[1]);
-		*prev_read = fd[0];
+		close(ctx->fd[1]);
+		ctx->prev_read = ctx->fd[0];
 	}
 	return (pid);
 }
 
-int	exec_pipeline(t_node *node, t_sh *sh)
+static pid_t	fork_all_cmds(t_list *cmds, t_sh *sh)
 {
-	t_list	*head;
-	t_list	*cmds;
-	int		prev_read;
-	pid_t	last_pid;
-	int		fd[2];
-	int		status;
+	t_pipe_ctx	ctx;
+	pid_t		last_pid;
 
-	head = NULL;
-	prev_read = -1;
+	ctx.head = cmds;
+	ctx.prev_read = -1;
+	ctx.cmd = cmds;
 	last_pid = -1;
-	if (!collect_cmds(node, &head))
+	while (ctx.cmd)
 	{
-		ft_lstclear(&head, NULL);
-		return (err_perror("collect_cmds", sh));
-	}
-	cmds = head;
-	sig_sigint_ignore();
-	while (cmds)
-	{
-		last_pid = fork_pipe_cmd(cmds, &prev_read, fd, sh);
+		last_pid = fork_pipe_cmd(&ctx, sh);
 		if (last_pid == -1)
-			return (ft_lstclear(&head, NULL), 1);
-		cmds = cmds->next;
+			return (last_pid);
+		ctx.cmd = ctx.cmd->next;
 	}
-	ft_lstclear(&head, NULL);
-	waitpid(last_pid, &status, 0);
-	while (wait(NULL) > 0)
-		continue ;
+	return (last_pid);
+}
+
+static int	wait_pipeline(pid_t last_pid)
+{
+	int	status;
+	int	tmp;
+	int	sigint_received;
+
+	status = 0;
+	sigint_received = 0;
+	if (last_pid != -1)
+		waitpid(last_pid, &status, 0);
+	while (wait(&tmp) > 0)
+		if (WIFSIGNALED(tmp) && WTERMSIG(tmp) == SIGINT)
+			sigint_received = 1;
+	if (sigint_received && !WIFSIGNALED(status))
+		ft_putstr_fd("\n", 2);
 	sig_setup_parent_signals();
 	return (handle_child_status(status));
+}
+
+int	exec_pipeline(t_node *node, t_sh *sh)
+{
+	t_list	*cmds;
+	pid_t	last_pid;
+
+	cmds = NULL;
+	if (!flatten_pipeline_to_list(node, &cmds))
+		return (ft_lstclear(&cmds, NULL), err_perror("collect_cmds", sh));
+	sig_sigint_ignore();
+	last_pid = fork_all_cmds(cmds, sh);
+	ft_lstclear(&cmds, NULL);
+	return (wait_pipeline(last_pid));
 }

@@ -14,7 +14,7 @@ static t_redir	*new_redir(t_token *token)
 {
 	t_redir	*redir;
 
-	redir = malloc(sizeof(t_redir));
+	redir = ft_calloc(1, sizeof(t_redir));
 	if (!redir)
 		return (NULL);
 	redir->type = token->type;
@@ -22,9 +22,8 @@ static t_redir	*new_redir(t_token *token)
 	redir->file = ft_strdup(token->next->content);
 	if (!redir->file)
 		return (free(redir), NULL);
-	redir->heredoc_fd = -1;
+	redir->hdc_fd = -1;
 	redir->is_eof_quoted = is_quoted(token->next->segments);
-	redir->next = NULL;
 	return (redir);
 }
 

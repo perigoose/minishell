@@ -1,9 +1,5 @@
 #include "minishell.h"
 
-// Valid identifiers are:
-// "foo"
-// "foo=bar"
-// "foo="
 int	is_valid_identifier(char *str)
 {
 	if (!str || !*str)

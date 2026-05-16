@@ -1,12 +1,28 @@
 #include "minishell.h"
 
+int	try_unsupported_fd(char **line, t_token *token)
+{
+	int	n;
+
+	n = 0;
+	while (ft_isdigit((*line)[n]))
+		n++;
+	if (n == 0 || ((*line)[n] != '<' && (*line)[n] != '>'))
+		return (0);
+	if (n == 1 && (**line - '0') <= 2)
+		return (0);
+	token->type = INVALID;
+	token->content = ft_substr(*line, 0, n);
+	*line += n;
+	return (token->content != NULL);
+}
+
 int	try_heredoc(char **line, t_token *token)
 {
 	if (ft_isdigit(**line) && *(*line + 1) == '<' && *(*line + 2) == '<')
 	{
 		token->type = HEREDOC;
 		token->content = ft_strdup("<<");
-		// TODO: check value validity here or later (?)
 		token->fd = **line - '0';
 		*line += 3;
 		return (1);
@@ -15,8 +31,6 @@ int	try_heredoc(char **line, t_token *token)
 	{
 		token->type = HEREDOC;
 		token->content = ft_strdup("<<");
-		// peut-etre que je devrais definir le fd ici aussi pour la simplicite ?
-		// mais je crois que non dans le code on a besoin de savoir qui n'avait pas de fd indique
 		*line += 2;
 		return (1);
 	}
@@ -29,7 +43,6 @@ int	try_redir_in(char **line, t_token *token)
 	{
 		token->type = REDIR_IN;
 		token->content = ft_strdup("<");
-		// TODO: check value validity here or later (?)
 		token->fd = **line - '0';
 		*line += 2;
 		return (1);
@@ -50,7 +63,6 @@ int	try_append(char **line, t_token *token)
 	{
 		token->type = APPEND;
 		token->content = ft_strdup(">>");
-		// TODO: check value validity here or later (?)
 		token->fd = **line - '0';
 		*line += 3;
 		return (1);
@@ -71,7 +83,6 @@ int	try_redir_out(char **line, t_token *token)
 	{
 		token->type = REDIR_OUT;
 		token->content = ft_strdup(">");
-		// TODO: check value validity here or later (?)
 		token->fd = **line - '0';
 		*line += 2;
 		return (1);

@@ -1,13 +1,12 @@
 #include "minishell.h"
 
-// Creates an array of t_env, in order to sort keys more easily
-// Includes variables with NULL value
-static t_env	**build_array(t_env *env, int count)
+// Creates array from t_env to sort keys more easily (including NULL values)
+static t_env	**build_array(t_env *env, int cnt)
 {
 	t_env	**array;
 	int		i;
 
-	array = malloc(sizeof(t_env *) * count);
+	array = malloc(sizeof(t_env *) * cnt);
 	if (!array)
 		return (NULL);
 	i = 0;
@@ -20,17 +19,17 @@ static t_env	**build_array(t_env *env, int count)
 	return (array);
 }
 
-static void	sort_array(t_env **arr, int count)
+static void	sort_array(t_env **arr, int cnt)
 {
 	int		i;
 	int		j;
 	t_env	*tmp;
 
 	i = 0;
-	while (i <= count - 2)
+	while (i <= cnt - 2)
 	{
 		j = i + 1;
-		while (j <= count - 1)
+		while (j <= cnt - 1)
 		{
 			if (ft_strcmp(arr[i]->key, arr[j]->key) > 0)
 			{
@@ -55,16 +54,16 @@ static void	print_var(t_env *var)
 int	print_export(t_sh *sh)
 {
 	t_env	**arr;
-	int		count;
+	int		cnt;
 	int		i;
 
-	count = count_exported_env_var(sh->env);
-	arr = build_array(sh->env, count);
+	cnt = cnt_exported_env_var(sh->env, 1);
+	arr = build_array(sh->env, cnt);
 	if (!arr)
 		return (err_perror("export", sh));
-	sort_array(arr, count);
+	sort_array(arr, cnt);
 	i = -1;
-	while (++i < count)
+	while (++i < cnt)
 		print_var(arr[i]);
 	free(arr);
 	return (0);
