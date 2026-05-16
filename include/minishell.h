@@ -333,6 +333,7 @@ int			exec_pipeline(t_node *node, t_sh *sh);
 // executor_child.c
 void		child_exit(char *path, char **envp, t_sh *sh, int status);
 void		executor_child(t_cmd *cmd, t_sh *sh);
+void		close_inherited_fds(t_sh *sh);
 
 // path_resolve.c
 char		*resolve_path(char *cmd, t_env *env);
@@ -449,6 +450,7 @@ int			init_shell(t_sh *sh, char **envp);
 // actions.c
 void		sig_sigint_ignore(void);
 void		sig_sigquit_ignore(void);
+void		sig_sigpipe_ignore(void);
 void		sig_sigint_default(void);
 void		sig_sigquit_default(void);
 

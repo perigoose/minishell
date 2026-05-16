@@ -32,6 +32,16 @@ void	sig_sigquit_ignore(void)
 	sigaction(SIGQUIT, &sa, NULL);
 }
 
+void	sig_sigpipe_ignore(void)
+{
+	struct sigaction	sa;
+
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = 0;
+	sa.sa_handler = SIG_IGN;
+	sigaction(SIGPIPE, &sa, NULL);
+}
+
 void	sig_sigint_default(void)
 {
 	struct sigaction	sa;

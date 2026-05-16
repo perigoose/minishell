@@ -20,8 +20,18 @@ void	child_exit(char *path, char **envp, t_sh *sh, int status)
 	exit(status);
 }
 
+void	close_inherited_fds(t_sh *sh)
+{
+	if (sh->saved_stdin >= 0)
+	{
+		close(sh->saved_stdin);
+		sh->saved_stdin = -1;
+	}
+}
+
 static void	setup_child_exec(t_cmd *cmd, t_sh *sh)
 {
+	close_inherited_fds(sh);
 	get_next_line(-1);
 	sig_setup_child_signals();
 	if (!handle_redirections(cmd->redirs, sh))

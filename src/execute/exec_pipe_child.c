@@ -12,6 +12,29 @@
 
 #include "minishell.h"
 
+static void	close_other_heredocs(t_list *cmds, t_list *current)
+{
+	t_redir	*redir;
+
+	while (cmds)
+	{
+		if (cmds != current)
+		{
+			redir = ((t_cmd *)cmds->content)->redirs;
+			while (redir)
+			{
+				if (redir->type == HEREDOC && redir->hdc_fd >= 0)
+				{
+					close(redir->hdc_fd);
+					redir->hdc_fd = 1;
+				}
+				redir = redir->next;
+			}
+		}
+		cmds = cmds ->next;
+	}
+}
+
 static int	setup_pipe_fds(int prev_read, int *fd, int has_next)
 {
 	if (prev_read != -1)
@@ -50,6 +73,7 @@ static void	dispatch_pipe_cmd(t_cmd *cmd, t_sh *sh)
 	{
 		if (!apply_assigns_to_env(&sh->env, cmd->assigns, 0))
 			child_exit(NULL, NULL, sh, err_perror("pipe", sh));
+		sig_sigpipe_ignore();
 		status = exec_builtin_parent(cmd, sh);
 		child_exit(NULL, NULL, sh, status);
 	}
@@ -62,6 +86,8 @@ void	exec_pipe_child(t_pipe_ctx *ctx, t_sh *sh)
 {
 	t_cmd	*target;
 
+	close_inherited_fds(sh);
+	close_other_heredocs(ctx->head, ctx->cmd);
 	sig_setup_child_signals();
 	if (!setup_pipe_fds(ctx->prev_read, ctx->fd, ctx->cmd->next != NULL))
 		exit(err_perror("dup2", sh));

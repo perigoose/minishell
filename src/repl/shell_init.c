@@ -43,5 +43,6 @@ int	init_shell(t_sh *sh, char **envp)
 		return (0);
 	sh->is_running = 1;
 	sh->is_interactive = isatty(STDIN_FILENO);
+	sh->saved_stdin = -1;
 	return (1);
 }

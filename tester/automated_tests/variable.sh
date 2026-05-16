@@ -67,7 +67,7 @@ a=1 <"$MISH_DIR/Makefile" b=2 cat | echo "$a" "$b"
 #------------------------------------------------------------------------------------------------------------------------------------------
 # Prefix overrides exported var for child process
 export a=old
-a=new env | grep a=
+a=new env | grep "^a="
 #------------------------------------------------------------------------------------------------------------------------------------------
 # Prefix before export: export sees the temp var, but parent shell does not keep it
 printf "export 1: "
@@ -268,22 +268,22 @@ echo $?
 # Local var not visible in subshell
 a=hello
 echo 'echo $a' | $0
-env | grep a= | $0
+env | grep "^a=" | $0
 #------------------------------------------------------------------------------------------------------------------------------------------
 # Exported var visible in subshell
 export a=hello
 echo 'echo $a' | $0
-echo 'env | grep a=' | $0
+echo 'env | grep "^a="' | $0
 #------------------------------------------------------------------------------------------------------------------------------------------
 # Exported empty var
 export a=
 echo 'echo $a' | $0
-echo 'env | grep a=' | $0
+echo 'env | grep "^a="' | $0
 #------------------------------------------------------------------------------------------------------------------------------------------
 # a=b=1: $a is the string "b=1", not a nested assignment
 a=b=1
 echo $a
-echo 'export $a' | $0 | grep "a="
+echo 'export $a' | $0 | grep "^a="
 #------------------------------------------------------------------------------------------------------------------------------------------
 # SHLVL increments in subshell
 echo $SHLVL

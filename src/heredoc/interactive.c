@@ -25,7 +25,7 @@ static void	hdc_child(t_hdc_ctx *ctx, t_sh *sh)
 
 	close(ctx->rfd);
 	close(ctx->cnt_fd[0]);
-	close(sh->saved_stdin);
+	close_inherited_fds(sh);
 	start_line = sh->line_nb;
 	status = read_hdc(ctx->redir, ctx->wfd, sh, read_hdc_line_interactive);
 	cnt_lines = sh->line_nb - start_line;
