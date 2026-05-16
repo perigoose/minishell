@@ -1,19 +1,18 @@
 *This project has been created as part of the 42 curriculum by lrussier.*
 
-# Minishell
+# Minishell (a.k.a. mish)
 
-A.k.a `mish`.
 A small POSIX-ish shell in C.
 Tested against `bash 5.3`.
 
 ## Description
 
-42 project: reimplement a subset of `bash`. The goal is to get hands-on with
+**42 project:** reimplement a subset of `bash`. The goal is to get hands-on with
 the full pipeline of an interpreted language (lex, parse, expand, execute)
 and the Unix primitives a shell relies on (`fork`, `execve`, `pipe`, `dup2`,
 signals).
 
-Supported:
+**Supported:**
   - pipes,
   - redirections (`<`, `>`, `>>`, `<<`, can be prepended by 0, 1 or 2),
   - variable expansion,
@@ -45,13 +44,12 @@ mish
 
 # or if you have not setup the symlink
 ./minishell
-
 ```
 
 ### Tests
 
-- Automated: `./tester/aa_tester.sh`
-- Manual : `tester/manual_tests/*`
+**Automated:** `./tester/aa_tester.sh`
+**Manual :** `tester/manual_tests/signals.sh`
 
 ```sh
 # Clone and launch automated tester
@@ -73,14 +71,14 @@ make clone_tester
 | Stage    | Directory        | Role                                                           |
 |----------|------------------|----------------------------------------------------------------|
 | Lexer    | `src/lexer/`     | Tokenize raw input. Quote and segment aware.                   |
-| AST      | `src/ast/`       | Pratt parser. Tree of `PIPE` / `AND` / `OR` / `CMD` nodes.     |
+| AST      | `src/ast/`       | AST parser. Tree of `PIPE` / `AND` / `OR` / `CMD` nodes.       |
 | Expander | `src/expansion/` | `$VAR` resolution, splitting, wildcards.                       |
 | Executor | `src/execute/`   | Walk AST, fork for externals/pipelines, wire pipes and redirs. |
 
 ```sh
 # tree -L1 src/
 src
-├── ast         # Pratt parser, tree of PIPE/AND/OR/CMD nodes
+├── ast         # AST parser, build tree of PIPE/AND/OR/CMD nodes
 ├── builtins    # cd, echo, env, exit, export, pwd, unset
 ├── env         # environment storage, envp rebuild for execve
 ├── errors      # centralized error reporting
@@ -110,18 +108,19 @@ the builtin. Prefix assignments work correctly in pipes and for externals.
 
 ### Not implemented
 
-- `bash -c` and script mode
+- `bash -c` and script mode (but there is a non-interactive mode, you can pipe stuff into mish)
 - Positional parameters (`$1`, `$2`, ...)
 - Special variables `$$` and `$_`
 - IFS-based word splitting
 - Aliases and `.mishrc`
-- `pipefail` and `noclobber`
+- `pipefail`
+- `noclobber`
 - `<<-` heredoc (tab stripping)
 - Symlink-aware `cd` (no `lstat` logic)
+- Subshells
 
 ### Behavior differences vs. bash
 
-- `SHLVL` is unclamped (bash clamps at `INT_MAX` then resets)
 - Unclosed quotes / parentheses are not detected pre-execution
 - `&`, `;`, `\` are rejected at the lexer level
 - Parentheses can only group `||` / `&&`, anything else is rejected
@@ -129,7 +128,7 @@ the builtin. Prefix assignments work correctly in pipes and for externals.
 
 ### Untested under resource exhaustion
 
-- Low fd budget (`ulimit -n`)
+- Low fd budget (`ulimit -n 15`)
 - Allocation failures (e.g. `LD_PRELOAD`'d failing `malloc`)
 
 ## Resources
@@ -138,10 +137,10 @@ the builtin. Prefix assignments work correctly in pipes and for externals.
 
 - [Bash Manual](https://www.gnu.org/software/bash/manual/html_node/index.html)
 - [POSIX: shell command language](https://pubs.opengroup.org/onlinepubs/9799919799/)
-- [A minishell guide](https://harm-smits.github.io/42docs/projects/minishell)
+- [Bash features](https://www.gnu.org/software/bash/manual/html_node/index.html#SEC_Contents)
 - [Abstract Syntax Tree](https://keleshev.com/abstract-syntax-tree-an-example-in-c/)
 - [Simple but Powerful Pratt Parsing](https://matklad.github.io/2020/04/13/simple-but-powerful-pratt-parsing#From-Precedence-to-Binding-Power)
-- [Bash features](https://www.gnu.org/software/bash/manual/html_node/index.html#SEC_Contents)
+- [A minishell guide](https://harm-smits.github.io/42docs/projects/minishell)
 
 ### Videos
 
@@ -155,5 +154,7 @@ the builtin. Prefix assignments work correctly in pipes and for externals.
 
 ### AI use
 
-Used a LLM chat for design discussion (parser, expansion ordering), bash behavior cross-checks,
-debugging signal/fd issues, and drafting this README. No code copy-pasted; suggestions reviewed and rewritten.
+Used a LLM chat as a tutor for:
+  - design discussions (general project structure, lexer, parser),
+  - debugging some complex issues (signals, fd, leaks, heredocs, wildcards..)
+  - learning about best practices and have a more resilient code

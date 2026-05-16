@@ -1,7 +1,0 @@
-{
-	readline_lib
-	Memcheck:Leak
-	match-leak-kinds: all
-	...
-	obj:*/libreadline.so*
-}
