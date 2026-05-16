@@ -8,5 +8,4 @@
 - [ ] Manual tests
 - [ ] Norminette
 - [ ] Read eval
-- [ ] Tests manuels en interactif
 - [ ] Pass tester on macOS && linux

@@ -29,6 +29,9 @@ SRCS := $(shell find $(SRC_DIR) -type f -name '*.c')
 OBJS := $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 DEPS := $(OBJS:%.o=%.d)
 
+TESTER_DIR := tester
+TESTER_REPO := git@github.com:lucas-russier1/mish_tester
+
 all: $(NAME)
 
 bonus: all
@@ -65,6 +68,15 @@ re: fclean all
 
 redebug: fclean debug
 
+clone_tester:
+	@git clone $(TESTER_REPO) $(TESTER_DIR)
+
+test:
+	./tester/aa_tester.sh
+
+fclean_tester:
+	rm -rf tester
+
 -include $(DEPS)
 
-.PHONY:	all bonus debug clean fclean re redebug
+.PHONY:	all bonus debug clean fclean re redebug clone_tester test fclean_tester
