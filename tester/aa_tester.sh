@@ -44,15 +44,15 @@ if [[ $1 ]]; then
 else
 	test_lists=(
 		"$TESTER_DIR/automated_tests/and_or.sh"
+		"$TESTER_DIR/automated_tests/builtin_cd_pwd.sh"
 		"$TESTER_DIR/automated_tests/builtin_echo.sh"
 		"$TESTER_DIR/automated_tests/builtin_exit.sh"
-		"$TESTER_DIR/automated_tests/builtin_other.sh"
-		"$TESTER_DIR/automated_tests/env.sh"
 		"$TESTER_DIR/automated_tests/extra.sh"
 		"$TESTER_DIR/automated_tests/heredoc.sh"
 		"$TESTER_DIR/automated_tests/pipe.sh"
 		"$TESTER_DIR/automated_tests/redir.sh"
 		"$TESTER_DIR/automated_tests/syntax.sh"
+		"$TESTER_DIR/automated_tests/variable.sh"
 		"$TESTER_DIR/automated_tests/wildcard.sh"
 	)
 fi
