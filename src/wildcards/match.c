@@ -16,7 +16,7 @@ static int	cmp_filenames(const char *s1, const char *s2)
 {
 	while (*s1 && *s2)
 	{
-		if (WILCARD_CASE_SENSITIVE)
+		if (WILDCARD_CASE_SENSITIVE)
 		{
 			if (*s1 != *s2)
 				break ;
@@ -29,7 +29,7 @@ static int	cmp_filenames(const char *s1, const char *s2)
 		s1++;
 		s2++;
 	}
-	if (WILCARD_CASE_SENSITIVE)
+	if (WILDCARD_CASE_SENSITIVE)
 		return ((unsigned char)*s1 - (unsigned char) *s2);
 	return ((unsigned char)ft_tolower(*s1) - (unsigned char)ft_tolower(*s2));
 }

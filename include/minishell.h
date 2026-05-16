@@ -35,12 +35,11 @@
 
 # define LLONG_MAX	9223372036854775807LL
 # define BUF_SIZE	4096
+# define WILDCARD_CASE_SENSITIVE 0
 # ifdef __APPLE__
 #  define PATH_MAX 	1024
-#  define WILCARD_CASE_SENSITIVE 0
 # elif __linux__
 #  define PATH_MAX 	4096
-#  define WILCARD_CASE_SENSITIVE 1
 # else
 #  error "Unsupported OS"
 # endif

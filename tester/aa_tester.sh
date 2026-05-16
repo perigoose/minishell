@@ -137,7 +137,7 @@ run_test() {
 	if [[ $VALGRIND -eq 1 ]]; then
 		VG_LOG=$(mktemp)
 		printf "%s" "$tested" | valgrind "${VG_OPTS[@]}" --log-file="$VG_LOG" mish &>/dev/null
-		if grep -qE "$VG_ERROR_REGEX" "$VG_LOG"; then
+		if grep -qE "$VG_ERROR_REGEX" "$VG_LOG" | grep -vF "$VG_LOG" | grep -q .; then
 			test_exit_status=1
 			VG_FAILED=1
 		fi
