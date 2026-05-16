@@ -58,6 +58,7 @@ void	shell_repl(t_sh *sh)
 
 	while (sh->is_running)
 	{
+		update_exit_status_with_signal(sh);
 		if (sh->is_interactive)
 			line = read_line_interactive(sh);
 		else
@@ -76,6 +77,5 @@ void	shell_repl(t_sh *sh)
 		}
 		else
 			free(line);
-		update_exit_status_with_signal(sh);
 	}
 }

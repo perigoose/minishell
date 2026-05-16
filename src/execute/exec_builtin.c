@@ -66,7 +66,6 @@ static void	restore_redirected_fds(int saved[3])
 	i = 0;
 	while (i < 3)
 	{
-		// printf("restore fd[%d]=%d\n", i, saved[i]);
 		if (saved[i] != -1)
 		{
 			dup2(saved[i], i);

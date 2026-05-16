@@ -137,7 +137,7 @@ run_test() {
 	if [[ $VALGRIND -eq 1 ]]; then
 		VG_LOG=$(mktemp)
 		printf "%s" "$tested" | valgrind "${VG_OPTS[@]}" --log-file="$VG_LOG" mish &>/dev/null
-		if grep -qE "$VG_ERROR_REGEX" "$VG_LOG" | grep -vF "$VG_LOG" | grep -q .; then
+		if grep -E "$VG_ERROR_REGEX" "$VG_LOG" | grep -vqF "$VG_LOG"; then
 			test_exit_status=1
 			VG_FAILED=1
 		fi
@@ -165,9 +165,9 @@ run_test() {
 	if [[ "$OUTFILES_DIFF" ]]; then
 		printf "%s\n" "$OUTFILES_DIFF\n"
 		printf "\033[31mMISH outfiles:\n"
-		cat "$TESTER_DIR/outfiles_mish/*"
+		cat "$TESTER_DIR/outfiles_mish/"*
 		printf "\033[32mBASH outfiles:\n"
-		cat "$TESTER_DIR/outfiles_bash/*"
+		cat "$TESTER_DIR/outfiles_bash/"*
 	fi
 
 	if [[ "$MISH_ERROR_MSG" || "$BASH_ERROR_MSG" ]]; then

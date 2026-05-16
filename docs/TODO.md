@@ -12,30 +12,8 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# Variables
-
-- [ ] expand_raw (variables_expansion.c) : remplacer la boucle malloc/join/free
-  par un accumulateur (buffer dynamique) ou un ft_strjoin_char dans libft.
-  Actuellement : 1 malloc + 2 strjoin + 2 free par caractere de la string.
-- [ ] Commandes et variable sur la meme ligne?
-- [ ] a=1 b=2 cmd -> in cmd environment, disappear after, but are not expanded (it's done before)!
-- [ ] a=1 b=2 -> In parent environment (but not yet exported)
-- [ ] `a="1 2 3"; printf '<%s>\n' $a` except with `"$a"`, does not work
-- [ ] Test assignment and command on a same line (w/ and w/o export)
-- [ ] `_` shows up when we do `export` but it does not in bash
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-# Builtins
-
-- [ ] Review
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
 # Signals
 
-- [x] Heredoc: Signal should use sigaction
-- [x] ^D after signal
 - [ ] SA_RESTART or 0 ?
 - [ ] Illegal macros to remove?
 - [ ] ^C: line number not updated
@@ -43,7 +21,6 @@
 - [ ] ^C on sleep 10 gives a double prompt
         -> not anymore apparently (because of illegal macros?)
         -> fork not closed? (https://42born2code.slack.com/archives/CMX2R5JSW/p1681215508224769)
-- [ ] Could do: print process group when doing SIGQUIT
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -54,17 +31,13 @@
 - [ ] Harmonize error messages and make sure they're propagated properly (some are not very descriptive)
 - [ ] Harmonize all names: functions, types, files, tok, seg, singular/plural, order of args in funcs... and make sure function declarations are identical to definitions
 - [ ] Harmonize exit codes in error functions (0, exit code...)
-- [ ] Tester dup/pipe/open/fork en mettant ulimit -n 20 par exemple
-- [ ] Tester avec un malloc qui randomly fail (ou allocateur hook LD_PRELOAD ou en allouant des TB)
 - [ ] There are many if checks for !var, !*var... Some are probably redundant and to remove
-- [ ] add_word_to_cmd/grow_arrays (ast/words.c) : algorithme O(n²).
-        Chaque ajout de mot realloc tout. Utiliser un dynamic array avec capacite doublante pour passer en O(n).
-        Pas critique tant que les commandes sont courtes.
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Tester
 
+- [ ] Repasser un coup de misht -v
 - [ ] Redirections: more w/o commands, edge cases
 - [ ] Big heredoc on our tempfile (pipe could only do 64 Ko)
 - [ ] Tests with literal character '\n'
@@ -79,31 +52,9 @@
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-# To review
-
-- [ ] Volatile sig_atomic_t
-- [ ] Comprendre pourquoi on utilise readline (et pas GNL?)
-- [ ] A-t-on vraiment besoin de content ET segments?
-- [ ] Ordre lexing des tokens (notamment une pipeline)
-- [ ] All AST logic
-- [ ] Env logic
-- [ ] Execute, especially pipe (with the fd table)
-- [ ] Variable expansions
-- [ ] Wildcards (and little wildcards.md text)
-- [ ] Redirs
-- [ ] Heredocs
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
-# Could do
-
-- [ ] Symbolic links (cf. lstat)
-- [ ] In env, bash shows `\E` and mish shows `^[` in variables like LESSTERMCAP
-
---------------------------------------------------------------------------------------------------------------------------------------------
-
 # Won't do (add to README)
 
+- word splitting based on IFS (a="1 2 3" prints on multiple line)
 - `bash -c`
 - Script mode
 - Positional parameters ($1...)
@@ -114,3 +65,7 @@
 - Noclobber redirections
 - SHLVL becomes negative if it is INT_MAX in the parent shell
 - cat <<-EOF (ignores tabs)
+- Tester dup/pipe/open/fork en mettant ulimit -n 20 par exemple
+- Tester avec un malloc qui randomly fail (ou allocateur hook LD_PRELOAD ou en allouant des TB)
+- Could do: print process group when doing SIGQUIT
+- Symbolic links (cf. lstat)

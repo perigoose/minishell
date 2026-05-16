@@ -48,7 +48,6 @@ static void	remove_argv_at(t_cmd *cmd, int i)
 	cmd->seg_array[i] = NULL;
 }
 
-// TODO: check how and why $doesnotexist vs. "$doesnotexist" works
 // Replace argv[i] with its expanded value; remove if empty and unquoted
 static int	expand_argv_at(t_cmd *cmd, int *i, t_sh *sh)
 {
@@ -69,7 +68,6 @@ static int	expand_argv_at(t_cmd *cmd, int *i, t_sh *sh)
 	return (1);
 }
 
-// TODO: Check: 1st protection seems to be needed for redirs without commands
 // Encode quoted stars, expand each argv entry, then expand wildcards
 int	expand_argv(t_cmd *cmd, t_sh *sh)
 {

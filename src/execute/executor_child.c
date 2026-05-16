@@ -23,6 +23,7 @@ void	child_exit(char *path, char **envp, t_sh *sh, int status)
 static void	setup_child_exec(t_cmd *cmd, t_sh *sh)
 {
 	get_next_line(-1);
+	sig_setup_child_signals();
 	if (!handle_redirections(cmd->redirs, sh))
 		child_exit(NULL, NULL, sh, 1);
 	if (!apply_assigns_to_env(&sh->env, cmd->assigns, 0))
@@ -57,7 +58,6 @@ void	executor_child(t_cmd *cmd, t_sh *sh)
 	envp = env_list_to_array(sh->env);
 	if (!envp)
 		child_exit(path, NULL, sh, err_perror("env", sh));
-	sig_setup_child_signals();
 	execve(path, cmd->argv, envp);
 	err_perror("execve", sh);
 	child_exit(path, envp, sh, 126);
