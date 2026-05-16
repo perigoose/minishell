@@ -73,4 +73,4 @@ int	check_exec_access(char *path, char *cmd, t_sh *sh)
 	if (access(path, X_OK) == -1)
 		return (err_cmd_no_permission(cmd, sh));
 	return (0);
-} 
+}
