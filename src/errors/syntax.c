@@ -52,6 +52,6 @@ int	err_syntax_unsupported_fd(t_token *token, t_sh *sh)
 int	err_syntax_missing_quote(char quote, t_sh *sh)
 {
 	print_mish_error_prefix(sh);
-    ft_dprintf(2, "unexpected EOF while looking for matching `%c'\n", quote);
+	ft_dprintf(2, "unexpected EOF while looking for matching `%c'\n", quote);
 	return (0);
 }

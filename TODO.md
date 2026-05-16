@@ -1,11 +1,11 @@
 # High-level TODO
 
 - [ ] Remove TODO and comments, cleanup
-- [ ] Remove unauthorized files
-- [ ] Makefile (explicitly mention files, pull tester)
-- [ ] README
-- [ ] Repasser un coup de misht -v (on a un souci je crois)
-- [ ] Manual tests
+- [ ] Makefile (explicitly mention files)
 - [ ] Norminette
+- [ ] README
+- [ ] Remove unauthorized files
+
 - [ ] Read eval
-- [ ] Pass tester on macOS && linux
+- [ ] misht -v (souci)
+- [ ] Manual tests
