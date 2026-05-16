@@ -1,7 +1,6 @@
 # High-level TODO
 
 - [ ] Final checks
-        - [ ] Add one-line descriptions and review everything
         - [ ] Norminette
         - [ ] Remove unauthorized files
         - [ ] Makefile (explicitly mention files, pull tester)
@@ -14,22 +13,26 @@
 
 # TODO
 
-- [ ] Fix exit
-- [ ] Last quote detection in read_quoted_segment? (else a la fin) -> tester en I, NI, heredoc
-- [ ] Harmonize error messages + make them descriptive + check propagated properly
-- [ ] Harmonize exit codes in error functions (0, exit code...)
-- [ ] Harmonize all names (func, types, files, tok, seg, sing/plur, args order in funcs
-- [ ] Make sure function declarations are identical to definitions
-- [ ] There are many if checks for !var, !*var... Some are probably redundant and to remove
+- Handle last quote detection in read_quoted_segment? (else a la fin) -> tester en I, NI, heredoc
+sh: line 1: unexpected EOF while looking for matching `''
+> '
+
+- Gived me a ONE-LINE (can't be more) comment (description / specific info) for all functions, I'll keep what I want
+- Last round of cleaning (remove dead code, stupid things, ..)
+- Harmonize error messages (maybe add "internal " or sthg to err_perrors, maybe not ?) + check error messages + check they are all propagated properly
+- Harmonize exit codes in error functions (0, exit code...)
+- Harmonize all names (func, types, files, tok, seg, sing/plur, args order in funcs
+- Make sure function declarations are identical to definitions
+- There are many if checks for !var, !*var... Some might redundant and to remove
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
 # Tester
 
-- [ ] Repasser un coup de misht -v
+- [ ] Repasser un coup de misht -v (on a un souci je crois)
+- [ ] Cleanup tester
 - [ ] Redirections: more w/o commands, edge cases
 - [ ] Big heredoc on our tempfile (pipe could only do 64 Ko)
-- [ ] Tests with literal character '\n'
 - [ ] cd (all cases)
 - [ ] Tests for line numbers (with LINENO?)
 - [ ] Est-ce qu'on teste les "pure assignments"?
@@ -37,7 +40,6 @@
 - [ ] --trace-children=yes
 - [ ] zz / zz_edge / mish_only
 - [ ] Manual tests
-- [ ] Cleanup
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
