@@ -118,3 +118,10 @@ touch a AA B bb
 echo *
 rm a AA B bb
 cd .. && rmdir temp
+#------------------------------------------------------------------------------------------------------------------------------------------
+# Edge case (wildcard with permission issues on directory, to test opendir)
+mkdir directory
+chmod -rwx directory
+echo directory/*
+ls directory/*
+rmdir directory
