@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-export MISH_DIR="$HOME/code/y42/minishell"
+export MISH_DIR="$HOME/code/42/minishell"
 export TESTER_DIR="$MISH_DIR/mish_tester"
 
 STOP_ON_FAIL=0
