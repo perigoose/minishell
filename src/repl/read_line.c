@@ -17,7 +17,7 @@ char	*read_line_interactive(t_sh *sh)
 char	*read_line_non_interactive(void)
 {
 	char	*line;
-	int		len;
+	size_t	len;
 
 	line = get_next_line(STDIN_FILENO);
 	if (!line)

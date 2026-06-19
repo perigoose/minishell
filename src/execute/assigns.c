@@ -5,7 +5,7 @@ static int	cnt_assign_prefix(char **argv)
 	int	n;
 
 	n = 0;
-	while (argv[n] && ft_strchr(argv[n], '=') && is_valid_identifier(argv[n]))
+	while (ft_isinset('=', argv[n]) && is_valid_identifier(argv[n]))
 		n++;
 	return (n);
 }

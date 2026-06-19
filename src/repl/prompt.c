@@ -4,7 +4,7 @@ static char	*get_display_path(t_sh *sh)
 {
 	char	cwd[PATH_MAX];
 	char	*home;
-	int		home_len;
+	size_t	home_len;
 
 	if (!getcwd(cwd, sizeof(cwd)))
 		ft_strlcpy(cwd, ".", sizeof(cwd));

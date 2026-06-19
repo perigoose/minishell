@@ -30,7 +30,7 @@ char	*resolve_path(char *cmd, t_env *env)
 	char	**paths;
 	char	*path;
 
-	if (ft_strchr(cmd, '/'))
+	if (ft_isinset('/', cmd))
 		return (ft_strdup(cmd));
 	path_var = get_env_var_value(env, "PATH");
 	if (!path_var)

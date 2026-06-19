@@ -27,7 +27,7 @@ int	try_heredoc(char **line, t_token *token)
 		*line += 3;
 		return (1);
 	}
-	else if (**line == '<' && *(*line + 1) == '<')
+	if (**line == '<' && *(*line + 1) == '<')
 	{
 		token->type = HEREDOC;
 		token->content = ft_strdup("<<");
@@ -47,7 +47,7 @@ int	try_redir_in(char **line, t_token *token)
 		*line += 2;
 		return (1);
 	}
-	else if (**line == '<' && *(*line + 1) != '<')
+	if (**line == '<' && *(*line + 1) != '<')
 	{
 		token->type = REDIR_IN;
 		token->content = ft_strdup("<");
@@ -67,7 +67,7 @@ int	try_append(char **line, t_token *token)
 		*line += 3;
 		return (1);
 	}
-	else if (**line == '>' && *(*line + 1) == '>')
+	if (**line == '>' && *(*line + 1) == '>')
 	{
 		token->type = APPEND;
 		token->content = ft_strdup(">>");
@@ -87,7 +87,7 @@ int	try_redir_out(char **line, t_token *token)
 		*line += 2;
 		return (1);
 	}
-	else if (**line == '>' && *(*line + 1) != '>')
+	if (**line == '>' && *(*line + 1) != '>')
 	{
 		token->type = REDIR_OUT;
 		token->content = ft_strdup(">");

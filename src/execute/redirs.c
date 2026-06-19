@@ -15,9 +15,9 @@ static int	open_redir_file(t_redir *redir)
 {
 	if (redir->type == REDIR_IN)
 		return (open(redir->file, O_RDONLY));
-	else if (redir->type == REDIR_OUT)
+	if (redir->type == REDIR_OUT)
 		return (open(redir->file, O_WRONLY | O_CREAT | O_TRUNC, 0644));
-	else if (redir->type == APPEND)
+	if (redir->type == APPEND)
 		return (open(redir->file, O_WRONLY | O_CREAT | O_APPEND, 0644));
 	return (-1);
 }

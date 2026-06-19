@@ -1,0 +1,23 @@
+CompileFlags:
+  Add:
+    - -Wall
+    - -Wextra
+    - -Werror
+    - -Iinclude
+    - -Ilibft/include
+Completion:
+  HeaderInsertion: Never
+Diagnostics:
+  ClangTidy:
+    Add:
+      - bugprone-*
+      - clang-analyzer-*
+      - performance-*
+      - readability-*
+    Remove:
+      - bugprone-easily-swappable-parameters
+      - bugprone-multi-level-implicit-pointer-conversion
+      - readability-braces-around-statements
+      - readability-identifier-length
+      - readability-magic-numbers
+      - readability-math-missing-parentheses

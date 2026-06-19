@@ -34,7 +34,7 @@ static int	lex_unquoted_segment(char **line, t_token *token)
 	t_segment	*new;
 
 	i = 0;
-	while (**line && !ft_strchr("<>|&() \t'\"", **line) && i <= BUF_SIZE - 2)
+	while (**line && !ft_isinset(**line, "<>|&() \t'\"") && i <= BUF_SIZE - 2)
 	{
 		if (**line == ';' || **line == '\\')
 		{
@@ -55,7 +55,7 @@ static int	lex_unquoted_segment(char **line, t_token *token)
 int	lex_word(char **line, t_token *token, t_sh *sh)
 {
 	token->type = WORD;
-	while (**line && !ft_strchr("<>|&() \t", **line))
+	while (**line && !ft_isinset(**line, "<>|&() \t"))
 	{
 		if (**line == '\'' || **line == '"')
 		{

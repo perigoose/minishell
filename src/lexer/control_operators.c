@@ -52,7 +52,7 @@ int	try_paren(char **line, t_token *token)
 		(*line)++;
 		return (1);
 	}
-	else if (**line == ')')
+	if (**line == ')')
 	{
 		token->type = RIGHT_PAREN;
 		token->content = ft_strdup(")");

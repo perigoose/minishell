@@ -28,9 +28,9 @@ static char	*get_cd_path(t_sh *sh, t_cmd *cmd)
 	argv = cmd->argv;
 	if (!argv[1] || (argv[1][0] == '~' && !argv[1][1] && !was_quoted(cmd, 1)))
 		return (get_home_path(sh));
-	else if (!*argv[1])
+	if (!*argv[1])
 		return (err_cd_null_directory(sh), NULL);
-	else if (argv[1][0] == '-' && !argv[1][1])
+	if (argv[1][0] == '-' && !argv[1][1])
 		return (get_old_pwd_path(sh));
 	return (argv[1]);
 }

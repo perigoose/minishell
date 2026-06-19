@@ -62,7 +62,7 @@ static int	step_pattern(char **p_pos, char **s_pos, char **p_sta, char **s_sta)
 		*s_sta = *s_pos;
 		return (1);
 	}
-	else if (*p_sta)
+	if (*p_sta)
 	{
 		*p_pos = *p_sta + 1;
 		*s_pos = ++(*s_sta);

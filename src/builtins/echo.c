@@ -1,6 +1,6 @@
 #include "minishell.h"
 
-static int	is_n(char *arg)
+static int	is_n(const char *arg)
 {
 	int	i;
 

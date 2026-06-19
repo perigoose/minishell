@@ -15,18 +15,17 @@ static int	executor_builtin(t_cmd *cmd, t_sh *sh)
 {
 	if (!ft_strcmp("cd", cmd->argv[0]))
 		return (my_cd(cmd, sh));
-	else if (!ft_strcmp("echo", cmd->argv[0]))
+	if (!ft_strcmp("echo", cmd->argv[0]))
 		return (my_echo(cmd->argv));
-	else if (!ft_strcmp("env", cmd->argv[0]))
+	if (!ft_strcmp("env", cmd->argv[0]))
 		return (my_env(sh));
-	else if (!ft_strcmp("exit", cmd->argv[0]))
+	if (!ft_strcmp("exit", cmd->argv[0]))
 		return (my_exit(cmd->argv, sh));
-	else if (!ft_strcmp("export", cmd->argv[0]))
+	if (!ft_strcmp("export", cmd->argv[0]))
 		return (my_export(cmd->argv, sh));
-	else if (!ft_strcmp("pwd", cmd->argv[0]))
+	if (!ft_strcmp("pwd", cmd->argv[0]))
 		return (my_pwd());
-	else
-		return (my_unset(cmd->argv, sh));
+	return (my_unset(cmd->argv, sh));
 }
 
 static int	save_redirected_fds(t_redir *redirs, int saved[3])
