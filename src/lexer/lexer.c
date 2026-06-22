@@ -4,9 +4,7 @@ static t_token	*new_token(void)
 {
 	t_token	*new;
 
-	new = ft_calloc(1, sizeof(t_token));
-	if (!new)
-		return (NULL);
+	new = xcalloc(1, sizeof(t_token));
 	new->type = -1;
 	new->fd = -1;
 	return (new);
@@ -39,23 +37,17 @@ static int	try_operator(char **line, t_token *token)
 		|| try_paren(line, token));
 }
 
-static int	lex_one_token(char **line, t_token **tokens, t_sh *sh)
+static void	lex_one_token(char **line, t_token **tokens)
 {
 	t_token	*new;
 
 	new = new_token();
-	if (!new)
-		return (0);
 	if (!try_unsupported_fd(line, new) && !try_operator(line, new))
-		if (!lex_word(line, new, sh))
-			return (free_tokens(new), 0);
-	if (!new->content)
-		return (free_tokens(new), 0);
+		lex_word(line, new);
 	add_token_back(tokens, new);
-	return (1);
 }
 
-int	lexer(char *line, t_token **tokens, t_sh *sh)
+void	lexer(char *line, t_token **tokens)
 {
 	*tokens = NULL;
 	while (*line)
@@ -67,8 +59,6 @@ int	lexer(char *line, t_token **tokens, t_sh *sh)
 		}
 		if (*line == '#')
 			break ;
-		if (!lex_one_token(&line, tokens, sh))
-			return (free_tokens(*tokens), *tokens = NULL, 0);
+		lex_one_token(&line, tokens);
 	}
-	return (1);
 }

@@ -4,12 +4,8 @@ t_segment	*new_segment(char *str, t_quote_type quote_type)
 {
 	t_segment	*segment;
 
-	segment = ft_calloc(1, sizeof(t_segment));
-	if (!segment)
-		return (NULL);
-	segment->str = ft_strdup(str);
-	if (!segment->str)
-		return (free(segment), NULL);
+	segment = xcalloc(1, sizeof(t_segment));
+	segment->str = xstrdup(str);
 	segment->quote_type = quote_type;
 	return (segment);
 }
@@ -34,12 +30,12 @@ char	*join_segments(t_segment *segments)
 	char	*res;
 
 	if (!segments)
-		return (ft_strdup(""));
-	res = ft_strdup(segments->str);
+		return (xstrdup(""));
+	res = xstrdup(segments->str);
 	segments = segments->next;
 	while (segments)
 	{
-		res = ft_strjoinfree(res, segments->str, S1);
+		res = xstrjoinfree(res, segments->str, S1);
 		segments = segments->next;
 	}
 	return (res);

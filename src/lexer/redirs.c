@@ -12,9 +12,9 @@ int	try_unsupported_fd(char **line, t_token *token)
 	if (n == 1 && (**line - '0') <= 2)
 		return (0);
 	token->type = INVALID;
-	token->content = ft_substr(*line, 0, n);
+	token->content = xsubstr(*line, 0, n);
 	*line += n;
-	return (token->content != NULL);
+	return (1);
 }
 
 int	try_heredoc(char **line, t_token *token)
@@ -22,7 +22,7 @@ int	try_heredoc(char **line, t_token *token)
 	if (ft_isdigit(**line) && *(*line + 1) == '<' && *(*line + 2) == '<')
 	{
 		token->type = HEREDOC;
-		token->content = ft_strdup("<<");
+		token->content = xstrdup("<<");
 		token->fd = **line - '0';
 		*line += 3;
 		return (1);
@@ -30,7 +30,7 @@ int	try_heredoc(char **line, t_token *token)
 	if (**line == '<' && *(*line + 1) == '<')
 	{
 		token->type = HEREDOC;
-		token->content = ft_strdup("<<");
+		token->content = xstrdup("<<");
 		*line += 2;
 		return (1);
 	}
@@ -42,7 +42,7 @@ int	try_redir_in(char **line, t_token *token)
 	if (ft_isdigit(**line) && *(*line + 1) == '<' && *(*line + 2) != '<')
 	{
 		token->type = REDIR_IN;
-		token->content = ft_strdup("<");
+		token->content = xstrdup("<");
 		token->fd = **line - '0';
 		*line += 2;
 		return (1);
@@ -50,7 +50,7 @@ int	try_redir_in(char **line, t_token *token)
 	if (**line == '<' && *(*line + 1) != '<')
 	{
 		token->type = REDIR_IN;
-		token->content = ft_strdup("<");
+		token->content = xstrdup("<");
 		(*line)++;
 		return (1);
 	}
@@ -62,7 +62,7 @@ int	try_append(char **line, t_token *token)
 	if (ft_isdigit(**line) && *(*line + 1) == '>' && *(*line + 2) == '>')
 	{
 		token->type = APPEND;
-		token->content = ft_strdup(">>");
+		token->content = xstrdup(">>");
 		token->fd = **line - '0';
 		*line += 3;
 		return (1);
@@ -70,7 +70,7 @@ int	try_append(char **line, t_token *token)
 	if (**line == '>' && *(*line + 1) == '>')
 	{
 		token->type = APPEND;
-		token->content = ft_strdup(">>");
+		token->content = xstrdup(">>");
 		*line += 2;
 		return (1);
 	}
@@ -82,7 +82,7 @@ int	try_redir_out(char **line, t_token *token)
 	if (ft_isdigit(**line) && *(*line + 1) == '>' && *(*line + 2) != '>')
 	{
 		token->type = REDIR_OUT;
-		token->content = ft_strdup(">");
+		token->content = xstrdup(">");
 		token->fd = **line - '0';
 		*line += 2;
 		return (1);
@@ -90,7 +90,7 @@ int	try_redir_out(char **line, t_token *token)
 	if (**line == '>' && *(*line + 1) != '>')
 	{
 		token->type = REDIR_OUT;
-		token->content = ft_strdup(">");
+		token->content = xstrdup(">");
 		(*line)++;
 		return (1);
 	}

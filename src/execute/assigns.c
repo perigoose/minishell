@@ -11,17 +11,15 @@ static int	cnt_assign_prefix(char **argv)
 }
 
 // argv: [a=1, b=2, echo, hi] -> assigns: [a=1, b=2], argv: [echo, hi]
-int	split_assigns(t_cmd *cmd)
+void	split_assigns(t_cmd *cmd)
 {
 	int	n;
 	int	i;
 
 	n = cnt_assign_prefix(cmd->argv);
 	if (n == 0)
-		return (1);
-	cmd->assigns = malloc(sizeof(char *) * (n + 1));
-	if (!cmd->assigns)
-		return (0);
+		return ;
+	cmd->assigns = xmalloc((n + 1) * sizeof(char *));
 	i = 0;
 	while (i < n)
 	{
@@ -36,28 +34,23 @@ int	split_assigns(t_cmd *cmd)
 		i++;
 	}
 	cmd->argv[i] = NULL;
-	return (1);
 }
 
 // Assign before command? -> exported to child process (except for builtins)
-int	apply_assigns_to_env(t_env **env, char **assigns, int exported)
+void	apply_assigns_to_env(t_env **env, char **assigns, int exported)
 {
 	int	i;
 
 	i = 0;
 	while (assigns && assigns[i])
-		if (!parse_and_set_env_var(env, assigns[i++], exported))
-			return (0);
-	return (1);
+		parse_and_set_env_var(env, assigns[i++], exported);
 }
 
-int	exec_pure_assign(t_cmd *cmd, t_sh *sh)
+void	exec_pure_assign(t_cmd *cmd, t_sh *sh)
 {
 	int		i;
 
 	i = 0;
 	while (cmd->assigns[i])
-		if (!parse_and_set_env_var(&sh->env, cmd->assigns[i++], 0))
-			return (1);
-	return (0);
+		parse_and_set_env_var(&sh->env, cmd->assigns[i++], 0);
 }

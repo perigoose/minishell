@@ -14,14 +14,10 @@ static t_redir	*new_redir(t_token *token)
 {
 	t_redir	*redir;
 
-	redir = ft_calloc(1, sizeof(t_redir));
-	if (!redir)
-		return (NULL);
+	redir = xcalloc(1, sizeof(t_redir));
 	redir->type = token->type;
 	init_fd_org(redir, token);
-	redir->file = ft_strdup(token->next->content);
-	if (!redir->file)
-		return (free(redir), NULL);
+	redir->file = xstrdup(token->next->content);
 	redir->hdc_fd = -1;
 	redir->is_eof_quoted = is_quoted(token->next->segments);
 	return (redir);
@@ -42,14 +38,11 @@ static void	redir_add_back(t_cmd *cmd, t_redir *new)
 	last->next = new;
 }
 
-int	add_redir_to_cmd(t_cmd *cmd, t_token **token)
+void	add_redir_to_cmd(t_cmd *cmd, t_token **token)
 {
 	t_redir	*redir;
 
 	redir = new_redir(*token);
-	if (!redir)
-		return (0);
 	redir_add_back(cmd, redir);
 	*token = (*token)->next->next;
-	return (1);
 }

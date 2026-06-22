@@ -116,6 +116,10 @@ WILDCARDS_FILES :=	collect.c \
 					match.c \
 					quotes.c
 
+XALLOCS_FILES :=	xallocs_1.c \
+					xallocs_2.c \
+					xallocs_3.c
+
 SRCS :=	$(SRC_DIR)/main.c \
 		$(addprefix $(SRC_DIR)/ast/, $(AST_FILES)) \
 		$(addprefix $(SRC_DIR)/builtins/, $(BUILTINS_FILES)) \
@@ -129,7 +133,8 @@ SRCS :=	$(SRC_DIR)/main.c \
 		$(addprefix $(SRC_DIR)/repl/, $(REPL_FILES)) \
 		$(addprefix $(SRC_DIR)/signals/, $(SIGNALS_FILES)) \
 		$(addprefix $(SRC_DIR)/syntax/, $(SYNTAX_FILES)) \
-		$(addprefix $(SRC_DIR)/wildcards/, $(WILDCARDS_FILES))
+		$(addprefix $(SRC_DIR)/wildcards/, $(WILDCARDS_FILES)) \
+		$(addprefix $(SRC_DIR)/xallocs/, $(XALLOCS_FILES))
 
 OBJS := $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 DEPS := $(OBJS:%.o=%.d)

@@ -5,12 +5,11 @@ int	exec_cmd(t_cmd *cmd, t_sh *sh)
 	pid_t	pid;
 	int		status;
 
-	if (!expand_argv(cmd, sh))
-		return (err_perror("expand", sh));
-	if (cmd->argv && !split_assigns(cmd))
-		return (err_perror("split_assigns", sh));
+	expand_argv(cmd, sh);
+	if (cmd->argv)
+		split_assigns(cmd);
 	if ((!cmd->argv || !cmd->argv[0]) && cmd->assigns)
-		return (exec_pure_assign(cmd, sh));
+		return (exec_pure_assign(cmd, sh), 0);
 	if (cmd->argv && cmd->argv[0] && is_builtin(cmd->argv[0]))
 		return (exec_builtin_parent(cmd, sh));
 	sig_sigint_ignore();

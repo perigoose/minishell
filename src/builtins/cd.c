@@ -48,10 +48,8 @@ int	my_cd(t_cmd *cmd, t_sh *sh)
 	getcwd(cwd, PATH_MAX);
 	if (chdir(path) == -1)
 		return (err_cd_chdir(cmd->argv, sh));
-	if (!set_env_var(&sh->env, "OLDPWD", cwd, 1))
-		return (err_perror("cd", sh));
+	set_env_var(&sh->env, "OLDPWD", cwd, 1);
 	getcwd(cwd, PATH_MAX);
-	if (!set_env_var(&sh->env, "PWD", cwd, 1))
-		return (err_perror("cd", sh));
+	set_env_var(&sh->env, "PWD", cwd, 1);
 	return (0);
 }

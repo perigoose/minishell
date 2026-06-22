@@ -8,7 +8,7 @@ static char	*parse_var_name(char **str)
 	start = *str;
 	while (**str && (ft_isalnum(**str) || **str == '_'))
 		(*str)++;
-	return (ft_substr(start, 0, *str - start));
+	return (xsubstr(start, 0, *str - start));
 }
 
 // Obtain var value as a fresh malloc'd string ("" if undefined)
@@ -18,8 +18,8 @@ static char	*get_expanded_value(char *key, t_sh *sh)
 
 	value = get_env_var_value(sh->env, key);
 	if (!value)
-		return (ft_strdup(""));
-	return (ft_strdup(value));
+		return (xstrdup(""));
+	return (xstrdup(value));
 }
 
 // Process $VAR, $? or litteral $
@@ -32,13 +32,11 @@ static char	*expand_dollar(char **str, t_sh *sh)
 	if (**str == '?')
 	{
 		(*str)++;
-		return (ft_itoa(sh->exit_status));
+		return (xitoa(sh->exit_status));
 	}
 	if (!ft_isalnum(**str) && **str != '_')
-		return (ft_strdup("$"));
+		return (xstrdup("$"));
 	key = parse_var_name(str);
-	if (!key)
-		return (NULL);
 	value = get_expanded_value(key, sh);
 	free(key);
 	return (value);
@@ -52,17 +50,15 @@ static char	*expand_and_step(char *res, char **str, t_sh *sh)
 	if (**str == '$')
 		chunk = expand_dollar(str, sh);
 	else
-		chunk = ft_chrtostr(*(*str)++);
-	if (!chunk)
-		return (free(res), NULL);
-	return (ft_strjoinfree(res, chunk, BOTH));
+		chunk = xchrtostr(*(*str)++);
+	return (xstrjoinfree(res, chunk, BOTH));
 }
 
 char	*expander(char *str, t_sh *sh)
 {
 	char	*res;
 
-	res = ft_strdup("");
+	res = xstrdup("");
 	while (res && *str)
 		res = expand_and_step(res, &str, sh);
 	return (res);

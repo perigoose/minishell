@@ -170,7 +170,6 @@ typedef struct s_sh
 	int		cmd_line_nb;
 	int		is_interactive;
 	int		saved_stdin;
-	int		lex_syntax_err;
 }	t_sh;
 
 /* ***************************** */
@@ -188,14 +187,14 @@ t_node		*parser(t_token **token);
 t_node		*parse_cmd(t_token **token);
 
 // redirs.c
-int			add_redir_to_cmd(t_cmd *cmd, t_token **token);
+void		add_redir_to_cmd(t_cmd *cmd, t_token **token);
 
 // utils.c
 t_node		*new_node(t_node_type type);
-int			flatten_pipeline_to_list(t_node *node, t_list **cmds);
+void		flatten_pipeline_to_list(t_node *node, t_list **cmds);
 
 // words.c
-int			add_word_to_cmd(t_cmd *cmd, t_token **token);
+void		add_word_to_cmd(t_cmd *cmd, t_token **token);
 
 /* **************** */
 /*     Builtins     */
@@ -218,10 +217,10 @@ int			is_valid_identifier(char *str);
 int			my_export(char **argv, t_sh *sh);
 
 // export_print.c
-int			print_export(t_sh *sh);
+void		print_export(t_sh *sh);
 
 // pwd.c
-int			my_pwd(void);
+int			my_pwd(t_sh *sh);
 
 // unset.c
 int			my_unset(char **argv, t_sh *sh);
@@ -242,8 +241,8 @@ int			cnt_exported_env_var(t_env *env, int include_null_values);
 void		remove_env_var(t_env **env, char *key);
 
 // init.c
-int			set_env_var(t_env **env, char *key, char *value, int exported);
-int			parse_and_set_env_var(t_env **env, char *var, int is_exported);
+void		set_env_var(t_env **env, char *key, char *value, int exported);
+void		parse_and_set_env_var(t_env **env, char *var, int is_exported);
 t_env		*init_env(char **envp);
 
 /* ************** */
@@ -272,7 +271,7 @@ int			err_exit_numeric_argument(char *arg, t_sh *sh);
 int			err_exit_too_many_arguments(t_sh *sh);
 
 // export.c
-int			err_export_invalid_identifier(char *arg, t_sh *sh);
+void		err_export_invalid_identifier(char *arg, t_sh *sh);
 
 // heredoc.c
 int			err_heredoc_eof(t_redir *redir, int start_line_nb, t_sh *sh);
@@ -294,9 +293,9 @@ int			err_syntax_unsupported_fd(t_token *token, t_sh *sh);
 /* *************** */
 
 // assigns.c
-int			split_assigns(t_cmd *cmd);
-int			apply_assigns_to_env(t_env **env, char **assigns, int exported);
-int			exec_pure_assign(t_cmd *cmd, t_sh *sh);
+void		split_assigns(t_cmd *cmd);
+void		apply_assigns_to_env(t_env **env, char **assigns, int exported);
+void		exec_pure_assign(t_cmd *cmd, t_sh *sh);
 
 // exec_and_or.c
 int			exec_and(t_node *node, t_sh *sh);
@@ -335,7 +334,7 @@ int			handle_redirections(t_redir *redirs, t_sh *sh);
 /* ***************** */
 
 // argv.c
-int			expand_argv(t_cmd *cmd, t_sh *sh);
+void		expand_argv(t_cmd *cmd, t_sh *sh);
 
 // expander.c
 char		*expander(char *str, t_sh *sh);
@@ -385,7 +384,7 @@ int			try_and(char **line, t_token *token);
 int			try_paren(char **line, t_token *token);
 
 // lexer.c
-int			lexer(char *line, t_token **tokens, t_sh *sh);
+void		lexer(char *line, t_token **tokens);
 
 // redirs.c
 int			try_unsupported_fd(char **line, t_token *token);
@@ -409,7 +408,7 @@ int			is_ctrl_op_or_rparen(int type);
 int			is_redir(int type);
 
 // words.c
-int			lex_word(char **line, t_token *token, t_sh *sh);
+void		lex_word(char **line, t_token *token);
 
 /* ************ */
 /*     REPL     */
@@ -469,7 +468,7 @@ int			cnt_matches(char *dir, char *base);
 int			fill_matches(char *dir, char *base, char **matches, int cnt);
 
 // expansion.c
-int			expand_wildcards_in_cmd(t_cmd *cmd);
+void		expand_wildcards_in_cmd(t_cmd *cmd);
 
 // match.c
 void		sort_matches(char **matches, int cnt);
@@ -478,5 +477,26 @@ int			match_pattern(char *pattern, char *str);
 // quotes.c
 void		encode_quoted_stars(t_segment *segment);
 void		decode_stars(char *str);
+
+/* *************** */
+/*     Xallocs     */
+/* *************** */
+
+// xallocs_1.c
+void		*xmalloc(size_t size);
+void		*xcalloc(size_t nmemb, size_t size);
+
+// xallocs_2.c
+char		*xchrtostr(char c);
+char		*xstrdup(const char *s);
+char		*xstrjoin(char const *s1, char const *s2);
+char		*xstrjoinfree(char *s1, char *s2, t_free_mode mode);
+char		*xsubstr(char const *s, unsigned int start, size_t len);
+
+// xallocs_3.c
+char		*xitoa(int n);
+char		**xarrjoin(char **arr1, char **arr2);
+char		**xsplit(char const *s, char c);
+t_list		*xlstnew(void *content);
 
 #endif

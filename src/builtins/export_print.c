@@ -6,9 +6,7 @@ static t_env	**build_array(t_env *env, int cnt)
 	t_env	**array;
 	int		i;
 
-	array = malloc(sizeof(t_env *) * cnt);
-	if (!array)
-		return (NULL);
+	array = xmalloc(sizeof(t_env *) * cnt);
 	i = 0;
 	while (env)
 	{
@@ -51,7 +49,7 @@ static void	print_var(t_env *var)
 		ft_printf("declare -x %s\n", var->key);
 }
 
-int	print_export(t_sh *sh)
+void	print_export(t_sh *sh)
 {
 	t_env	**arr;
 	int		cnt;
@@ -59,12 +57,9 @@ int	print_export(t_sh *sh)
 
 	cnt = cnt_exported_env_var(sh->env, 1);
 	arr = build_array(sh->env, cnt);
-	if (!arr)
-		return (err_perror("export", sh));
 	sort_array(arr, cnt);
 	i = -1;
 	while (++i < cnt)
 		print_var(arr[i]);
 	free(arr);
-	return (0);
 }

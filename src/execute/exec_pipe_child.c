@@ -51,22 +51,18 @@ static void	dispatch_pipe_cmd(t_cmd *cmd, t_sh *sh)
 {
 	int	status;
 
-	if (!expand_argv(cmd, sh))
-		child_exit(NULL, NULL, sh, 1);
-	if (!split_assigns(cmd))
-		child_exit(NULL, NULL, sh, 1);
+	expand_argv(cmd, sh);
+	split_assigns(cmd);
 	if (!cmd->argv || !cmd->argv[0])
 		child_exit(NULL, NULL, sh, 0);
 	if (is_builtin(cmd->argv[0]))
 	{
-		if (!apply_assigns_to_env(&sh->env, cmd->assigns, 0))
-			child_exit(NULL, NULL, sh, err_perror("pipe", sh));
+		apply_assigns_to_env(&sh->env, cmd->assigns, 0);
 		sig_sigpipe_ignore();
 		status = exec_builtin_parent(cmd, sh);
 		child_exit(NULL, NULL, sh, status);
 	}
-	if (!apply_assigns_to_env(&sh->env, cmd->assigns, 1))
-		child_exit(NULL, NULL, sh, err_perror("pipe", sh));
+	apply_assigns_to_env(&sh->env, cmd->assigns, 1);
 	executor_child(cmd, sh);
 }
 

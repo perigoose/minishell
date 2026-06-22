@@ -15,9 +15,7 @@ static void	update_lineno(t_sh *sh)
 
 	sh->line_nb++;
 	sh->cmd_line_nb = sh->line_nb;
-	lineno = ft_itoa(sh->cmd_line_nb);
-	if (!lineno)
-		return ;
+	lineno = xitoa(sh->cmd_line_nb);
 	set_env_var(&sh->env, "LINENO", lineno, 0);
 	free(lineno);
 }

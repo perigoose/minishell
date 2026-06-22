@@ -24,7 +24,7 @@ static int	executor_builtin(t_cmd *cmd, t_sh *sh)
 	if (!ft_strcmp("export", cmd->argv[0]))
 		return (my_export(cmd->argv, sh));
 	if (!ft_strcmp("pwd", cmd->argv[0]))
-		return (my_pwd());
+		return (my_pwd(sh));
 	return (my_unset(cmd->argv, sh));
 }
 

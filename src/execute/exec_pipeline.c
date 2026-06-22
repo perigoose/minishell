@@ -87,8 +87,7 @@ int	exec_pipeline(t_node *node, t_sh *sh)
 	pid_t	last_pid;
 
 	cmds = NULL;
-	if (!flatten_pipeline_to_list(node, &cmds))
-		return (ft_lstclear(&cmds, NULL), err_perror("collect_cmds", sh));
+	flatten_pipeline_to_list(node, &cmds);
 	sig_sigint_ignore();
 	last_pid = fork_all_cmds(cmds, sh);
 	ft_lstclear(&cmds, NULL);

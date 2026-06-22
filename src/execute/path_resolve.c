@@ -9,13 +9,8 @@ static char	*get_first_valid_path(char *cmd, char **paths)
 	i = 0;
 	while (paths[i])
 	{
-		tmp_path = ft_strjoin(paths[i], "/");
-		if (!tmp_path)
-			return (NULL);
-		path = ft_strjoin(tmp_path, cmd);
-		free(tmp_path);
-		if (!path)
-			return (NULL);
+		tmp_path = xstrjoin(paths[i], "/");
+		path = xstrjoinfree(tmp_path, cmd, S1);
 		if (!access(path, X_OK))
 			return (path);
 		free(path);
@@ -31,13 +26,11 @@ char	*resolve_path(char *cmd, t_env *env)
 	char	*path;
 
 	if (ft_isinset('/', cmd))
-		return (ft_strdup(cmd));
+		return (xstrdup(cmd));
 	path_var = get_env_var_value(env, "PATH");
 	if (!path_var)
 		return (NULL);
-	paths = ft_split(path_var, ':');
-	if (!paths)
-		return (NULL);
+	paths = xsplit(path_var, ':');
 	path = get_first_valid_path(cmd, paths);
 	ft_arrfree(paths);
 	return (path);

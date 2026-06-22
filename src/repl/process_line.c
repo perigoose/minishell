@@ -5,12 +5,7 @@ static int	build_ast(char *line, t_sh *sh)
 	t_token	*tokens;
 	t_token	*cursor;
 
-	if (!lexer(line, &tokens, sh))
-	{
-		if (sh->lex_syntax_err)
-			return (sh->lex_syntax_err = 0, free(line), 2);
-		return (err_perror("lexer", sh));
-	}
+	lexer(line, &tokens);
 	if (!tokens)
 		return (free(line), 0);
 	if (!syntax_check(tokens, line, sh))
@@ -19,8 +14,6 @@ static int	build_ast(char *line, t_sh *sh)
 	cursor = tokens;
 	sh->ast = parser(&cursor);
 	free_tokens(tokens);
-	if (!sh->ast)
-		return (err_perror("parser", sh));
 	return (-1);
 }
 

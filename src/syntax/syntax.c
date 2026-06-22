@@ -23,6 +23,8 @@ static int	check_pair(t_token *prev, t_token *token, char *line, t_sh *sh)
 	next = token->next;
 	if (token->type == INVALID)
 	{
+		if (token->content[0] == '\'' || token->content[0] == '"')
+			return (err_syntax_missing_quote(token->content[0], sh));
 		if (ft_isdigit(token->content[0]))
 			return (err_syntax_unsupported_fd(token, sh));
 		return (err_syntax_invalid_token(token, sh));

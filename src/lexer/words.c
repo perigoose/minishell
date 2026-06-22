@@ -1,12 +1,11 @@
 #include "minishell.h"
 
-static int	lex_quoted_segment(char **line, t_token *token, t_sh *sh)
+static void	lex_quoted_segment(char **line, t_token *token)
 {
 	char			quote;
 	t_quote_type	qtype;
 	int				i;
 	char			buf[BUF_SIZE];
-	t_segment		*new;
 
 	quote = *(*line)++;
 	if (quote == '\'')
@@ -17,21 +16,20 @@ static int	lex_quoted_segment(char **line, t_token *token, t_sh *sh)
 	while (**line && **line != quote && i <= BUF_SIZE - 2)
 		buf[i++] = *(*line)++;
 	if (**line != quote)
-		err_syntax_missing_quote(quote, sh);
+	{
+		token->type = INVALID;
+		token->content = xchrtostr(quote);
+		return ;
+	}
 	(*line)++;
 	buf[i] = '\0';
-	new = new_segment(buf, qtype);
-	if (!new)
-		return (0);
-	add_segment_back(&token->segments, new);
-	return (1);
+	add_segment_back(&token->segments, new_segment(buf, qtype));
 }
 
-static int	lex_unquoted_segment(char **line, t_token *token)
+static void	lex_unquoted_segment(char **line, t_token *token)
 {
 	int			i;
 	char		buf[BUF_SIZE];
-	t_segment	*new;
 
 	i = 0;
 	while (**line && !ft_isinset(**line, "<>|&() \t'\"") && i <= BUF_SIZE - 2)
@@ -39,37 +37,26 @@ static int	lex_unquoted_segment(char **line, t_token *token)
 		if (**line == ';' || **line == '\\')
 		{
 			token->type = INVALID;
-			token->content = ft_chrtostr(*(*line)++);
-			return (token->content != NULL);
+			token->content = xchrtostr(*(*line)++);
+			return ;
 		}
 		buf[i++] = *(*line)++;
 	}
 	buf[i] = '\0';
-	new = new_segment(buf, UNQUOTED);
-	if (!new)
-		return (0);
-	add_segment_back(&token->segments, new);
-	return (1);
+	add_segment_back(&token->segments, new_segment(buf, UNQUOTED));
 }
 
-int	lex_word(char **line, t_token *token, t_sh *sh)
+void	lex_word(char **line, t_token *token)
 {
 	token->type = WORD;
 	while (**line && !ft_isinset(**line, "<>|&() \t"))
 	{
 		if (**line == '\'' || **line == '"')
-		{
-			if (!lex_quoted_segment(line, token, sh))
-				return (0);
-		}
+			lex_quoted_segment(line, token);
 		else
-		{
-			if (!lex_unquoted_segment(line, token))
-				return (0);
-			if (token->type == INVALID)
-				return (1);
-		}
+			lex_unquoted_segment(line, token);
+		if (token->type == INVALID)
+			return ;
 	}
 	token->content = join_segments(token->segments);
-	return (token->content != NULL);
 }

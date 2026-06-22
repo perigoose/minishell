@@ -21,8 +21,8 @@ static int	is_match(char *base, char *name)
 static char	*build_match(char *dir, char *name)
 {
 	if (!*dir)
-		return (ft_strdup(name));
-	return (ft_strjoin(dir, name));
+		return (xstrdup(name));
+	return (xstrjoin(dir, name));
 }
 
 // 1st pass: count entries matching base in dir
@@ -32,7 +32,6 @@ int	cnt_matches(char *dir, char *base)
 	struct dirent	*entry;
 	int				cnt;
 
-	cnt = 0;
 	d = open_pattern_dir(dir);
 	if (!d)
 		return (0);
@@ -63,12 +62,7 @@ int	fill_matches(char *dir, char *base, char **matches, int cnt)
 	while (entry && i < cnt)
 	{
 		if (is_match(base, entry->d_name))
-		{
-			matches[i] = build_match(dir, entry->d_name);
-			if (!matches[i])
-				return (closedir(d), 0);
-			i++;
-		}
+			matches[i++] = build_match(dir, entry->d_name);
 		entry = readdir(d);
 	}
 	closedir(d);
