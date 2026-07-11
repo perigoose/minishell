@@ -141,8 +141,6 @@ DEPS := $(OBJS:%.o=%.d)
 
 all: $(NAME)
 
-bonus: all
-
 $(NAME): $(LIBFT) $(OBJS)
 	@printf "\033[1;32m[LINKING] Build %s binary\033[m\n" "$@"
 	$(CC) $(CFLAGS) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
@@ -169,7 +167,7 @@ clean:
 
 fclean: clean
 	@printf "\033[1;31mfclean\033[m\n"
-	$(RM) -r $(NAME)
+	$(RM) $(NAME)
 	@printf "\033[1;33mfclean libft\033[m\n"
 	$(MAKE) -C $(LIBFT_DIR) fclean --silent
 
@@ -179,4 +177,4 @@ redebug: fclean debug
 
 -include $(DEPS)
 
-.PHONY:	FORCE all bonus debug clean fclean re redebug
+.PHONY:	FORCE all debug clean fclean re redebug
