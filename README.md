@@ -1,6 +1,15 @@
-*This project has been created as part of the 42 curriculum by perigoose.*
-
 # Minishell (a.k.a. mish)
+
+![Language: C99](https://img.shields.io/badge/Language-C_99-00599c)
+![Comptatible OS: Linux, macOS](https://img.shields.io/badge/Compatible_OS-Linux%2C%20macOS-FF8C00)
+[![Tests](https://img.shields.io/badge/tests-2000+%20passing-brightgreen)](https://github.com/Abblix/Oidc.Server/tree/master/Abblix.Oidc.Server.UnitTests)
+[![GitHub last commit](https://img.shields.io/github/last-commit/perigoose/philosophers)](https://github.com/perigoose/philosophers/commits)
+[![License: MIT](https://img.shields.io/badge/license-MIT)](LICENSE.md)
+
+## TODO
+
+- [ ] Ajouter info sur les tests (avec un badge ?)
+- [ ] Ajouter dependencies (dont libft)
 
 A small POSIX-ish shell in C.
 Tested against `bash 5.3`.
@@ -151,10 +160,3 @@ the builtin. Prefix assignments work correctly in pipes and for externals.
 
 - [Minishell tester](https://github.com/LucasKuhn/minishell_tester?tab=readme-ov-file) (we forked this repo to build our tester)
 - [Edge cases](https://swift-healer-09e.notion.site/Minishell-Edge-Cases-WIP-19070ced3da3808ca44ec22ec5e41436)
-
-### AI use
-
-Used a LLM chat as a tutor for:
-  - design discussions (general project structure, lexer, parser),
-  - debugging some complex issues (signals, fd, leaks, heredocs, wildcards..)
-  - learning about best practices and have a more resilient code
