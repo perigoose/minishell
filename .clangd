@@ -1,9 +1,0 @@
-CompileFlags:
-  Add:
-    - -Wall
-    - -Wextra
-    - -Werror
-    - -Iinclude
-    - -Ilibft/include
-Completion:
-  HeaderInsertion: Never
