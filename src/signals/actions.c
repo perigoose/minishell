@@ -1,51 +1,46 @@
 #include "minishell.h"
 
-void	sig_sigint_ignore(void)
-{
-	struct sigaction	sa;
+void sig_sigint_ignore(void) {
+    struct sigaction sa;
 
-	sigemptyset(&sa.sa_mask);
-	sa.sa_flags = 0;
-	sa.sa_handler = SIG_IGN;
-	sigaction(SIGINT, &sa, NULL);
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sa.sa_handler = SIG_IGN;
+    sigaction(SIGINT, &sa, NULL);
 }
 
-void	sig_sigquit_ignore(void)
-{
-	struct sigaction	sa;
+void sig_sigquit_ignore(void) {
+    struct sigaction sa;
 
-	sigemptyset(&sa.sa_mask);
-	sa.sa_flags = 0;
-	sa.sa_handler = SIG_IGN;
-	sigaction(SIGQUIT, &sa, NULL);
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sa.sa_handler = SIG_IGN;
+    sigaction(SIGQUIT, &sa, NULL);
 }
 
-void	sig_sigpipe_ignore(void)
-{
-	struct sigaction	sa;
+void sig_sigpipe_ignore(void) {
+    struct sigaction sa;
 
-	sigemptyset(&sa.sa_mask);
-	sa.sa_flags = 0;
-	sa.sa_handler = SIG_IGN;
-	sigaction(SIGPIPE, &sa, NULL);
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sa.sa_handler = SIG_IGN;
+    sigaction(SIGPIPE, &sa, NULL);
 }
 
-void	sig_sigint_default(void)
-{
-	struct sigaction	sa;
+void sig_sigint_default(void) {
+    struct sigaction sa;
 
-	sigemptyset(&sa.sa_mask);
-	sa.sa_flags = 0;
-	sa.sa_handler = SIG_DFL;
-	sigaction(SIGINT, &sa, NULL);
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sa.sa_handler = SIG_DFL;
+    sigaction(SIGINT, &sa, NULL);
 }
 
-void	sig_sigquit_default(void)
-{
-	struct sigaction	sa;
+void sig_sigquit_default(void) {
+    struct sigaction sa;
 
-	sigemptyset(&sa.sa_mask);
-	sa.sa_flags = 0;
-	sa.sa_handler = SIG_DFL;
-	sigaction(SIGQUIT, &sa, NULL);
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sa.sa_handler = SIG_DFL;
+    sigaction(SIGQUIT, &sa, NULL);
 }

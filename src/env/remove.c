@@ -1,20 +1,17 @@
 #include "minishell.h"
 
-void	remove_env_var(t_env **env, char *key)
-{
-	t_env	*to_free;
+void remove_env_var(env_t** env, char* key) {
+    env_t* to_free;
 
-	while (*env)
-	{
-		if (!ft_strcmp(key, (*env)->key))
-		{
-			to_free = *env;
-			*env = (*env)->next;
-			free(to_free->key);
-			free(to_free->value);
-			free(to_free);
-			return ;
-		}
-		env = &(*env)->next;
-	}
+    while (*env) {
+        if (!ft_strcmp(key, (*env)->key)) {
+            to_free = *env;
+            *env = (*env)->next;
+            free(to_free->key);
+            free(to_free->value);
+            free(to_free);
+            return;
+        }
+        env = &(*env)->next;
+    }
 }
