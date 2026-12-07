@@ -5,6 +5,7 @@
 [![Tests](https://img.shields.io/badge/tests-2000+%20passing-brightgreen)](https://github.com/Abblix/Oidc.Server/tree/master/Abblix.Oidc.Server.UnitTests)
 [![GitHub last commit](https://img.shields.io/github/last-commit/perigoose/philosophers)](https://github.com/perigoose/philosophers/commits)
 [![License: MIT](https://img.shields.io/badge/license-MIT)](LICENSE.md)
+[![42 Project](https://img.shields.io/badge/license-MIT)](Intra_website)
 
 ## TODO
 
@@ -22,15 +23,14 @@ and the Unix primitives a shell relies on (`fork`, `execve`, `pipe`, `dup2`,
 signals).
 
 **Supported:**
-  - pipes,
-  - redirections (`<`, `>`, `>>`, `<<`, can be prepended by 0, 1 or 2),
-  - variable expansion,
-  - signals,
-  - `&&` / `||` (with parentheses for precedence)
-  - wildcards,
-  - and 7 builtins (`cd`, `echo`, `env`, `exit`, `export`, `pwd`, `unset`).
 
-**Compatibility: Linux & MacOS**
+- pipes,
+- redirections (`<`, `>`, `>>`, `<<`, can be prepended by 0, 1 or 2),
+- variable expansion,
+- signals,
+- `&&` / `||` (with parentheses for precedence)
+- wildcards,
+- and 7 builtins (`cd`, `echo`, `env`, `exit`, `export`, `pwd`, `unset`).
 
 ## Instructions
 
@@ -75,7 +75,7 @@ make clone_tester
 
 ## Architecture
 
-**input -> lexer -> parser (AST) -> expander -> executor**
+**Flow:** input -> lexer -> parser (AST) -> expander -> executor
 
 | Stage    | Directory        | Role                                                           |
 |----------|------------------|----------------------------------------------------------------|
@@ -158,5 +158,5 @@ the builtin. Prefix assignments work correctly in pipes and for externals.
 
 ### Testing
 
-- [Minishell tester](https://github.com/LucasKuhn/minishell_tester?tab=readme-ov-file) (we forked this repo to build our tester)
+- [Minishell tester](https://github.com/LucasKuhn/minishell_tester?tab=readme-ov-file) (inspired us for our own tester)
 - [Edge cases](https://swift-healer-09e.notion.site/Minishell-Edge-Cases-WIP-19070ced3da3808ca44ec22ec5e41436)
