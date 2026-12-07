@@ -7,11 +7,6 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT)](LICENSE.md)
 [![42 Project](https://img.shields.io/badge/license-MIT)](Intra_website)
 
-## TODO
-
-- [ ] Ajouter info sur les tests (avec un badge ?)
-- [ ] Ajouter dependencies (dont libft)
-
 A small POSIX-ish shell in C.
 Tested against `bash 5.3`.
 
