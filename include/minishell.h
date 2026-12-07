@@ -35,15 +35,15 @@
 #error "Unsupported OS"
 #endif
 
-/* *************** */
-/*     SIGNALS     */
-/* *************** */
+/***************/
+/*   SIGNALS   */
+/***************/
 
 extern volatile sig_atomic_t g_signal;
 
-/* ************************** */
-/*     STRUCTURES (LEXER)     */
-/* ************************** */
+/**************************/
+/*   STRUCTURES (LEXER)   */
+/**************************/
 
 typedef enum token_type {
     WORD,
@@ -81,9 +81,9 @@ typedef struct token {
     struct token* next;
 } token_t;
 
-/* ************************ */
-/*     STRUCTURES (AST)     */
-/* ************************ */
+/************************/
+/*   STRUCTURES (AST)   */
+/************************/
 
 typedef enum node_type {
     NODE_CMD,
@@ -118,9 +118,9 @@ typedef struct node {
     cmd_t* cmd;
 } node_t;
 
-/* ************************* */
-/*     STRUCTURES (PIPE)     */
-/* ************************* */
+/*************************/
+/*   STRUCTURES (PIPE)   */
+/*************************/
 
 typedef struct pipe_ctx {
     list_t* head;
@@ -129,9 +129,9 @@ typedef struct pipe_ctx {
     int fd[2];
 } pipe_ctx_t;
 
-/* **************************** */
-/*     STRUCTURES (HEREDOC)     */
-/* **************************** */
+/****************************/
+/*   STRUCTURES (HEREDOC)   */
+/****************************/
 
 typedef struct hdc_ctx {
     redir_t* redir;
@@ -140,9 +140,9 @@ typedef struct hdc_ctx {
     int cnt_fd[2];
 } hdc_ctx_t;
 
-/* ************************** */
-/*     STRUCTURES (SHELL)     */
-/* ************************** */
+/**************************/
+/*   STRUCTURES (SHELL)   */
+/**************************/
 
 typedef struct env {
     char* key;
@@ -163,13 +163,13 @@ typedef struct sh {
     int saved_stdin;
 } sh_t;
 
-/* ***************************** */
-/*     FUNCTION DECLARATIONS     */
-/* ***************************** */
+/*****************************/
+/*   FUNCTION DECLARATIONS   */
+/*****************************/
 
-/* *********** */
-/*     AST     */
-/* *********** */
+/***********/
+/*   AST   */
+/***********/
 
 // branches.c
 node_t* parser(token_t** token);
@@ -187,9 +187,9 @@ void flatten_pipeline_to_list(node_t* node, list_t** cmds);
 // words.c
 void add_word_to_cmd(cmd_t* cmd, token_t** token);
 
-/* **************** */
-/*     Builtins     */
-/* **************** */
+/****************/
+/*   Builtins   */
+/****************/
 
 // cd.c
 int my_cd(cmd_t* cmd, sh_t* sh);
@@ -216,9 +216,9 @@ int my_pwd(sh_t* sh);
 // unset.c
 int my_unset(char** argv, sh_t* sh);
 
-/* *********** */
-/*     Env     */
-/* *********** */
+/***********/
+/*   Env   */
+/***********/
 
 // env_to_envp.c
 char** env_list_to_array(env_t* env);
@@ -236,9 +236,9 @@ void set_env_var(env_t** env, char* key, char* value, int exported);
 void parse_and_set_env_var(env_t** env, char* var, int is_exported);
 env_t* init_env(char** envp);
 
-/* ************** */
-/*     Errors     */
-/* ************** */
+/**************/
+/*   Errors   */
+/**************/
 
 // cd.c
 int err_cd_chdir(char** argv, sh_t* sh);
@@ -279,9 +279,9 @@ int err_syntax_missing_quote(char quote, sh_t* sh);
 int err_syntax_paren_usage(sh_t* sh);
 int err_syntax_unsupported_fd(token_t* token, sh_t* sh);
 
-/* *************** */
-/*     Execute     */
-/* *************** */
+/***************/
+/*   Execute   */
+/***************/
 
 // assigns.c
 void split_assigns(cmd_t* cmd);
@@ -320,9 +320,9 @@ int check_exec_access(char* path, char* cmd, sh_t* sh);
 // redirs.c
 int handle_redirections(redir_t* redirs, sh_t* sh);
 
-/* ***************** */
-/*     Expansion     */
-/* ***************** */
+/*****************/
+/*   Expansion   */
+/*****************/
 
 // argv.c
 void expand_argv(cmd_t* cmd, sh_t* sh);
@@ -333,9 +333,9 @@ char* expander(char* str, sh_t* sh);
 // redirs.c
 int expand_redir_file(redir_t* redir, sh_t* sh);
 
-/* ************ */
-/*     Free     */
-/* ************ */
+/************/
+/*   Free   */
+/************/
 
 // free.c
 void free_env(env_t* env);
@@ -347,9 +347,9 @@ void free_sh(sh_t* sh);
 void free_segments(segment_t* segments);
 void free_cmd(cmd_t* cmd);
 
-/* *************** */
-/*     Heredoc     */
-/* *************** */
+/***************/
+/*   Heredoc   */
+/***************/
 
 // heredoc.c
 int collect_hdc(node_t* node, sh_t* sh);
@@ -364,9 +364,9 @@ int prepare_hdc_non_interactive(redir_t* redir, sh_t* sh);
 int create_hdc_tempfile(int* wfd, int* rfd);
 int read_hdc(redir_t* redir, int fd, sh_t* sh, char* (*read_fn)(void));
 
-/* ************* */
-/*     Lexer     */
-/* ************* */
+/*************/
+/*   Lexer   */
+/*************/
 
 // control_operators.c
 int try_pipe(char** line, token_t* token);
@@ -401,9 +401,9 @@ int is_redir(int type);
 // words.c
 void lex_word(char** line, token_t* token);
 
-/* ************ */
-/*     REPL     */
-/* ************ */
+/************/
+/*   REPL   */
+/************/
 
 // process_line.c
 int process_command_line(char* line, sh_t* sh);
@@ -421,9 +421,9 @@ void shell_repl(sh_t* sh);
 // shell_init.c
 int init_shell(sh_t* sh, char** envp);
 
-/* *************** */
-/*     Signals     */
-/* *************** */
+/***************/
+/*   Signals   */
+/***************/
 
 // actions.c
 void sig_sigint_ignore(void);
@@ -440,16 +440,16 @@ void sig_setup_child_signals(void);
 void sig_setup_parent_signals(void);
 int handle_child_status(int status);
 
-/* ************** */
-/*     Syntax     */
-/* ************** */
+/**************/
+/*   Syntax   */
+/**************/
 
 // syntax.c
 int syntax_check(token_t* tokens, char* line, sh_t* sh);
 
-/* ***************** */
-/*     Wildcards     */
-/* ***************** */
+/*****************/
+/*   Wildcards   */
+/*****************/
 
 // collect.c
 char** get_wildcard_matches(char* pattern);
@@ -469,9 +469,9 @@ int match_pattern(char* pattern, char* str);
 void encode_quoted_stars(segment_t* segment);
 void decode_stars(char* str);
 
-/* *************** */
-/*     Xallocs     */
-/* *************** */
+/***************/
+/*   Xallocs   */
+/***************/
 
 // xallocs_1.c
 void* xmalloc(size_t size);
