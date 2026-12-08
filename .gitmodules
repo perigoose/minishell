@@ -1,6 +1,3 @@
 [submodule "libft"]
 	path = libft
 	url = https://github.com/perigoose/libft
-[submodule "mish_tester"]
-	path = mish_tester
-	url = https://github.com/perigoose/mish_tester
