@@ -17,7 +17,6 @@ static void set_shlvl(sh_t* sh) {
 int init_shell(sh_t* sh, char** envp) {
     ft_bzero(sh, sizeof(sh_t));
     sh->env = init_env(envp);
-    // TODO: est-ce qu'on peut vraiment avoir un env NULL ici ?
     if (!sh->env)
         return 0;
     set_shlvl(sh);
