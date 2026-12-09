@@ -52,7 +52,7 @@ mish
 
 ### Tests
 
-**Automated:** `./tester/aa_tester.sh`
+**Automated:** `./tester/tester.sh`
 **Manual :** `tester/manual_tests/signals.sh`
 
 ```sh
