@@ -14,13 +14,13 @@ static void set_shlvl(sh_t* sh) {
     free(str);
 }
 
-int init_shell(sh_t* sh, char** envp) {
+int init_shell(sh_t* sh, char* argv_0, char** envp) {
     ft_bzero(sh, sizeof(sh_t));
     sh->env = init_env(envp);
     if (!sh->env)
         return 0;
     set_shlvl(sh);
-    set_env_var(&sh->env, "0", "mish", 0);
+    set_env_var(&sh->env, "0", argv_0, 0);
     // Bracketed paste makes readline return a multi-line paste as one line with embedded '\n'
     // Mish splits commands per readline call, not on '\n', so we disable it
     // Each pasted line then runs as its own command

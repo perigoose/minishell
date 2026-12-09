@@ -419,7 +419,7 @@ char* read_line_non_interactive(void);
 void shell_repl(sh_t* sh);
 
 // shell_init.c
-int init_shell(sh_t* sh, char** envp);
+int init_shell(sh_t* sh, char* argv_0, char** envp);
 
 /***************/
 /*   Signals   */
