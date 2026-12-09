@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 
-export MISH_DIR="$HOME/code/42/minishell"
-export TESTER_DIR="$MISH_DIR/mish_tester"
+TESTER_DIR="$(realpath "$(dirname "$0")")"
+MISH_DIR="$(dirname "$TESTER_DIR")"
+MISH="$MISH_DIR/minishell"
+export TESTER_DIR MISH_DIR
 
 STOP_ON_FAIL=0
 SHOW_ALL=0
