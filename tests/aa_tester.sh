@@ -72,8 +72,12 @@ for dir in "${dirs[@]}"; do
     fi
 done
 
+MISH_ERR=$(mktemp)
+BASH_ERR=$(mktemp)
+
 cleanup() {
     chmod 666 "$TESTER_DIR/test_files/invalid_permission"
+    rm -f "$MISH_ERR" "$BASH_ERR"
 }
 
 trap cleanup EXIT
@@ -101,7 +105,6 @@ run_test() {
     ##################
     rm -rf "$TESTER_DIR/outfiles/"*
     rm -rf "$TESTER_DIR/outfiles_mish/"*
-    MISH_ERR=$(mktemp)
     MISH_OUTPUT=$(
         printf "%s" "$tested" | "$MISH" 2>"$MISH_ERR"
         ret=$?
@@ -124,7 +127,6 @@ run_test() {
     ##################
     rm -rf "$TESTER_DIR/outfiles/"*
     rm -rf "$TESTER_DIR/outfiles_bash/"*
-    BASH_ERR=$(mktemp)
     BASH_OUTPUT=$(
         printf "%s" "$tested" | bash 2>"$BASH_ERR"
         ret=$?
