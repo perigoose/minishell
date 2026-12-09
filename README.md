@@ -1,71 +1,72 @@
-# Minishell (a.k.a. mish)
+# Minishell
 
-![Language: C99](https://img.shields.io/badge/Language-C_99-00599c)
-![Comptatible OS: Linux, macOS](https://img.shields.io/badge/Compatible_OS-Linux%2C%20macOS-FF8C00)
+[![42](https://img.shields.io/badge/42_Project-red)](https://42.fr/en)
+[![C99](https://img.shields.io/badge/Language-C_99-00599c)](https://en.wikipedia.org/wiki/C99)
+[![OS](https://img.shields.io/badge/Compatible_OS-Linux%2C%20macOS-FF8C00)](#requirements)
 [![Tests](https://img.shields.io/badge/tests-2000+%20passing-brightgreen)](https://github.com/Abblix/Oidc.Server/tree/master/Abblix.Oidc.Server.UnitTests)
-[![GitHub last commit](https://img.shields.io/github/last-commit/perigoose/philosophers)](https://github.com/perigoose/philosophers/commits)
-[![License: MIT](https://img.shields.io/badge/license-MIT)](LICENSE.md)
-[![42 Project](https://img.shields.io/badge/license-MIT)](Intra_website)
+[![GitHub last commit](https://img.shields.io/github/last-commit/perigoose/minishell)](https://github.com/perigoose/minishell/commits)
+[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
 A small POSIX-ish shell in C.
 Tested against `bash 5.3`.
 
 ## Description
 
-**42 project:** reimplement a subset of `bash`. The goal is to get hands-on with
-the full pipeline of an interpreted language (lex, parse, expand, execute)
-and the Unix primitives a shell relies on (`fork`, `execve`, `pipe`, `dup2`,
-signals).
+Reimplement a subset of `bash`. The goal is to get hands-on with the full pipeline of an interpreted language (lex, parse, expand, execute) and the Unix primitives a shell relies on (`fork`, `execve`, `pipe`, `dup2`, signals).
 
 **Supported:**
 
-- pipes,
-- redirections (`<`, `>`, `>>`, `<<`, can be prepended by 0, 1 or 2),
-- variable expansion,
-- signals,
+- Pipes
+- Redirections (`<`, `>`, `>>`, `<<`, can be prepended by 0, 1 or 2)
+- Variable expansion
+- Signals
 - `&&` / `||` (with parentheses for precedence)
-- wildcards,
-- and 7 builtins (`cd`, `echo`, `env`, `exit`, `export`, `pwd`, `unset`).
+- Wildcards
+- 7 builtins (`cd`, `echo`, `env`, `exit`, `export`, `pwd`, `unset`).
 
-## Instructions
+## Requirements
 
-### Mish
+- GNU readline
+  - Debian/Ubuntu: `sudo apt install libreadline-dev`
+  - macOS: `brew install readline` (the system library is libedit, which lacks some functions)
 
-Two setup steps, for an improved experience:
-
-1. Add `set bracketed-paste-enabled off` to your `~/.inputrc`.
-   Bracketed paste is a `readline` feature not implemented in mish.
-   Without disabling it, multi-line paste breaks input.
-
-2. Symlink the binary so the tester finds it on `$PATH`: `ln -s "$PWD/minishell" ~/.local/bin/mish`.
+## Usage
 
 ```sh
 # Build
 make
 
 # Run
-mish
-
-# or if you have not setup the symlink
 ./minishell
 ```
 
 ### Tests
 
-**Automated:** `./tester/tester.sh`
-**Manual :** `tester/manual_tests/signals.sh`
+**Automated:** `./tests/tester.sh`
+**Manual:** `tests/manual_tests/signals.sh`
 
 ```sh
-# Clone and launch automated tester
-make clone_tester
+# Launch automated tests
 
-./tester/aa_tester.sh [-sav] [test_name]
+./tests/tester.sh [-sav] [test_name]
 
-# [-s] stop on fail
-# [-a] show all (default: only failures)
-# [-v] run with valgrind (for memory and fd leaks)
-# [test_name] to run a specific test suite (and_or, builtin_cd_pwd, builtin_echo,
-#   builtin_exit, heredoc, pipe, redir, syntax, variable, wildcard)
+# Tester flags:
+#   [-s] stop on fail
+#   [-a] show all (default: only failures)
+#   [-v] run with valgrind (for memory and fd leaks)
+#   [test_name] run a specific test suite
+
+# Test suites:
+#   - and_or
+#   - builtin_cd_pwd
+#   - builtin_echo
+#   - builtin_exit
+#   - heredoc
+#   - pipe
+#   - redir
+#   - syntax
+#   - variable
+#   - wildcard
 ```
 
 ## Architecture
@@ -91,7 +92,7 @@ src
 ├── free        # centralized allocation freeing
 ├── heredoc     # heredoc collection (interactive/non-interactive)
 ├── lexer       # tokenize raw input, quote and segment aware
-├── main.c      # entry point
+├── main.c
 ├── repl        # read-eval-print loop (readline wrapper) + init shell + build prompt
 ├── signals     # parent/child signal disposition
 ├── syntax      # pre-execution syntax checks
@@ -115,6 +116,7 @@ the builtin. Prefix assignments work correctly in pipes and for externals.
 - `bash -c` and script mode (but there is a non-interactive mode, you can pipe stuff into mish)
 - Positional parameters (`$1`, `$2`, ...)
 - Special variables `$$` and `$_`
+- Tilde expansion (only `cd ~` is supported)
 - IFS-based word splitting
 - Aliases and `.mishrc`
 - `pipefail`

@@ -2,8 +2,9 @@
 
 ## README
 
-- [ ] Ajouter info sur les tests (avec un badge ?)
-- [ ] Ajouter dependencies (dont libft)
+- [ ] Mention that we call it mish
+- [ ] Tests: info + badge
+- [ ] Add logos to badges
 
 ## Code
 
