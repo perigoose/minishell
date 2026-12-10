@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
+# Differential tester:
+#   1) runs each test in mish and in bash
+#   2) compares stdout, stderr, exit code and output files.
 
 TESTER_DIR="$(realpath "$(dirname "$0")")"
 MISH_DIR="$(dirname "$TESTER_DIR")"
 MISH="$MISH_DIR/minishell"
+# Exported: the test commands use $TESTER_DIR and $MISH_DIR
 export TESTER_DIR MISH_DIR
 
 STOP_ON_FAIL=0
@@ -24,222 +28,234 @@ VG_ERROR_PATTERNS=(
     "Mismatched"
     "overlap"
 )
+# Subshell: IFS is changed only to join the patterns with '|'
 VG_ERROR_REGEX=$(
     IFS='|'
     echo "${VG_ERROR_PATTERNS[*]}"
 )
+
+# Colors (disabled when output is not a terminal or NO_COLOR is set)
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+    BOLD=$'\033[1m'
+    DIM=$'\033[2m'
+    RED=$'\033[31m'
+    GREEN=$'\033[32m'
+    YELLOW=$'\033[33m'
+    CYAN=$'\033[36m'
+    RESET=$'\033[m'
+else
+    BOLD=''
+    DIM=''
+    RED=''
+    GREEN=''
+    YELLOW=''
+    CYAN=''
+    RESET=''
+fi
+
+usage() {
+    cat >&2 <<EOF
+Usage: $0 [-asv] [TEST_SUITE]
+Run TEST_SUITE (a file in automated_tests/, without .sh), or all suites.
+
+  -a  show all tests (default: failures only)
+  -s  stop on first failure
+  -v  run with valgrind (memory and fd leaks, Linux only)
+EOF
+    exit 2
+}
 
 while getopts ":asv" opt; do
     case "$opt" in
     a) SHOW_ALL=1 ;;
     s) STOP_ON_FAIL=1 ;;
     v) VALGRIND=1 ;;
-    *)
-        printf "Usage: %s [-asv] [test_name]\n" "$(basename "$0")" >&2; exit 2
-        ;;
+    *) usage ;;
     esac
 done
 shift $((OPTIND - 1))
 
-if [[ $VALGRIND -eq 1 && "$(uname -s)" == "Darwin" ]]; then
-    printf "%s: '-v' option can't be used: valgrind not available on macOS\n" "$(basename "$0")"
+if [[ ! -x "$MISH" ]]; then
+    printf '%s: cannot execute %s, run make first\n' "$0" "$MISH" >&2
     exit 2
 fi
 
-if [[ $1 ]]; then
-    test_lists=("$TESTER_DIR/automated_tests/$1.sh")
-else
-    test_lists=(
-        "$TESTER_DIR/automated_tests/and_or.sh"
-        "$TESTER_DIR/automated_tests/builtin_cd_pwd.sh"
-        "$TESTER_DIR/automated_tests/builtin_echo.sh"
-        "$TESTER_DIR/automated_tests/builtin_exit.sh"
-        "$TESTER_DIR/automated_tests/heredoc.sh"
-        "$TESTER_DIR/automated_tests/pipe.sh"
-        "$TESTER_DIR/automated_tests/redir.sh"
-        "$TESTER_DIR/automated_tests/syntax.sh"
-        "$TESTER_DIR/automated_tests/variable.sh"
-        "$TESTER_DIR/automated_tests/wildcard.sh"
-    )
+if [[ $VALGRIND -eq 1 && "$(uname -s)" == "Darwin" ]]; then
+    printf "%s: '-v' option can't be used: valgrind not available on macOS\n" "$0" >&2
+    exit 2
 fi
 
-chmod 000 "$TESTER_DIR/test_files/invalid_permission"
-
-dirs=("outfiles" "outfiles_mish" "outfiles_bash")
-for dir in "${dirs[@]}"; do
-    if [[ ! -d "$TESTER_DIR/$dir" ]]; then
-        mkdir "$TESTER_DIR/$dir"
-    fi
-done
+if [[ -n "$1" ]]; then
+    test_lists=("$TESTER_DIR/automated_tests/$1.sh")
+    [[ -f "${test_lists[0]}" ]] || usage
+else
+    test_lists=("$TESTER_DIR"/automated_tests/*.sh)
+fi
 
 MISH_ERR=$(mktemp)
 BASH_ERR=$(mktemp)
+VG_LOG=$(mktemp)
+FAIL_LOG=$(mktemp)
 
 cleanup() {
     chmod 666 "$TESTER_DIR/test_files/invalid_permission"
-    rm -f "$MISH_ERR" "$BASH_ERR"
+    rm -f "$MISH_ERR" "$BASH_ERR" "$VG_LOG" "$FAIL_LOG"
 }
-
 trap cleanup EXIT
 
-printf "\033[31m"
-printf "───────────────────────────────────────────────────────────────────────┐\n"
-printf " ███    ███ ██ █████ ██   ██   ██████ █████ █████ ██████ █████ ██████  │\n"
-printf " ████  ████ ██ ██    ██   ██     ██   ██    ██      ██   ██    ██   ██ │\n"
-printf " ██ ████ ██ ██ █████ ███████     ██   ████  █████   ██   ████  ██████  │\n"
-printf " ██  ██  ██ ██    ██ ██   ██     ██   ██       ██   ██   ██    ██   ██ │\n"
-printf " ██      ██ ██ █████ ██   ██     ██   █████ █████   ██   █████ ██   ██ │\n"
-printf "───────────────────────────────────────────────────────────────────────┘\n"
-printf "\033[m"
+chmod 000 "$TESTER_DIR/test_files/invalid_permission"
+mkdir -p "$TESTER_DIR"/{outfiles,outfiles_mish,outfiles_bash}
+
+printf '%s' "$BOLD$RED"
+cat <<'EOF'
+           _     _       _            _
+ _ __ ___ (_)___| |__   | |_ ___  ___| |_ ___ _ __
+| '_ ` _ \| / __| '_ \  | __/ _ \/ __| __/ _ \ '__|
+| | | | | | \__ \ | | | | ||  __/\__ \ ||  __/ |
+|_| |_| |_|_|___/_| |_|  \__\___||___/\__\___|_|
+
+EOF
+printf '%s' "$RESET"
 
 total_tests=0
 total_passed=0
 
-run_test() {
-    local tested="$1"
+print_details() {
+    local label="$1"
 
+    printf '%sTest %s%s %s\n' "$BOLD$YELLOW" "$total_tests" "$RESET" "$label"
+    printf '%s%s%s\n\n' "$DIM" "$tested" "$RESET"
+    printf '%smish [%s]%s\n%s' "$BOLD$RED" "$MISH_EXIT_CODE" "$RESET" "$MISH_OUTPUT"
+    printf '%sbash [%s]%s\n%s\n' "$BOLD$GREEN" "$BASH_EXIT_CODE" "$RESET" "$BASH_OUTPUT"
+
+    if [[ -n "$OUTFILES_DIFF" ]]; then
+        printf '%s\n' "$OUTFILES_DIFF"
+        printf '%smish outfiles:%s\n' "$RED" "$RESET"
+        cat "$TESTER_DIR"/outfiles_mish/*
+        printf '%sbash outfiles:%s\n' "$GREEN" "$RESET"
+        cat "$TESTER_DIR"/outfiles_bash/*
+    fi
+
+    if [[ -n "$MISH_ERROR_MSG$BASH_ERROR_MSG" ]]; then
+        printf '%smish error%s\n%s' "$BOLD$RED" "$RESET" "$MISH_ERROR_MSG"
+        printf '%sbash error%s\n%s\n' "$BOLD$GREEN" "$RESET" "$BASH_ERROR_MSG"
+    fi
+
+    if [[ $VG_FAILED -eq 1 ]]; then
+        printf '\n%sVALGRIND FAIL%s\n' "$BOLD$CYAN" "$RESET"
+        cat "$VG_LOG"
+    fi
+
+    printf -- '----------------------------------------\n\n'
+}
+
+# Runs the current test with the given shell, sets <PREFIX>_OUTPUT,
+# <PREFIX>_EXIT_CODE, <PREFIX>_ERROR_MSG and copies its output files.
+run_in() {
+    local shell="$1" prefix="$2" suffix="$3" err_file="$4" strip="$5"
+    local output code errors
+
+    rm -rf "$TESTER_DIR"/outfiles/* "$TESTER_DIR/outfiles_$suffix"/*
+    # 'x' sentinel: $( ) strips trailing newlines, which we need to compare
+    output=$(
+        printf '%s' "$tested" | "$shell" 2>"$err_file"
+        ret=$?
+        printf x; exit $ret
+    )
+    code=$?
+    errors=$(
+        sed -E "s/^$strip//" "$err_file"
+        printf x
+    )
+    cp "$TESTER_DIR"/outfiles/* "$TESTER_DIR/outfiles_$suffix" &>/dev/null
+
+    printf -v "${prefix}_OUTPUT" '%s' "${output%x}"
+    printf -v "${prefix}_EXIT_CODE" '%s' "$code"
+    printf -v "${prefix}_ERROR_MSG" '%s' "${errors%x}"
+}
+
+run_test() {
+    tested="$1"
     ((++total_tests))
 
-    ##################
-    #   MISH TESTS   #
-    ##################
-    rm -rf "$TESTER_DIR/outfiles/"*
-    rm -rf "$TESTER_DIR/outfiles_mish/"*
-    MISH_OUTPUT=$(
-        printf "%s" "$tested" | "$MISH" 2>"$MISH_ERR"
-        ret=$?
-        # $( ) strips trailing newlines so 'end' is used as sentinel
-        printf 'end'
-        exit $ret
-    )
-    MISH_EXIT_CODE=$?
-    MISH_OUTPUT="${MISH_OUTPUT%end}"
-    MISH_ERROR_MSG=$(
-        sed -E 's/^mi//' <"$MISH_ERR"
-        printf 'end'
-    )
-    MISH_ERROR_MSG="${MISH_ERROR_MSG%end}"
-    # Mish outfiles
-    cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/outfiles_mish" &>/dev/null
-
-    ##################
-    #   BASH TESTS   #
-    ##################
-    rm -rf "$TESTER_DIR/outfiles/"*
-    rm -rf "$TESTER_DIR/outfiles_bash/"*
-    BASH_OUTPUT=$(
-        printf "%s" "$tested" | bash 2>"$BASH_ERR"
-        ret=$?
-        printf 'end'; exit $ret
-    )
-    BASH_EXIT_CODE=$?
-    BASH_OUTPUT="${BASH_OUTPUT%end}"
-    BASH_ERROR_MSG=$(
-        sed -E 's/^ba//' <"$BASH_ERR"
-        printf 'end'
-    )
-    BASH_ERROR_MSG="${BASH_ERROR_MSG%end}"
-    # Bash outfiles
-    cp "$TESTER_DIR/outfiles/"* "$TESTER_DIR/outfiles_bash" &>/dev/null
-
+    # Strip "mi" / "ba": error prefixes "mish:" and "bash:" both become "sh:"
+    # The 2nd argument is the variable name prefix: MISH_OUTPUT, BASH_OUTPUT...
+    run_in "$MISH" MISH mish "$MISH_ERR" mi
+    run_in bash BASH bash "$BASH_ERR" ba
     OUTFILES_DIFF=$(diff --brief "$TESTER_DIR/outfiles_mish" "$TESTER_DIR/outfiles_bash")
 
-    ################################
-    ##    DISPLAY TEST RESULTS    ##
-    ################################
-    [[
-        "$MISH_OUTPUT" == "$BASH_OUTPUT" &&
+    [[ "$MISH_OUTPUT" == "$BASH_OUTPUT" &&
         "$MISH_EXIT_CODE" == "$BASH_EXIT_CODE" &&
         "$MISH_ERROR_MSG" == "$BASH_ERROR_MSG" &&
         -z "$OUTFILES_DIFF" ]]
-
-    test_exit_status=$?
+    local status=$?
 
     VG_FAILED=0
-    VG_LOG=""
     if [[ $VALGRIND -eq 1 ]]; then
-        VG_LOG=$(mktemp)
-        printf "%s" "$tested" | valgrind "${VG_OPTS[@]}" --log-file="$VG_LOG" "$MISH" &>/dev/null
-        if grep -E "$VG_ERROR_REGEX" "$VG_LOG" | grep -vqF "$VG_LOG"; then
-            test_exit_status=1
+        printf '%s' "$tested" | valgrind "${VG_OPTS[@]}" --log-file="$VG_LOG" "$MISH" &>/dev/null
+        # The log file itself shows up as an open fd: ignore that line
+        if grep -E "$VG_ERROR_REGEX" "$VG_LOG" | grep -vqF "${VG_LOG##*/}"; then
+            status=1
             VG_FAILED=1
         fi
     fi
 
-    if [[ $SHOW_ALL -eq 0 && $test_exit_status -eq 0 ]]; then
+    if [[ $status -eq 0 ]]; then
         ((++total_passed))
-        [[ -n "$VG_LOG" ]] && rm -f "$VG_LOG"
+        if [[ $SHOW_ALL -eq 1 ]]; then
+            print_details "${GREEN}OK$RESET"
+        else
+            printf '%s.%s' "$GREEN" "$RESET"
+        fi
         return
     fi
 
-    printf "\033[1;33mTest %s \033[m" "$total_tests"
-
-    if [[ $test_exit_status -eq 0 ]]; then
-        printf "\033[1;30;102m OK \033[m\n"
-        ((++total_passed))
+    if [[ $SHOW_ALL -eq 1 ]]; then
+        print_details "${RED}FAIL$RESET"
     else
-        printf "\033[1;30;101m FAIL \033[m\n"
+        printf '%sF%s' "$RED" "$RESET"
+        print_details "${RED}FAIL$RESET" >>"$FAIL_LOG"
     fi
 
-    printf "\033[2;3m%s \033[m\n\n" "$tested"
-    printf "\033[1;31mMISH [%s]\n\033[m%s" "$MISH_EXIT_CODE" "$MISH_OUTPUT"
-    printf "\033[1;32mBASH [%s]\n\033[m%s\n" "$BASH_EXIT_CODE" "$BASH_OUTPUT"
-
-    if [[ "$OUTFILES_DIFF" ]]; then
-        printf "%s\n" "$OUTFILES_DIFF\n"
-        printf "\033[31mMISH outfiles:\n"
-        cat "$TESTER_DIR/outfiles_mish/"*
-        printf "\033[32mBASH outfiles:\n"
-        cat "$TESTER_DIR/outfiles_bash/"*
-    fi
-
-    if [[ "$MISH_ERROR_MSG" || "$BASH_ERROR_MSG" ]]; then
-        printf "\033[1;31mMISH error\033[22;95m\n%s\033[m" "$MISH_ERROR_MSG"
-        printf "\033[1;32mBASH error\033[22;95m\n%s\033[m\n" "$BASH_ERROR_MSG"
-    fi
-
-    if [[ $VG_FAILED -eq 1 ]]; then
-        printf "\n\033[1;30;44m VALGRIND FAIL \033[22;34;49m\n"
-        cat "$VG_LOG"
-        printf "\033[m\n"
-    fi
-    [[ -n "$VG_LOG" ]] && rm -f "$VG_LOG"
-
-    if [[ $test_exit_status -eq 1 && $STOP_ON_FAIL -eq 1 ]]; then
+    if [[ $STOP_ON_FAIL -eq 1 ]]; then
+        printf '\n\n'
+        cat "$FAIL_LOG"
         exit 1
     fi
-
-    printf "\033[m───────────────────────────────────────────────────────────────────────────────────\033[m\n\n"
 }
 
 NL=$'\n'
 
 for testfile in "${test_lists[@]}"; do
+    section=${testfile##*/}
+    section=${section%.sh}
+    # tr instead of ${section^^}: macOS ships bash 3.2
+    section=$(tr '_[:lower:]' ' [:upper:]' <<<"$section")
+    printf '%s%-16s%s' "$BOLD$CYAN" "$section" "$RESET"
 
-    section_name="${testfile##*/}"
-    section_name="${section_name%.sh}"
-    section_name="${section_name//_/ }"
-    section_name="${section_name^^}"
-    printf "\033[1;30;46m %s \033[m\n\n" "$section_name"
-
+    # Tests are separated by lines starting with "#-"
     tested=""
     while IFS= read -r line; do
         if [[ "$line" == "#-"* ]]; then
             run_test "$tested"
             tested=""
         else
-            # tested: "line1\nline2\nline3"
             tested="${tested:+$tested$NL}$line"
         fi
     done <"$testfile"
-    # Run last test
+    # The last test of a file has no "#-" after it
     run_test "$tested"
+    printf '\n'
 done
 
-if [[ "$total_passed" == "$total_tests" ]]; then
-    printf "\n\033[1;30;102m SUCCESS \033[49;92m (%s/%s)\n" "$total_passed" "$total_tests"
-    exit 0
-else
-    printf "\n\033[1;30;101m FAILURE \033[49;91m (%s/%s)\n" "$total_passed" "$total_tests"
-    exit 1
+if [[ -s "$FAIL_LOG" ]]; then
+    printf '\n%s==================== FAILURES ====================%s\n\n' "$BOLD$RED" "$RESET"
+    cat "$FAIL_LOG"
 fi
+
+if [[ $total_passed -eq $total_tests ]]; then
+    printf '\n%sSUCCESS%s (%s/%s)\n\n' "$BOLD$GREEN" "$RESET" "$total_passed" "$total_tests"
+    exit 0
+fi
+printf '\n%sFAILURE%s (%s/%s)\n\n' "$BOLD$RED" "$RESET" "$total_passed" "$total_tests"
+exit 1
