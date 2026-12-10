@@ -1,11 +1,14 @@
 # Minishell
 
-[![42](https://img.shields.io/badge/42_Project-red)](https://42.fr/en)
+[![42](https://img.shields.io/badge/project-black?logo=42&logoColor=white)](https://42.fr/en)
 [![C99](https://img.shields.io/badge/Language-C_99-00599c)](https://en.wikipedia.org/wiki/C99)
 ![OS](https://img.shields.io/badge/Compatible_OS-Linux%2C%20macOS-FF8C00)
-[![Tests](https://img.shields.io/badge/tests-2000+%20passing-brightgreen)](https://github.com/Abblix/Oidc.Server/tree/master/Abblix.Oidc.Server.UnitTests)
+[![CI](https://github.com/perigoose/minishell/actions/workflows/ci.yml/badge.svg)](https://github.com/perigoose/minishell/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/perigoose/minishell/ci.yml?branch=main&label=CI)](https://github.com/perigoose/minishell/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/perigoose/minishell/ci.yml?branch=main&label=tests&logo=github&logoColor=white)](https://github.com/perigoose/minishell/actions/workflows/ci.yml)
 [![GitHub last commit](https://img.shields.io/github/last-commit/perigoose/minishell)](https://github.com/perigoose/minishell/commits)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+[![License](https://img.shields.io/github/license/perigoose/minishell)](LICENSE)
 
 A small POSIX-ish shell in C.
 Tested against `bash 5.3`.
