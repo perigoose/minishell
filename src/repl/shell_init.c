@@ -19,8 +19,6 @@ int init_shell(sh_t* sh, char* argv_0, char** envp) {
     // Sort wildcard matches with the user's locale
     setlocale(LC_COLLATE, "");
     sh->env = init_env(envp);
-    if (!sh->env)
-        return 0;
     set_shlvl(sh);
     set_env_var(&sh->env, "0", argv_0, 0);
     sh->is_running = 1;
