@@ -21,13 +21,13 @@ int init_shell(sh_t* sh, char* argv_0, char** envp) {
         return 0;
     set_shlvl(sh);
     set_env_var(&sh->env, "0", argv_0, 0);
-    // Bracketed paste makes readline return a multi-line paste as one line with embedded '\n'
+    sh->is_running = 1;
+    sh->is_interactive = isatty(STDIN_FILENO);
+    sh->saved_stdin = -1;
+    // With bracketed paste, readline returns a multi-line paste as one line with embedded '\n'
     // Mish splits commands per readline call, not on '\n', so we disable it
     // Each pasted line then runs as its own command
     if (sh->is_interactive)
         rl_variable_bind("enable-bracketed-paste", "off");
-    sh->is_running = 1;
-    sh->is_interactive = isatty(STDIN_FILENO);
-    sh->saved_stdin = -1;
     return 1;
 }
