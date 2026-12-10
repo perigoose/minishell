@@ -5,8 +5,8 @@ OBJ_DIR := obj
 LIBFT_DIR := libft
 LIBFT := $(LIBFT_DIR)/libft.a
 
-CFLAGS := -Wall -Wextra -Werror -std=c99
-CPPFLAGS := -Iinclude -I$(LIBFT_DIR)/include -MMD -MP
+CFLAGS := -Wall -Wextra -Werror
+CPPFLAGS := -Iinclude -I$(LIBFT_DIR)/include -MMD -MP  -std=c99 -D_POSIX_C_SOURCE=200809L
 LDFLAGS := -L$(LIBFT_DIR)
 LDLIBS := -lft -lreadline
 
