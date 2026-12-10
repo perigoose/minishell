@@ -2,7 +2,7 @@
 
 [![42](https://img.shields.io/badge/42_Project-red)](https://42.fr/en)
 [![C99](https://img.shields.io/badge/Language-C_99-00599c)](https://en.wikipedia.org/wiki/C99)
-[![OS](https://img.shields.io/badge/Compatible_OS-Linux%2C%20macOS-FF8C00)](#requirements)
+![OS](https://img.shields.io/badge/Compatible_OS-Linux%2C%20macOS-FF8C00)
 [![Tests](https://img.shields.io/badge/tests-2000+%20passing-brightgreen)](https://github.com/Abblix/Oidc.Server/tree/master/Abblix.Oidc.Server.UnitTests)
 [![GitHub last commit](https://img.shields.io/github/last-commit/perigoose/minishell)](https://github.com/perigoose/minishell/commits)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
@@ -26,9 +26,10 @@ Reimplement a subset of `bash`. The goal is to get hands-on with the full pipeli
 
 ## Requirements
 
-- GNU readline
+- [GNU readline](https://en.wikipedia.org/wiki/GNU_Readline)
   - Debian/Ubuntu: `sudo apt install libreadline-dev`
   - macOS: `brew install readline` (the system library is libedit, which lacks some functions)
+- [Libft](https://github.com/perigoose/libft): our homemade reimplementation of libc, added as a git submodule (fetched automatically by `make`)
 
 ## Usage
 
