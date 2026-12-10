@@ -1,5 +1,5 @@
 # Launch with:
-valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes --suppressions=tester/mish.supp mish
+valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes --suppressions=tests/mish.supp ./minishell
 
 #------------------------------------------------------------------------------------------------------------------------------------------
 # SIGINT sur prompt vide

@@ -6,10 +6,10 @@ echo $USER $PATH
 env | grep USER
 env | grep PATH
 #------------------------------------------------------------------------------------------------------------------------------------------
-# Must not leak of leave open fds
+# Must not leak or leave open fds
 touch hello
 chmod +x hello
-./file_test
+./hello
 rm hello
 #------------------------------------------------------------------------------------------------------------------------------------------
 test && exit || yes yes | head -n 100 && cat
