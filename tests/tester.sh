@@ -56,7 +56,7 @@ fi
 usage() {
     cat >&2 <<EOF
 Usage: $0 [-asv] [TEST_SUITE]
-Run TEST_SUITE (a file in automated_tests/, without .sh), or all suites.
+Run TEST_SUITE (a file in automated_tests/, without .txt), or all suites.
 
   -a  show all tests (default: failures only)
   -s  stop on first failure
@@ -86,10 +86,10 @@ if [[ $VALGRIND -eq 1 && "$(uname -s)" == "Darwin" ]]; then
 fi
 
 if [[ -n "$1" ]]; then
-    test_lists=("$TESTER_DIR/automated_tests/$1.sh")
+    test_lists=("$TESTER_DIR/automated_tests/$1.txt")
     [[ -f "${test_lists[0]}" ]] || usage
 else
-    test_lists=("$TESTER_DIR"/automated_tests/*.sh)
+    test_lists=("$TESTER_DIR"/automated_tests/*.txt)
 fi
 
 MISH_ERR=$(mktemp)
@@ -228,7 +228,7 @@ NL=$'\n'
 
 for testfile in "${test_lists[@]}"; do
     section=${testfile##*/}
-    section=${section%.sh}
+    section=${section%.txt}
     # tr instead of ${section^^}: macOS ships bash 3.2
     section=$(tr '_[:lower:]' ' [:upper:]' <<<"$section")
     printf '%s%-16s%s' "$BOLD$CYAN" "$section" "$RESET"
