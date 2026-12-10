@@ -10,7 +10,7 @@ CPPFLAGS := -Iinclude -I$(LIBFT_DIR)/include -MMD -MP
 LDFLAGS := -L$(LIBFT_DIR)
 LDLIBS := -lft -lreadline
 
-# MacOS ships libedit as libreadline: use GNU readline from Homebrew instead
+# On macOS, libreadline is libedit: use GNU readline from Homebrew instead
 ifeq ($(shell uname),Darwin)
 	READLINE := $(shell brew --prefix readline)
 	CPPFLAGS += -I$(READLINE)/include
@@ -53,6 +53,9 @@ $(LIBFT_DIR)/Makefile:
 	@printf '  %-6s %s\n' GIT $(LIBFT_DIR)
 	$(Q)git submodule update --init --quiet $(LIBFT_DIR)
 
+check: $(NAME)
+	@./tests/tester.sh
+
 clean:
 	@printf '  %-6s %s\n' RM '$(OBJ_DIR) $(NAME)'
 	$(Q)$(RM) -r $(OBJ_DIR) $(NAME)
@@ -60,4 +63,4 @@ clean:
 
 -include $(DEPS)
 
-.PHONY: all clean
+.PHONY: all clean check
