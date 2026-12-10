@@ -51,7 +51,7 @@ $(LIBFT): $(LIBFT_DIR)/Makefile
 # Fetch the libft submodule if missing
 $(LIBFT_DIR)/Makefile:
 	@printf '  %-6s %s\n' GIT $(LIBFT_DIR)
-	$(Q)git submodule update --init $(LIBFT_DIR)
+	$(Q)git submodule update --init --quiet $(LIBFT_DIR)
 
 clean:
 	@printf '  %-6s %s\n' RM '$(OBJ_DIR) $(NAME)'
