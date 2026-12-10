@@ -1,22 +1,5 @@
 #include "minishell.h"
 
-static int cmp_filenames(const char* s1, const char* s2) {
-    while (*s1 && *s2) {
-        if (WILDCARD_CASE_SENSITIVE) {
-            if (*s1 != *s2)
-                break;
-        } else {
-            if (ft_tolower(*s1) != ft_tolower(*s2))
-                break;
-        }
-        s1++;
-        s2++;
-    }
-    if (WILDCARD_CASE_SENSITIVE)
-        return (unsigned char)*s1 - (unsigned char)*s2;
-    return (unsigned char)ft_tolower(*s1) - (unsigned char)ft_tolower(*s2);
-}
-
 // Bubble sort matches array in-place
 void sort_matches(char** matches, int cnt) {
     int i;
@@ -27,7 +10,7 @@ void sort_matches(char** matches, int cnt) {
     while (i < cnt - 1) {
         j = 0;
         while (j < cnt - i - 1) {
-            if (cmp_filenames(matches[j], matches[j + 1]) > 0) {
+            if (strcoll(matches[j], matches[j + 1]) > 0) {
                 tmp = matches[j];
                 matches[j] = matches[j + 1];
                 matches[j + 1] = tmp;

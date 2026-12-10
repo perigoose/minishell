@@ -16,6 +16,8 @@ static void set_shlvl(sh_t* sh) {
 
 int init_shell(sh_t* sh, char* argv_0, char** envp) {
     ft_bzero(sh, sizeof(sh_t));
+    // Sort wildcard matches with the user's locale
+    setlocale(LC_COLLATE, "");
     sh->env = init_env(envp);
     if (!sh->env)
         return 0;
