@@ -314,7 +314,8 @@ python3 -c 'import os; print(os.getenv("USER"))'
 python3 -c 'import os; print(os.getenv("HOME"))'
 #------------------------------------------------------------------------------------------------------------------------------------------
 # Verify export output format
-export | sort | grep -v grep -vE 'declare -x (SHLVL|LESS_TERMCAP|_)='
+export A=1 B="hello world" C
+export | grep -E 'declare -x (A|B|C)(=|$)'
 #------------------------------------------------------------------------------------------------------------------------------------------
 # Empty environment: the shell must still start
 echo 'echo started' | /usr/bin/env -i $0
