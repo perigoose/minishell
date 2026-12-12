@@ -7,10 +7,10 @@ static int parse_exit_status(char* str, long long* status) {
 
     sign = 1;
     if (*str == '-' || *str == '+') {
-        str++;
         if (*str == '-') {
             sign = -1;
         }
+        str++;
     }
     if (!*str) {
         return 0;
