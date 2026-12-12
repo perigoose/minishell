@@ -1,9 +1,9 @@
 #include "minishell.h"
 
-int err_cd_chdir(char** argv, sh_t* sh) {
+int err_cd_chdir(char* path, sh_t* sh) {
     print_mish_error_prefix(sh);
     ft_putstr_fd("cd: ", 2);
-    perror(argv[1]);
+    perror(path);
     return 1;
 }
 

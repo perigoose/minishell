@@ -241,7 +241,7 @@ env_t* init_env(char** envp);
 /**************/
 
 // cd.c
-int err_cd_chdir(char** argv, sh_t* sh);
+int err_cd_chdir(char* path, sh_t* sh);
 int err_cd_home_not_set(sh_t* sh);
 void err_cd_null_directory(sh_t* sh);
 int err_cd_oldpwd_not_set(sh_t* sh);

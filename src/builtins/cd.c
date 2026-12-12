@@ -15,7 +15,6 @@ static char* get_old_pwd_path(sh_t* sh) {
     path = get_env_var_value(sh->env, "OLDPWD");
     if (!path)
         return (err_cd_oldpwd_not_set(sh), NULL);
-    ft_putendl_fd(path, 1);
     return path;
 }
 
@@ -43,7 +42,9 @@ int my_cd(cmd_t* cmd, sh_t* sh) {
         return 1;
     getcwd(cwd, PATH_MAX);
     if (chdir(path) == -1)
-        return err_cd_chdir(cmd->argv, sh);
+        return err_cd_chdir(path, sh);
+    if (cmd->argv[1] && cmd->argv[1][0] == '-' && !cmd->argv[1][1])
+        ft_putendl_fd(path, 1);
     set_env_var(&sh->env, "OLDPWD", cwd, 1);
     getcwd(cwd, PATH_MAX);
     set_env_var(&sh->env, "PWD", cwd, 1);
