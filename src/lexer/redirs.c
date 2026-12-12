@@ -4,12 +4,15 @@ int try_unsupported_fd(char** line, token_t* token) {
     int n;
 
     n = 0;
-    while (ft_isdigit((*line)[n]))
+    while (ft_isdigit((*line)[n])) {
         n++;
-    if (n == 0 || ((*line)[n] != '<' && (*line)[n] != '>'))
+    }
+    if (n == 0 || ((*line)[n] != '<' && (*line)[n] != '>')) {
         return 0;
-    if (n == 1 && (**line - '0') <= 2)
+    }
+    if (n == 1 && (**line - '0') <= 2) {
         return 0;
+    }
     token->type = INVALID;
     token->content = xsubstr(*line, 0, n);
     *line += n;

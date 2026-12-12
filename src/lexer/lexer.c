@@ -17,8 +17,9 @@ static void add_token_back(token_t** tokens, token_t* new) {
         return;
     }
     last = *tokens;
-    while (last->next)
+    while (last->next) {
         last = last->next;
+    }
     last->next = new;
 }
 
@@ -32,8 +33,9 @@ static void lex_one_token(char** line, token_t** tokens) {
     token_t* new;
 
     new = new_token();
-    if (!try_unsupported_fd(line, new) && !try_operator(line, new))
+    if (!try_unsupported_fd(line, new) && !try_operator(line, new)) {
         lex_word(line, new);
+    }
     add_token_back(tokens, new);
 }
 
@@ -44,8 +46,9 @@ void lexer(char* line, token_t** tokens) {
             line++;
             continue;
         }
-        if (*line == '#')
+        if (*line == '#') {
             break;
+        }
         lex_one_token(&line, tokens);
     }
 }

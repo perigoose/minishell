@@ -14,13 +14,15 @@ int create_hdc_tempfile(int* wfd, int* rfd) {
 
     path = build_tempfile_path();
     *wfd = open(path, O_CREAT | O_EXCL | O_WRONLY, 0600);
-    if (*wfd == -1)
+    if (*wfd == -1) {
         return (free(path), 0);
+    }
     *rfd = open(path, O_RDONLY);
     unlink(path);
     free(path);
-    if (*rfd == -1)
+    if (*rfd == -1) {
         return (close(*wfd), 0);
+    }
     return 1;
 }
 
@@ -44,13 +46,15 @@ int read_hdc(redir_t* redir, int fd, sh_t* sh, char* (*read_fn)(void)) {
     while (1) {
         line = read_fn();
         if (!line) {
-            if (g_signal)
+            if (g_signal) {
                 return 0;
+            }
             return err_heredoc_eof(redir, start_line_nb, sh);
         }
         sh->line_nb++;
-        if (!ft_strcmp(line, redir->file))
+        if (!ft_strcmp(line, redir->file)) {
             return (free(line), 1);
+        }
         write_hdc_line(line, redir, fd, sh);
         free(line);
     }

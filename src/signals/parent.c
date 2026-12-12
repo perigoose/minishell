@@ -23,10 +23,11 @@ void sig_setup_parent_signals(void) {
 
 int handle_child_status(int status) {
     if (WIFSIGNALED(status)) {
-        if (WTERMSIG(status) == SIGINT)
+        if (WTERMSIG(status) == SIGINT) {
             ft_putstr_fd("\n", 2);
-        else if (WTERMSIG(status) == SIGQUIT)
+        } else if (WTERMSIG(status) == SIGQUIT) {
             ft_putstr_fd("Quit: 3\n", 2);
+        }
         return 128 + WTERMSIG(status);
     }
     return WEXITSTATUS(status);

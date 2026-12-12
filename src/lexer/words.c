@@ -7,13 +7,15 @@ static void lex_quoted_segment(char** line, token_t* token) {
     char buf[BUF_SIZE];
 
     quote = *(*line)++;
-    if (quote == '\'')
+    if (quote == '\'') {
         qtype = SINGLE_QUOTED;
-    else
+    } else {
         qtype = DOUBLE_QUOTED;
+    }
     i = 0;
-    while (**line && **line != quote && i <= BUF_SIZE - 2)
+    while (**line && **line != quote && i <= BUF_SIZE - 2) {
         buf[i++] = *(*line)++;
+    }
     if (**line != quote) {
         token->type = INVALID;
         token->content = xchrtostr(quote);
@@ -44,12 +46,14 @@ static void lex_unquoted_segment(char** line, token_t* token) {
 void lex_word(char** line, token_t* token) {
     token->type = WORD;
     while (**line && !ft_isinset(**line, "<>|&() \t")) {
-        if (**line == '\'' || **line == '"')
+        if (**line == '\'' || **line == '"') {
             lex_quoted_segment(line, token);
-        else
+        } else {
             lex_unquoted_segment(line, token);
-        if (token->type == INVALID)
+        }
+        if (token->type == INVALID) {
             return;
+        }
     }
     token->content = join_segments(token->segments);
 }

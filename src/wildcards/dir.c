@@ -1,24 +1,28 @@
 #include "minishell.h"
 
 static DIR* open_pattern_dir(char* dir) {
-    if (!*dir)
+    if (!*dir) {
         return opendir(".");
+    }
     return opendir(dir);
 }
 
 // Respects hidden-file rule
 static int is_match(char* base, char* name) {
-    if (!ft_strcmp(name, ".") || !ft_strcmp(name, ".."))
+    if (!ft_strcmp(name, ".") || !ft_strcmp(name, "..")) {
         return 0;
-    if (name[0] == '.' && base[0] != '.')
+    }
+    if (name[0] == '.' && base[0] != '.') {
         return 0;
+    }
     return match_pattern(base, name);
 }
 
 // Concat dir + name (or strdup name, if dir "")
 static char* build_match(char* dir, char* name) {
-    if (!*dir)
+    if (!*dir) {
         return xstrdup(name);
+    }
     return xstrjoin(dir, name);
 }
 
@@ -29,13 +33,15 @@ int cnt_matches(char* dir, char* base) {
     int cnt;
 
     d = open_pattern_dir(dir);
-    if (!d)
+    if (!d) {
         return 0;
+    }
     cnt = 0;
     entry = readdir(d);
     while (entry) {
-        if (is_match(base, entry->d_name))
+        if (is_match(base, entry->d_name)) {
             cnt++;
+        }
         entry = readdir(d);
     }
     closedir(d);
@@ -49,13 +55,15 @@ int fill_matches(char* dir, char* base, char** matches, int cnt) {
     int i;
 
     d = open_pattern_dir(dir);
-    if (!d)
+    if (!d) {
         return 0;
+    }
     i = 0;
     entry = readdir(d);
     while (entry && i < cnt) {
-        if (is_match(base, entry->d_name))
+        if (is_match(base, entry->d_name)) {
             matches[i++] = build_match(dir, entry->d_name);
+        }
         entry = readdir(d);
     }
     closedir(d);

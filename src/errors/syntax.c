@@ -3,10 +3,11 @@
 int err_syntax(token_t* token, char* line, sh_t* sh) {
     print_mish_error_prefix(sh);
     ft_putstr_fd("syntax error near unexpected token ", 2);
-    if (token)
+    if (token) {
         ft_dprintf(2, "`%s'\n", token->content);
-    else
+    } else {
         ft_putendl_fd("`newline'", 2);
+    }
     if (!sh->is_interactive) {
         print_mish_error_prefix(sh);
         ft_dprintf(2, "`%s'\n", line);

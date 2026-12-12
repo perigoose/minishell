@@ -18,8 +18,9 @@ static void update_lineno(sh_t* sh) {
 }
 
 static int handle_sigint_reset(sh_t* sh) {
-    if (!g_signal)
+    if (!g_signal) {
         return 0;
+    }
     dup2(sh->saved_stdin, STDIN_FILENO);
     update_exit_status_with_signal(sh);
     sh->line_nb++;
@@ -29,8 +30,9 @@ static int handle_sigint_reset(sh_t* sh) {
 static void process_line(char* line, sh_t* sh) {
     update_lineno(sh);
     if (*line) {
-        if (sh->is_interactive)
+        if (sh->is_interactive) {
             add_history(line);
+        }
         sh->exit_status = process_command_line(line, sh);
     } else {
         free(line);
@@ -44,13 +46,15 @@ void shell_repl(sh_t* sh) {
 
     sh->saved_stdin = dup(STDIN_FILENO);
     while (sh->is_running) {
-        if (sh->is_interactive)
+        if (sh->is_interactive) {
             line = read_line_interactive(sh);
-        else
+        } else {
             line = read_line_non_interactive();
+        }
         if (!line) {
-            if (handle_sigint_reset(sh))
+            if (handle_sigint_reset(sh)) {
                 continue;
+            }
             my_exit(NULL, sh);
             break;
         }

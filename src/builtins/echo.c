@@ -3,15 +3,19 @@
 static int is_n(const char* arg) {
     int i;
 
-    if (!arg || arg[0] != '-')
+    if (!arg || arg[0] != '-') {
         return 0;
+    }
     i = 1;
-    if (!arg[i])
+    if (!arg[i]) {
         return 0;
-    while (arg[i] == 'n')
+    }
+    while (arg[i] == 'n') {
         i++;
-    if (arg[i] == '\0')
+    }
+    if (arg[i] == '\0') {
         return 1;
+    }
     return 0;
 }
 
@@ -27,11 +31,13 @@ int my_echo(char** argv) {
     }
     while (argv[i]) {
         ft_putstr_fd(argv[i], 1);
-        if (argv[i + 1])
+        if (argv[i + 1]) {
             ft_putstr_fd(" ", 1);
+        }
         i++;
     }
-    if (newline)
+    if (newline) {
         ft_putstr_fd("\n", 1);
+    }
     return 0;
 }

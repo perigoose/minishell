@@ -5,10 +5,11 @@ static void set_shlvl(sh_t* sh) {
     int lvl;
 
     str = get_env_var_value(sh->env, "SHLVL");
-    if (!str)
+    if (!str) {
         lvl = 1;
-    else
+    } else {
         lvl = ft_atoi(str) + 1;
+    }
     str = xitoa(lvl);
     set_env_var(&sh->env, "SHLVL", str, 1);
     free(str);
@@ -27,7 +28,8 @@ int init_shell(sh_t* sh, char* argv_0, char** envp) {
     // With bracketed paste, readline returns a multi-line paste as one line with embedded '\n'
     // Mish splits commands per readline call, not on '\n', so we disable it
     // Each pasted line then runs as its own command
-    if (sh->is_interactive)
+    if (sh->is_interactive) {
         rl_variable_bind("enable-bracketed-paste", "off");
+    }
     return 1;
 }

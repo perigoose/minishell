@@ -1,12 +1,15 @@
 #include "minishell.h"
 
 static void init_fd_org(redir_t* redir, token_t* token) {
-    if (redir->type == REDIR_IN || redir->type == HEREDOC)
+    if (redir->type == REDIR_IN || redir->type == HEREDOC) {
         redir->fd_org = 0;
-    if (redir->type == REDIR_OUT || redir->type == APPEND)
+    }
+    if (redir->type == REDIR_OUT || redir->type == APPEND) {
         redir->fd_org = 1;
-    if (token->fd >= 0)
+    }
+    if (token->fd >= 0) {
         redir->fd_org = token->fd;
+    }
 }
 
 static redir_t* new_redir(token_t* token) {
@@ -29,8 +32,9 @@ static void redir_add_back(cmd_t* cmd, redir_t* new) {
         return;
     }
     last = cmd->redirs;
-    while (last->next)
+    while (last->next) {
         last = last->next;
+    }
     last->next = new;
 }
 

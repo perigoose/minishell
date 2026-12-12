@@ -26,18 +26,20 @@ static node_t* parse_pipeline(token_t** token) {
     node_t* left;
 
     left = parse_parentheses(token);
-    while (*token && (*token)->type == PIPE)
+    while (*token && (*token)->type == PIPE) {
         left = attach_pipe(token, left);
+    }
     return left;
 }
 
 static node_t* attach_and_or(token_t** token, node_t* left) {
     node_t* node;
 
-    if ((*token)->type == AND)
+    if ((*token)->type == AND) {
         node = new_node(NODE_AND);
-    else
+    } else {
         node = new_node(NODE_OR);
+    }
     node->left = left;
     *token = (*token)->next;
     node->right = parse_pipeline(token);
@@ -48,7 +50,8 @@ node_t* parser(token_t** token) {
     node_t* left;
 
     left = parse_pipeline(token);
-    while (*token && ((*token)->type == AND || (*token)->type == OR))
+    while (*token && ((*token)->type == AND || (*token)->type == OR)) {
         left = attach_and_or(token, left);
+    }
     return left;
 }

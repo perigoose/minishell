@@ -17,16 +17,18 @@ void add_segment_back(segment_t** segments, segment_t* new) {
         return;
     }
     last = *segments;
-    while (last->next)
+    while (last->next) {
         last = last->next;
+    }
     last->next = new;
 }
 
 char* join_segments(segment_t* segments) {
     char* res;
 
-    if (!segments)
+    if (!segments) {
         return xstrdup("");
+    }
     res = xstrdup(segments->str);
     segments = segments->next;
     while (segments) {

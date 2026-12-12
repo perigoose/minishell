@@ -18,13 +18,16 @@ static void setup_child_exec(cmd_t* cmd, sh_t* sh) {
     close_inherited_fds(sh);
     get_next_line(-1);
     sig_setup_child_signals();
-    if (!handle_redirections(cmd->redirs, sh))
+    if (!handle_redirections(cmd->redirs, sh)) {
         child_exit(NULL, NULL, sh, 1);
+    }
     apply_assigns_to_env(&sh->env, cmd->assigns, 0);
-    if (!cmd->argv || !cmd->argv[0])
+    if (!cmd->argv || !cmd->argv[0]) {
         child_exit(NULL, NULL, sh, 0);
-    if (!*cmd->argv[0])
+    }
+    if (!*cmd->argv[0]) {
         child_exit(NULL, NULL, sh, err_cmd_not_found(cmd->argv[0], sh));
+    }
 }
 
 static char* resolve_and_check(cmd_t* cmd, sh_t* sh) {
@@ -32,11 +35,13 @@ static char* resolve_and_check(cmd_t* cmd, sh_t* sh) {
     int error;
 
     path = resolve_path(cmd->argv[0], sh->env);
-    if (!path)
+    if (!path) {
         child_exit(NULL, NULL, sh, err_cmd_not_found(cmd->argv[0], sh));
+    }
     error = check_exec_access(path, cmd->argv[0], sh);
-    if (error)
+    if (error) {
         child_exit(path, NULL, sh, error);
+    }
     return path;
 }
 

@@ -8,8 +8,9 @@ static env_t** build_array(env_t* env, int cnt) {
     array = xmalloc(sizeof(env_t*) * cnt);
     i = 0;
     while (env) {
-        if (env->is_exported)
+        if (env->is_exported) {
             array[i++] = env;
+        }
         env = env->next;
     }
     return array;
@@ -36,10 +37,11 @@ static void sort_array(env_t** arr, int cnt) {
 }
 
 static void print_var(env_t* var) {
-    if (var->value)
+    if (var->value) {
         ft_printf("declare -x %s=\"%s\"\n", var->key, var->value);
-    else
+    } else {
         ft_printf("declare -x %s\n", var->key);
+    }
 }
 
 void print_export(sh_t* sh) {
@@ -51,7 +53,8 @@ void print_export(sh_t* sh) {
     arr = build_array(sh->env, cnt);
     sort_array(arr, cnt);
     i = -1;
-    while (++i < cnt)
+    while (++i < cnt) {
         print_var(arr[i]);
+    }
     free(arr);
 }

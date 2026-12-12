@@ -16,10 +16,12 @@ static void hdc_child(hdc_ctx_t* ctx, sh_t* sh) {
     write(ctx->cnt_fd[1], &cnt_lines, sizeof(int));
     close(ctx->cnt_fd[1]);
     close(ctx->wfd);
-    if (!status && g_signal)
+    if (!status && g_signal) {
         child_exit(NULL, NULL, sh, 130);
-    if (!status)
+    }
+    if (!status) {
         err_perror("heredoc", sh);
+    }
     child_exit(NULL, NULL, sh, !status);
 }
 
@@ -29,8 +31,9 @@ static pid_t fork_hdc(hdc_ctx_t* ctx, sh_t* sh) {
 
     sig_sigint_ignore();
     pid = fork();
-    if (pid == -1)
+    if (pid == -1) {
         return (sig_setup_parent_signals(), err_perror("fork", sh), -1);
+    }
     if (pid == 0) {
         sig_setup_hdc_signals();
         hdc_child(ctx, sh);
@@ -43,12 +46,15 @@ static int wait_hdc(pid_t pid) {
 
     waitpid(pid, &status, 0);
     sig_setup_parent_signals();
-    if (WIFSIGNALED(status))
+    if (WIFSIGNALED(status)) {
         return (g_signal = WTERMSIG(status), 0);
-    if (WIFEXITED(status) && WEXITSTATUS(status) == 130)
+    }
+    if (WIFEXITED(status) && WEXITSTATUS(status) == 130) {
         return (g_signal = SIGINT, 0);
-    if (WIFEXITED(status) && WEXITSTATUS(status))
+    }
+    if (WIFEXITED(status) && WEXITSTATUS(status)) {
         return 0;
+    }
     return 1;
 }
 
@@ -58,19 +64,24 @@ int prepare_hdc_interactive(redir_t* redir, sh_t* sh) {
     int cnt_lines_read;
 
     ctx.redir = redir;
-    if (!create_hdc_tempfile(&ctx.wfd, &ctx.rfd))
+    if (!create_hdc_tempfile(&ctx.wfd, &ctx.rfd)) {
         return (err_perror("heredoc", sh), 0);
-    if (pipe(ctx.cnt_fd) == -1)
+    }
+    if (pipe(ctx.cnt_fd) == -1) {
         return (close(ctx.wfd), close(ctx.rfd), err_perror("pipe", sh), 0);
+    }
     pid = fork_hdc(&ctx, sh);
     close(ctx.wfd);
     close(ctx.cnt_fd[1]);
-    if (pid == -1)
+    if (pid == -1) {
         return (close(ctx.rfd), close(ctx.cnt_fd[0]), 0);
-    if (!wait_hdc(pid))
+    }
+    if (!wait_hdc(pid)) {
         return (close(ctx.rfd), close(ctx.cnt_fd[0]), 0);
-    if (read(ctx.cnt_fd[0], &cnt_lines_read, sizeof(int)) > 0)
+    }
+    if (read(ctx.cnt_fd[0], &cnt_lines_read, sizeof(int)) > 0) {
         sh->line_nb += cnt_lines_read;
+    }
     close(ctx.cnt_fd[0]);
     redir->hdc_fd = ctx.rfd;
     return 1;

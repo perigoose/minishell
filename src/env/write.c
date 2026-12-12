@@ -6,8 +6,9 @@ static env_t* new_env_var(char* key, char* value, int is_exported) {
 
     node = xcalloc(1, sizeof(env_t));
     node->key = xstrdup(key);
-    if (value)
+    if (value) {
         node->value = xstrdup(value);
+    }
     node->is_exported = is_exported;
     return node;
 }
@@ -20,8 +21,9 @@ static void add_env_var_back(env_t** env, env_t* new) {
         return;
     }
     last = *env;
-    while (last->next)
+    while (last->next) {
         last = last->next;
+    }
     last->next = new;
 }
 
@@ -60,7 +62,8 @@ env_t* init_env(char** envp) {
     env_t* env;
 
     env = NULL;
-    while (*envp)
+    while (*envp) {
         parse_and_set_env_var(&env, *envp++, 1);
+    }
     return env;
 }

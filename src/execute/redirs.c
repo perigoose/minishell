@@ -12,12 +12,15 @@
 
 // Open with the right flags based on redir type
 static int open_redir_file(redir_t* redir) {
-    if (redir->type == REDIR_IN)
+    if (redir->type == REDIR_IN) {
         return open(redir->file, O_RDONLY);
-    if (redir->type == REDIR_OUT)
+    }
+    if (redir->type == REDIR_OUT) {
         return open(redir->file, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    if (redir->type == APPEND)
+    }
+    if (redir->type == APPEND) {
         return open(redir->file, O_WRONLY | O_CREAT | O_APPEND, 0644);
+    }
     return -1;
 }
 
@@ -26,10 +29,12 @@ static int apply_file_redir(redir_t* redir, sh_t* sh) {
     int fd;
 
     fd = open_redir_file(redir);
-    if (fd == -1)
+    if (fd == -1) {
         return (err_redir_perror(redir, sh), 0);
-    if (dup2(fd, redir->fd_org) == -1)
+    }
+    if (dup2(fd, redir->fd_org) == -1) {
         return (close(fd), err_redir_dup2(sh), 0);
+    }
     close(fd);
     return 1;
 }
@@ -47,17 +52,20 @@ static int apply_heredoc_redir(redir_t* redir, sh_t* sh) {
 }
 
 static int apply_one_redir(redir_t* redir, sh_t* sh) {
-    if (redir->type == HEREDOC)
+    if (redir->type == HEREDOC) {
         return apply_heredoc_redir(redir, sh);
-    if (!expand_redir_file(redir, sh))
+    }
+    if (!expand_redir_file(redir, sh)) {
         return 0;
+    }
     return apply_file_redir(redir, sh);
 }
 
 int handle_redirections(redir_t* redirs, sh_t* sh) {
     while (redirs) {
-        if (!apply_one_redir(redirs, sh))
+        if (!apply_one_redir(redirs, sh)) {
             return 0;
+        }
         redirs = redirs->next;
     }
     return 1;

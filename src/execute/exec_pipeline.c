@@ -6,8 +6,9 @@
 // -> kills upstream children, if they try to write again
 // -> or we wait for their death, if they don't
 static void cleanup_pipe_fds(int prev_read, int* fd, int has_pipe) {
-    if (prev_read != -1)
+    if (prev_read != -1) {
         close(prev_read);
+    }
     if (has_pipe) {
         close(fd[0]);
         close(fd[1]);
@@ -26,10 +27,12 @@ static int fork_pipe_cmd(pipe_ctx_t* ctx, sh_t* sh) {
         cleanup_pipe_fds(ctx->prev_read, ctx->fd, ctx->cmd->next != NULL);
         return (err_perror("fork", sh), -1);
     }
-    if (pid == 0)
+    if (pid == 0) {
         exec_pipe_child(ctx, sh);
-    if (ctx->prev_read != -1)
+    }
+    if (ctx->prev_read != -1) {
         close(ctx->prev_read);
+    }
     if (ctx->cmd->next) {
         close(ctx->fd[1]);
         ctx->prev_read = ctx->fd[0];
@@ -47,8 +50,9 @@ static pid_t fork_all_cmds(list_t* cmds, sh_t* sh) {
     last_pid = -1;
     while (ctx.cmd) {
         last_pid = fork_pipe_cmd(&ctx, sh);
-        if (last_pid == -1)
+        if (last_pid == -1) {
             return last_pid;
+        }
         ctx.cmd = ctx.cmd->next;
     }
     return last_pid;
@@ -61,13 +65,17 @@ static int wait_pipeline(pid_t last_pid) {
 
     status = 0;
     sigint_received = 0;
-    if (last_pid != -1)
+    if (last_pid != -1) {
         waitpid(last_pid, &status, 0);
-    while (wait(&tmp) > 0)
-        if (WIFSIGNALED(tmp) && WTERMSIG(tmp) == SIGINT)
+    }
+    while (wait(&tmp) > 0) {
+        if (WIFSIGNALED(tmp) && WTERMSIG(tmp) == SIGINT) {
             sigint_received = 1;
-    if (sigint_received && !WIFSIGNALED(status))
+        }
+    }
+    if (sigint_received && !WIFSIGNALED(status)) {
         ft_putstr_fd("\n", 2);
+    }
     sig_setup_parent_signals();
     return handle_child_status(status);
 }

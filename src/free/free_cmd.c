@@ -14,11 +14,13 @@ void free_segments(segment_t* segments) {
 static void free_segment_array(segment_t** segment_array) {
     segment_t** tmp;
 
-    if (!segment_array)
+    if (!segment_array) {
         return;
+    }
     tmp = segment_array;
-    while (*segment_array)
+    while (*segment_array) {
         free_segments(*segment_array++);
+    }
     free(tmp);
 }
 
@@ -28,8 +30,9 @@ static void free_redirs(redir_t* redirs) {
     while (redirs) {
         tmp = redirs->next;
         free(redirs->file);
-        if (redirs->hdc_fd != -1)
+        if (redirs->hdc_fd != -1) {
             close(redirs->hdc_fd);
+        }
         free(redirs);
         redirs = tmp;
     }

@@ -5,8 +5,9 @@ static char* parse_var_name(char** str) {
     char* start;
 
     start = *str;
-    while (**str && (ft_isalnum(**str) || **str == '_'))
+    while (**str && (ft_isalnum(**str) || **str == '_')) {
         (*str)++;
+    }
     return xsubstr(start, 0, *str - start);
 }
 
@@ -15,8 +16,9 @@ static char* get_expanded_value(char* key, sh_t* sh) {
     char* value;
 
     value = get_env_var_value(sh->env, key);
-    if (!value)
+    if (!value) {
         return xstrdup("");
+    }
     return xstrdup(value);
 }
 
@@ -30,8 +32,9 @@ static char* expand_dollar(char** str, sh_t* sh) {
         (*str)++;
         return xitoa(sh->exit_status);
     }
-    if (!ft_isalnum(**str) && **str != '_')
+    if (!ft_isalnum(**str) && **str != '_') {
         return xstrdup("$");
+    }
     key = parse_var_name(str);
     value = get_expanded_value(key, sh);
     free(key);
@@ -42,10 +45,11 @@ static char* expand_dollar(char** str, sh_t* sh) {
 static char* expand_and_step(char* res, char** str, sh_t* sh) {
     char* chunk;
 
-    if (**str == '$')
+    if (**str == '$') {
         chunk = expand_dollar(str, sh);
-    else
+    } else {
         chunk = xchrtostr(*(*str)++);
+    }
     return xstrjoinfree(res, chunk, BOTH);
 }
 
@@ -53,7 +57,8 @@ char* expander(char* str, sh_t* sh) {
     char* res;
 
     res = xstrdup("");
-    while (res && *str)
+    while (res && *str) {
         res = expand_and_step(res, &str, sh);
+    }
     return res;
 }

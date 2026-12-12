@@ -2,8 +2,9 @@
 
 // single-quoted => xstrdup; else => expand variables
 static char* expand_one_segment(segment_t* seg, sh_t* sh) {
-    if (seg->quote_type == SINGLE_QUOTED)
+    if (seg->quote_type == SINGLE_QUOTED) {
         return xstrdup(seg->str);
+    }
     return expander(seg->str, sh);
 }
 
@@ -50,13 +51,16 @@ static void expand_argv_at(cmd_t* cmd, int* i, sh_t* sh) {
 void expand_argv(cmd_t* cmd, sh_t* sh) {
     int i;
 
-    if (!cmd || !cmd->argv)
+    if (!cmd || !cmd->argv) {
         return;
+    }
     i = 0;
-    while (cmd->seg_array && cmd->seg_array[i])
+    while (cmd->seg_array && cmd->seg_array[i]) {
         encode_quoted_stars(cmd->seg_array[i++]);
+    }
     i = 0;
-    while (cmd->argv[i])
+    while (cmd->argv[i]) {
         expand_argv_at(cmd, &i, sh);
+    }
     expand_wildcards_in_cmd(cmd);
 }

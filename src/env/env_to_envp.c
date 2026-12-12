@@ -15,8 +15,9 @@ char** env_list_to_array(env_t* env) {
     envp = xcalloc(cnt_exported_env_var(env, 0) + 1, sizeof(char*));
     i = 0;
     while (env) {
-        if (env->value && env->is_exported)
+        if (env->value && env->is_exported) {
             build_envp_entry(envp, i++, env);
+        }
         env = env->next;
     }
     envp[i] = NULL;

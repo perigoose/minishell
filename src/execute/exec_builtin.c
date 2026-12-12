@@ -8,18 +8,24 @@ int is_builtin(char* cmd_name) {
 }
 
 static int executor_builtin(cmd_t* cmd, sh_t* sh) {
-    if (!ft_strcmp("cd", cmd->argv[0]))
+    if (!ft_strcmp("cd", cmd->argv[0])) {
         return my_cd(cmd, sh);
-    if (!ft_strcmp("echo", cmd->argv[0]))
+    }
+    if (!ft_strcmp("echo", cmd->argv[0])) {
         return my_echo(cmd->argv);
-    if (!ft_strcmp("env", cmd->argv[0]))
+    }
+    if (!ft_strcmp("env", cmd->argv[0])) {
         return my_env(sh);
-    if (!ft_strcmp("exit", cmd->argv[0]))
+    }
+    if (!ft_strcmp("exit", cmd->argv[0])) {
         return my_exit(cmd->argv, sh);
-    if (!ft_strcmp("export", cmd->argv[0]))
+    }
+    if (!ft_strcmp("export", cmd->argv[0])) {
         return my_export(cmd->argv, sh);
-    if (!ft_strcmp("pwd", cmd->argv[0]))
+    }
+    if (!ft_strcmp("pwd", cmd->argv[0])) {
         return my_pwd(sh);
+    }
     return my_unset(cmd->argv, sh);
 }
 
@@ -30,8 +36,9 @@ static int save_redirected_fds(redir_t* redirs, int saved[3]) {
     while (redirs) {
         if (saved[redirs->fd_org] == -1) {
             saved[redirs->fd_org] = dup(redirs->fd_org);
-            if (saved[redirs->fd_org] == -1)
+            if (saved[redirs->fd_org] == -1) {
                 return 0;
+            }
         }
         redirs = redirs->next;
     }
@@ -55,12 +62,14 @@ int exec_builtin_parent(cmd_t* cmd, sh_t* sh) {
     int saved[3];
     int status;
 
-    if (!save_redirected_fds(cmd->redirs, saved))
+    if (!save_redirected_fds(cmd->redirs, saved)) {
         return err_perror("dup", sh);
-    if (!handle_redirections(cmd->redirs, sh))
+    }
+    if (!handle_redirections(cmd->redirs, sh)) {
         status = 1;
-    else
+    } else {
         status = executor_builtin(cmd, sh);
+    }
     restore_redirected_fds(saved);
     return status;
 }

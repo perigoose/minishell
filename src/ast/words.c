@@ -4,8 +4,9 @@ static int cnt_argv(char** argv) {
     int len;
 
     len = 0;
-    while (argv && argv[len])
+    while (argv && argv[len]) {
         len++;
+    }
     return len;
 }
 

@@ -29,8 +29,9 @@ static char** collect_matches(char* dir, char* base, char* pattern, int cnt) {
     char** matches;
 
     matches = xcalloc(cnt + 1, sizeof(char*));
-    if (!fill_matches(dir, base, matches, cnt))
+    if (!fill_matches(dir, base, matches, cnt)) {
         return (ft_arrfree(matches), make_literal_matches(pattern));
+    }
     sort_matches(matches, cnt);
     return matches;
 }
@@ -44,10 +45,11 @@ char** get_wildcard_matches(char* pattern) {
 
     split_pattern(pattern, &dir, &base);
     cnt = cnt_matches(dir, base);
-    if (cnt == 0)
+    if (cnt == 0) {
         matches = make_literal_matches(pattern);
-    else
+    } else {
         matches = collect_matches(dir, base, pattern, cnt);
+    }
     free(dir);
     free(base);
     return matches;

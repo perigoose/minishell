@@ -5,14 +5,17 @@ static char* get_display_path(sh_t* sh) {
     char* home;
     size_t home_len;
 
-    if (!getcwd(cwd, sizeof(cwd)))
+    if (!getcwd(cwd, sizeof(cwd))) {
         ft_strlcpy(cwd, ".", sizeof(cwd));
+    }
     home = get_env_var_value(sh->env, "HOME");
-    if (!home)
+    if (!home) {
         return xstrdup(cwd);
+    }
     home_len = ft_strlen(home);
-    if (!ft_strncmp(cwd, home, home_len) && (cwd[home_len] == '/' || cwd[home_len] == '\0'))
+    if (!ft_strncmp(cwd, home, home_len) && (cwd[home_len] == '/' || cwd[home_len] == '\0')) {
         return xstrjoin("~", cwd + home_len);
+    }
     return xstrdup(cwd);
 }
 
@@ -21,8 +24,9 @@ static char* build_user(sh_t* sh) {
     char* res;
 
     user = get_env_var_value(sh->env, "USER");
-    if (!user)
+    if (!user) {
         user = "user";
+    }
     res = xstrjoin("\001\033[1;30;41m\002", user);
     return xstrjoinfree(res, "@minishell\001\033[22;33;49m\002 ", S1);
 }

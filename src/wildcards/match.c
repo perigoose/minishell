@@ -48,10 +48,13 @@ int match_pattern(char* pattern, char* str) {
 
     p_back = NULL;
     s_back = NULL;
-    while (*str)
-        if (!step_pattern(&pattern, &str, &p_back, &s_back))
+    while (*str) {
+        if (!step_pattern(&pattern, &str, &p_back, &s_back)) {
             return 0;
-    while (*pattern == '*')
+        }
+    }
+    while (*pattern == '*') {
         pattern++;
+    }
     return *pattern == '\0';
 }

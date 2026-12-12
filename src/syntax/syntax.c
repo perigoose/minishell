@@ -13,24 +13,31 @@ static int check_pair(token_t* prev, token_t* token, char* line, sh_t* sh) {
 
     next = token->next;
     if (token->type == INVALID) {
-        if (token->content[0] == '\'' || token->content[0] == '"')
+        if (token->content[0] == '\'' || token->content[0] == '"') {
             return err_syntax_missing_quote(token->content[0], sh);
-        if (ft_isdigit(token->content[0]))
+        }
+        if (ft_isdigit(token->content[0])) {
             return err_syntax_unsupported_fd(token, sh);
+        }
         return err_syntax_invalid_token(token, sh);
     }
-    if (is_redir(token->type) && (!next || next->type != WORD))
+    if (is_redir(token->type) && (!next || next->type != WORD)) {
         return err_syntax(next, line, sh);
-    if (is_ctrl_op(token->type) && (!next || is_ctrl_op_or_rparen(next->type)))
-        return err_syntax(next, line, sh);
-    if (token->type == LEFT_PAREN) {
-        if (!next || is_ctrl_op_or_rparen(next->type))
-            return err_syntax(next, line, sh);
-        if (!is_valid_before_lparen(prev))
-            return err_syntax_paren_usage(sh);
     }
-    if (token->type == RIGHT_PAREN && !is_valid_after_rparen(next))
+    if (is_ctrl_op(token->type) && (!next || is_ctrl_op_or_rparen(next->type))) {
+        return err_syntax(next, line, sh);
+    }
+    if (token->type == LEFT_PAREN) {
+        if (!next || is_ctrl_op_or_rparen(next->type)) {
+            return err_syntax(next, line, sh);
+        }
+        if (!is_valid_before_lparen(prev)) {
+            return err_syntax_paren_usage(sh);
+        }
+    }
+    if (token->type == RIGHT_PAREN && !is_valid_after_rparen(next)) {
         return err_syntax_paren_usage(sh);
+    }
     return 1;
 }
 
@@ -39,30 +46,36 @@ static int check_paren_balance(token_t* tokens, char* line, sh_t* sh) {
 
     depth = 0;
     while (tokens) {
-        if (tokens->type == LEFT_PAREN)
+        if (tokens->type == LEFT_PAREN) {
             depth++;
-        else if (tokens->type == RIGHT_PAREN && --depth < 0)
+        } else if (tokens->type == RIGHT_PAREN && --depth < 0) {
             return err_syntax(tokens, line, sh);
+        }
         tokens = tokens->next;
     }
-    if (depth != 0)
+    if (depth != 0) {
         return err_syntax(NULL, line, sh);
+    }
     return 1;
 }
 
 int syntax_check(token_t* tokens, char* line, sh_t* sh) {
     token_t* prev;
 
-    if (!tokens)
+    if (!tokens) {
         return 1;
-    if (is_ctrl_op_or_rparen(tokens->type))
+    }
+    if (is_ctrl_op_or_rparen(tokens->type)) {
         return err_syntax(tokens, line, sh);
-    if (!check_paren_balance(tokens, line, sh))
+    }
+    if (!check_paren_balance(tokens, line, sh)) {
         return 0;
+    }
     prev = NULL;
     while (tokens) {
-        if (!check_pair(prev, tokens, line, sh))
+        if (!check_pair(prev, tokens, line, sh)) {
             return 0;
+        }
         prev = tokens;
         tokens = tokens->next;
     }

@@ -4,8 +4,9 @@ static int cnt_assign_prefix(char** argv) {
     int n;
 
     n = 0;
-    while (ft_isinset('=', argv[n]) && is_valid_identifier(argv[n]))
+    while (ft_isinset('=', argv[n]) && is_valid_identifier(argv[n])) {
         n++;
+    }
     return n;
 }
 
@@ -15,8 +16,9 @@ void split_assigns(cmd_t* cmd) {
     int i;
 
     n = cnt_assign_prefix(cmd->argv);
-    if (n == 0)
+    if (n == 0) {
         return;
+    }
     cmd->assigns = xmalloc((n + 1) * sizeof(char*));
     i = 0;
     while (i < n) {
@@ -37,14 +39,16 @@ void apply_assigns_to_env(env_t** env, char** assigns, int exported) {
     int i;
 
     i = 0;
-    while (assigns && assigns[i])
+    while (assigns && assigns[i]) {
         parse_and_set_env_var(env, assigns[i++], exported);
+    }
 }
 
 void exec_pure_assign(cmd_t* cmd, sh_t* sh) {
     int i;
 
     i = 0;
-    while (cmd->assigns[i])
+    while (cmd->assigns[i]) {
         parse_and_set_env_var(&sh->env, cmd->assigns[i++], 0);
+    }
 }

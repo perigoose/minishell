@@ -25,18 +25,21 @@ void free_tokens(token_t* tokens) {
 }
 
 void free_ast(node_t* node) {
-    if (!node)
+    if (!node) {
         return;
+    }
     free_ast(node->left);
     free_ast(node->right);
-    if (node->cmd)
+    if (node->cmd) {
         free_cmd(node->cmd);
+    }
     free(node);
 }
 
 void free_sh(sh_t* sh) {
-    if (!sh)
+    if (!sh) {
         return;
+    }
     free_env(sh->env);
     free_ast(sh->ast);
     free(sh->prompt);
