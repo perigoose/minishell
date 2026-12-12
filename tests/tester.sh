@@ -57,7 +57,7 @@ fi
 
 usage() {
     cat >&2 <<EOF
-${BOLD}Mish tester:${RESET} Runs 100s of command in bash and mish and compares the results
+${BOLD}Mish tester:${RESET} Runs 100s of commands in bash and mish and compares the results
 
 ${UNDERLINE}Usage:${RESET}
   $0 [-asv] [TEST_SUITE]
