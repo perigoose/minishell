@@ -9,7 +9,7 @@ static void close_other_heredocs(list_t* cmds, list_t* current) {
             while (redir) {
                 if (redir->type == HEREDOC && redir->hdc_fd >= 0) {
                     close(redir->hdc_fd);
-                    redir->hdc_fd = 1;
+                    redir->hdc_fd = -1;
                 }
                 redir = redir->next;
             }
