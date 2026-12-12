@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Differential tester:
 #   1) runs each test in mish and in bash
-#   2) compares stdout, stderr, exit code and output files.
+#   2) compares stdout, stderr, exit code and output files
 
 TESTER_DIR="$(realpath "$(dirname "$0")")"
 MISH_DIR="$(dirname "$TESTER_DIR")"
@@ -38,6 +38,7 @@ VG_ERROR_REGEX=$(
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
     BOLD=$'\033[1m'
     DIM=$'\033[2m'
+    UNDERLINE=$'\033[4m'
     RED=$'\033[31m'
     GREEN=$'\033[32m'
     YELLOW=$'\033[33m'
@@ -46,6 +47,7 @@ if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
 else
     BOLD=''
     DIM=''
+    UNDERLINE=''
     RED=''
     GREEN=''
     YELLOW=''
@@ -55,13 +57,23 @@ fi
 
 usage() {
     cat >&2 <<EOF
-Usage: $0 [-asv] [TEST_SUITE]
-Run TEST_SUITE (a file in automated_tests/, without .txt), or all suites.
+${BOLD}Mish tester:${RESET} Runs 100s of command in bash and mish and compares the results
 
+${UNDERLINE}Usage:${RESET}
+  $0 [-asv] [TEST_SUITE]
+  Run one TEST_SUITE or all suites.
+
+${UNDERLINE}Options:${RESET}
   -a  show all tests (default: failures only)
   -s  stop on first failure
   -v  run with valgrind (memory and fd leaks, Linux only)
+
+${UNDERLINE}Test suites:${RESET}
 EOF
+    for f in "$TESTER_DIR"/automated_tests/*.txt; do
+        f=${f##*/}
+        printf '  %s\n' "${f%.txt}" >&2
+    done
     exit 2
 }
 
