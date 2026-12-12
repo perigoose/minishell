@@ -1,4 +1,4 @@
-# Launch with:
+# INFO: Launch these tests with:
 valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes --suppressions=tests/mish.supp ./minishell
 
 #------------------------------------------------------------------------------------------------------------------------------------------
