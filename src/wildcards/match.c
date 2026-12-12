@@ -23,14 +23,14 @@ void sort_matches(char** matches, int cnt) {
 
 // 1 step of glob backtracking: handles char match, wildcard match, or retry
 static int step_pattern(char** p_pos, char** s_pos, char** p_sta, char** s_sta) {
-    if (**p_pos == **s_pos) {
-        (*p_pos)++;
-        (*s_pos)++;
-        return 1;
-    }
     if (**p_pos == '*') {
         *p_sta = (*p_pos)++;
         *s_sta = *s_pos;
+        return 1;
+    }
+    if (**p_pos == **s_pos) {
+        (*p_pos)++;
+        (*s_pos)++;
         return 1;
     }
     if (*p_sta) {

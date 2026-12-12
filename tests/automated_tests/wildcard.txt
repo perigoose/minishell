@@ -125,3 +125,9 @@ chmod -rwx directory
 echo directory/*
 ls directory/*
 rmdir directory
+#------------------------------------------------------------------------------------------------------------------------------------------
+# A literal star in a filename must not disable the pattern's star
+mkdir temp_glob && cd temp_glob
+touch '*ba'
+echo *a
+cd .. && rm -r temp_glob
