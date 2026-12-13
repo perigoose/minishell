@@ -20,6 +20,5 @@ char** env_list_to_array(env_t* env) {
         }
         env = env->next;
     }
-    envp[i] = NULL;
     return envp;
 }
