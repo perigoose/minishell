@@ -2,28 +2,24 @@
 
 static void lex_quoted_segment(char** line, token_t* token) {
     char quote;
-    quote_type_t qtype;
-    int i;
-    char buf[BUF_SIZE];
+    char* end;
+    char* str;
 
     quote = *(*line)++;
-    if (quote == '\'') {
-        qtype = SINGLE_QUOTED;
-    } else {
-        qtype = DOUBLE_QUOTED;
-    }
-    i = 0;
-    while (**line && **line != quote && i <= BUF_SIZE - 2) {
-        buf[i++] = *(*line)++;
-    }
-    if (**line != quote) {
+    end = ft_strchr(*line, quote);
+    if (!end) {
         token->type = INVALID;
         token->content = xchrtostr(quote);
         return;
     }
-    (*line)++;
-    buf[i] = '\0';
-    add_segment_back(&token->segments, new_segment(buf, qtype));
+    str = xsubstr(*line, 0, end - *line);
+    if (quote == '\'') {
+        add_segment_back(&token->segments, new_segment(str, SINGLE_QUOTED));
+    } else {
+        add_segment_back(&token->segments, new_segment(str, DOUBLE_QUOTED));
+    }
+    free(str);
+    *line = end + 1;
 }
 
 static void lex_unquoted_segment(char** line, token_t* token) {
