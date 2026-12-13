@@ -1,4 +1,4 @@
-#include <minishell.h>
+#include "minishell.h"
 
 static void sigint_handler(int signal) {
     g_signal = signal;
