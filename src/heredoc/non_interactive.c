@@ -7,7 +7,8 @@ int prepare_hdc_non_interactive(redir_t* redir, sh_t* sh) {
     int status;
 
     if (!create_hdc_tempfile(&wfd, &rfd)) {
-        return (err_perror("pipe", sh), 0);
+        err_perror("heredoc", sh);
+        return 0;
     }
     status = read_hdc(redir, wfd, sh, read_line_non_interactive);
     close(wfd);

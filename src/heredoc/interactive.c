@@ -16,13 +16,10 @@ static void hdc_child(hdc_ctx_t* ctx, sh_t* sh) {
     write(ctx->cnt_fd[1], &cnt_lines, sizeof(int));
     close(ctx->cnt_fd[1]);
     close(ctx->wfd);
-    if (!status && g_signal) {
+    if (!status) {
         child_exit(NULL, NULL, sh, 130);
     }
-    if (!status) {
-        err_perror("heredoc", sh);
-    }
-    child_exit(NULL, NULL, sh, !status);
+    child_exit(NULL, NULL, sh, 0);
 }
 
 // SIG_IGN before fork to avoid ^C race window with sigint_shell handler
