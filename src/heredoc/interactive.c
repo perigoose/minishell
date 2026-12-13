@@ -53,9 +53,6 @@ static int wait_hdc(pid_t pid) {
         g_signal = SIGINT;
         return 0;
     }
-    if (WIFEXITED(status) && WEXITSTATUS(status)) {
-        return 0;
-    }
     return 1;
 }
 
