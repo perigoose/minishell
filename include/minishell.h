@@ -227,7 +227,7 @@ int cnt_exported_env_var(env_t* env, int include_null_values);
 // remove.c
 void remove_env_var(env_t** env, char* key);
 
-// init.c
+// write.c
 void set_env_var(env_t** env, char* key, char* value, int exported);
 void parse_and_set_env_var(env_t** env, char* var, int is_exported);
 env_t* init_env(char** envp);
@@ -288,7 +288,7 @@ void exec_pure_assign(cmd_t* cmd, sh_t* sh);
 int exec_and(node_t* node, sh_t* sh);
 int exec_or(node_t* node, sh_t* sh);
 
-// exec_builtins.c
+// exec_builtin.c
 int is_builtin(char* cmd_name);
 int exec_builtin_parent(cmd_t* cmd, sh_t* sh);
 
