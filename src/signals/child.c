@@ -1,8 +1,7 @@
 #include "minishell.h"
 
 static void sigint_hdc_handler(int signal) {
-    (void)signal;
-    g_signal = 2;
+    g_signal = signal;
     close(STDIN_FILENO);
 }
 

@@ -1,8 +1,7 @@
 #include <minishell.h>
 
 static void sigint_handler(int signal) {
-    (void)signal;
-    g_signal = 2;
+    g_signal = signal;
     write(1, "\n", 1);
     close(STDIN_FILENO);
 }
