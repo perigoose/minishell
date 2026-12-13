@@ -1,5 +1,20 @@
 #include "minishell.h"
 
+// Like \h in bash (hostname up to the 1st '.')
+static char* get_short_hostname(void) {
+    char host[HOST_NAME_MAX + 1];
+    char* dot;
+
+    if (gethostname(host, sizeof(host)) == -1) {
+        return xstrdup("host");
+    }
+    dot = ft_strchr(host, '.');
+    if (dot) {
+        *dot = '\0';
+    }
+    return xstrdup(host);
+}
+
 static char* get_display_path(sh_t* sh) {
     char cwd[PATH_MAX];
     char* home;
@@ -19,7 +34,7 @@ static char* get_display_path(sh_t* sh) {
     return xstrdup(cwd);
 }
 
-static char* build_user(sh_t* sh) {
+static char* build_user_host(sh_t* sh) {
     char* user;
     char* res;
 
@@ -27,19 +42,23 @@ static char* build_user(sh_t* sh) {
     if (!user) {
         user = "user";
     }
-    res = xstrjoin("\001\033[1;30;41m\002", user);
-    return xstrjoinfree(res, "@minishell\001\033[22;33;49m\002 ", S1);
+    res = xstrjoin("\001\033[1;31m\002", user);
+    res = xstrjoinfree(res, "@", S1);
+    res = xstrjoinfree(res, get_short_hostname(), BOTH);
+    return xstrjoinfree(res, "\001\033[22;33m\002 ", S1);
 }
 
 char* build_prompt(sh_t* sh) {
     char* prompt;
-    char* st;
+    char* status;
 
-    prompt = build_user(sh);
+    prompt = build_user_host(sh);
     prompt = xstrjoinfree(prompt, get_display_path(sh), BOTH);
+    prompt = xstrjoinfree(prompt, "\001\033[m\002\n", S1);
     if (sh->exit_status) {
-        st = xstrjoinfree("\001\033[31m\002 ", xitoa(sh->exit_status), S2);
-        prompt = xstrjoinfree(prompt, st, BOTH);
+        status = xstrjoinfree("\001\033[31m\002", xitoa(sh->exit_status), S2);
+        status = xstrjoinfree(status, "\001\033[m\002 ", S1);
+        prompt = xstrjoinfree(prompt, status, BOTH);
     }
-    return xstrjoinfree(prompt, "\001\033[m\002 $ ", S1);
+    return xstrjoinfree(prompt, "$ ", S1);
 }

@@ -28,6 +28,10 @@
 /**************/
 
 #define BUF_SIZE 4096
+// Not defined on macOS: fall back to the POSIX minimum
+#ifndef HOST_NAME_MAX
+#define HOST_NAME_MAX 255
+#endif
 
 /***************/
 /*   SIGNALS   */
