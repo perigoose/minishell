@@ -42,5 +42,4 @@ void free_sh(sh_t* sh) {
     }
     free_env(sh->env);
     free_ast(sh->ast);
-    free(sh->prompt);
 }

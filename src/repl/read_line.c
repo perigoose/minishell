@@ -2,11 +2,12 @@
 
 char* read_line_interactive(sh_t* sh) {
     char* line;
+    char* prompt;
 
-    sh->prompt = build_prompt(sh);
-    line = readline(sh->prompt);
-    free(sh->prompt);
-    sh->prompt = NULL;
+    prompt = build_prompt(sh);
+    line = readline(prompt);
+    free(prompt);
+    prompt = NULL;
     return line;
 }
 

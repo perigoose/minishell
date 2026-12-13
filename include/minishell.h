@@ -150,7 +150,6 @@ typedef struct env {
 
 typedef struct sh {
     env_t* env;
-    char* prompt;
     node_t* ast;
     int is_running;
     int exit_status;
