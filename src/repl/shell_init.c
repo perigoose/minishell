@@ -15,7 +15,7 @@ static void set_shlvl(sh_t* sh) {
     free(str);
 }
 
-int init_shell(sh_t* sh, char* argv_0, char** envp) {
+void init_shell(sh_t* sh, char* argv_0, char** envp) {
     ft_bzero(sh, sizeof(sh_t));
     // Sort wildcard matches with the user's locale
     setlocale(LC_COLLATE, "");
@@ -31,5 +31,4 @@ int init_shell(sh_t* sh, char* argv_0, char** envp) {
     if (sh->is_interactive) {
         rl_variable_bind("enable-bracketed-paste", "off");
     }
-    return 1;
 }
