@@ -23,20 +23,21 @@ static void lex_quoted_segment(char** line, token_t* token) {
 }
 
 static void lex_unquoted_segment(char** line, token_t* token) {
-    int i;
-    char buf[BUF_SIZE];
+    char* start;
+    char* str;
 
-    i = 0;
-    while (**line && !ft_isinset(**line, "<>|&() \t'\"") && i <= BUF_SIZE - 2) {
+    start = *line;
+    while (**line && !ft_isinset(**line, "<>|&() \t'\"")) {
         if (**line == ';' || **line == '\\') {
             token->type = INVALID;
             token->content = xchrtostr(*(*line)++);
             return;
         }
-        buf[i++] = *(*line)++;
+        (*line)++;
     }
-    buf[i] = '\0';
-    add_segment_back(&token->segments, new_segment(buf, UNQUOTED));
+    str = xsubstr(start, 0, *line - start);
+    add_segment_back(&token->segments, new_segment(str, UNQUOTED));
+    free(str);
 }
 
 void lex_word(char** line, token_t* token) {
