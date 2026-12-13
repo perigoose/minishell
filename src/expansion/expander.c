@@ -57,7 +57,7 @@ char* expander(char* str, sh_t* sh) {
     char* res;
 
     res = xstrdup("");
-    while (res && *str) {
+    while (*str) {
         res = expand_and_step(res, &str, sh);
     }
     return res;
