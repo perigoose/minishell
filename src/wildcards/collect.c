@@ -27,13 +27,15 @@ static char** make_literal_matches(char* pattern) {
 // Falls back to literal on opendir race (rare but possible)
 static char** collect_matches(char* dir, char* base, char* pattern, int cnt) {
     char** matches;
+    int filled;
 
     matches = xcalloc(cnt + 1, sizeof(char*));
-    if (!fill_matches(dir, base, matches, cnt)) {
+    filled = fill_matches(dir, base, matches, cnt);
+    if (filled <= 0) {
         ft_arrfree(matches);
         return make_literal_matches(pattern);
     }
-    sort_matches(matches, cnt);
+    sort_matches(matches, filled);
     return matches;
 }
 

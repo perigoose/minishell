@@ -49,6 +49,7 @@ int cnt_matches(char* dir, char* base) {
 }
 
 // 2nd pass: fill pre-allocated array with matched names
+// Return the number of entries filled, -1 if opendir fails
 int fill_matches(char* dir, char* base, char** matches, int cnt) {
     DIR* d;
     struct dirent* entry;
@@ -56,7 +57,7 @@ int fill_matches(char* dir, char* base, char** matches, int cnt) {
 
     d = open_pattern_dir(dir);
     if (!d) {
-        return 0;
+        return -1;
     }
     i = 0;
     entry = readdir(d);
@@ -67,5 +68,5 @@ int fill_matches(char* dir, char* base, char** matches, int cnt) {
         entry = readdir(d);
     }
     closedir(d);
-    return 1;
+    return i;
 }
