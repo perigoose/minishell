@@ -30,7 +30,8 @@ static char** collect_matches(char* dir, char* base, char* pattern, int cnt) {
 
     matches = xcalloc(cnt + 1, sizeof(char*));
     if (!fill_matches(dir, base, matches, cnt)) {
-        return (ft_arrfree(matches), make_literal_matches(pattern));
+        ft_arrfree(matches);
+        return make_literal_matches(pattern);
     }
     sort_matches(matches, cnt);
     return matches;

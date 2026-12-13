@@ -19,7 +19,8 @@ int is_valid_identifier(char* str) {
 
 static int handle_export_arg(char* arg, sh_t* sh) {
     if (!is_valid_identifier(arg)) {
-        return (err_export_invalid_identifier(arg, sh), 0);
+        err_export_invalid_identifier(arg, sh);
+        return 0;
     }
     parse_and_set_env_var(&sh->env, arg, 1);
     return 1;
@@ -29,7 +30,8 @@ int my_export(char** argv, sh_t* sh) {
     int status;
 
     if (!argv[1]) {
-        return (print_export(sh), 0);
+        print_export(sh);
+        return 0;
     }
     argv++;
     status = 0;

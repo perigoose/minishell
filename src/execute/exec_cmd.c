@@ -9,7 +9,8 @@ int exec_cmd(cmd_t* cmd, sh_t* sh) {
         split_assigns(cmd);
     }
     if ((!cmd->argv || !cmd->argv[0]) && cmd->assigns) {
-        return (exec_pure_assign(cmd, sh), 0);
+        exec_pure_assign(cmd, sh);
+        return 0;
     }
     if (cmd->argv && cmd->argv[0] && is_builtin(cmd->argv[0])) {
         return exec_builtin_parent(cmd, sh);

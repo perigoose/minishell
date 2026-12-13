@@ -20,12 +20,14 @@ static int fork_pipe_cmd(pipe_ctx_t* ctx, sh_t* sh) {
 
     if (ctx->cmd->next && pipe(ctx->fd) == -1) {
         cleanup_pipe_fds(ctx->prev_read, NULL, 0);
-        return (err_perror("pipe", sh), -1);
+        err_perror("pipe", sh);
+        return -1;
     }
     pid = fork();
     if (pid == -1) {
         cleanup_pipe_fds(ctx->prev_read, ctx->fd, ctx->cmd->next != NULL);
-        return (err_perror("fork", sh), -1);
+        err_perror("fork", sh);
+        return -1;
     }
     if (pid == 0) {
         exec_pipe_child(ctx, sh);

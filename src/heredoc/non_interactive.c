@@ -13,7 +13,8 @@ int prepare_hdc_non_interactive(redir_t* redir, sh_t* sh) {
     status = read_hdc(redir, wfd, sh, read_line_non_interactive);
     close(wfd);
     if (!status) {
-        return (close(rfd), 0);
+        close(rfd);
+        return 0;
     }
     redir->hdc_fd = rfd;
     return 1;

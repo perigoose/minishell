@@ -29,7 +29,9 @@ static pid_t fork_hdc(hdc_ctx_t* ctx, sh_t* sh) {
     sig_sigint_ignore();
     pid = fork();
     if (pid == -1) {
-        return (sig_setup_parent_signals(), err_perror("fork", sh), -1);
+        sig_setup_parent_signals();
+        err_perror("fork", sh);
+        return -1;
     }
     if (pid == 0) {
         sig_setup_hdc_signals();
@@ -44,10 +46,12 @@ static int wait_hdc(pid_t pid) {
     waitpid(pid, &status, 0);
     sig_setup_parent_signals();
     if (WIFSIGNALED(status)) {
-        return (g_signal = WTERMSIG(status), 0);
+        g_signal = WTERMSIG(status);
+        return 0;
     }
     if (WIFEXITED(status) && WEXITSTATUS(status) == 130) {
-        return (g_signal = SIGINT, 0);
+        g_signal = SIGINT;
+        return 0;
     }
     if (WIFEXITED(status) && WEXITSTATUS(status)) {
         return 0;
@@ -62,19 +66,27 @@ int prepare_hdc_interactive(redir_t* redir, sh_t* sh) {
 
     ctx.redir = redir;
     if (!create_hdc_tempfile(&ctx.wfd, &ctx.rfd)) {
-        return (err_perror("heredoc", sh), 0);
+        err_perror("heredoc", sh);
+        return 0;
     }
     if (pipe(ctx.cnt_fd) == -1) {
-        return (close(ctx.wfd), close(ctx.rfd), err_perror("pipe", sh), 0);
+        close(ctx.wfd);
+        close(ctx.rfd);
+        err_perror("pipe", sh);
+        return 0;
     }
     pid = fork_hdc(&ctx, sh);
     close(ctx.wfd);
     close(ctx.cnt_fd[1]);
     if (pid == -1) {
-        return (close(ctx.rfd), close(ctx.cnt_fd[0]), 0);
+        close(ctx.rfd);
+        close(ctx.cnt_fd[0]);
+        return 0;
     }
     if (!wait_hdc(pid)) {
-        return (close(ctx.rfd), close(ctx.cnt_fd[0]), 0);
+        close(ctx.rfd);
+        close(ctx.cnt_fd[0]);
+        return 0;
     }
     if (read(ctx.cnt_fd[0], &cnt_lines_read, sizeof(int)) > 0) {
         sh->line_nb += cnt_lines_read;

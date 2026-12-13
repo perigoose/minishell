@@ -7,7 +7,8 @@ int main(int argc, char** argv, char** envp) {
 
     (void)argc;
     if (!init_shell(&sh, argv[0], envp)) {
-        return (ft_putendl_fd("fatal: initialization failed", 2), 1);
+        ft_putendl_fd("fatal: initialization failed", 2);
+        return 1;
     }
     if (sh.is_interactive) {
         sig_setup_parent_signals();

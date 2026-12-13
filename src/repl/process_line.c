@@ -6,10 +6,13 @@ static int build_ast(char* line, sh_t* sh) {
 
     lexer(line, &tokens);
     if (!tokens) {
-        return (free(line), 0);
+        free(line);
+        return 0;
     }
     if (!syntax_check(tokens, line, sh)) {
-        return (free(line), free_tokens(tokens), 2);
+        free(line);
+        free_tokens(tokens);
+        return 2;
     }
     free(line);
     cursor = tokens;
@@ -22,7 +25,10 @@ static int execute_command(sh_t* sh) {
     int status;
 
     if (!collect_hdc(sh->ast, sh)) {
-        return (free_ast(sh->ast), sh->ast = NULL, ft_putstr_fd("\n", 1), 1);
+        free_ast(sh->ast);
+        sh->ast = NULL;
+        ft_putstr_fd("\n", 1);
+        return 1;
     }
     status = exec_node(sh->ast, sh);
     free_ast(sh->ast);

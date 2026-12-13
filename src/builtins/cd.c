@@ -5,7 +5,8 @@ static char* get_home_path(sh_t* sh) {
 
     path = get_env_var_value(sh->env, "HOME");
     if (!path) {
-        return (err_cd_home_not_set(sh), NULL);
+        err_cd_home_not_set(sh);
+        return NULL;
     }
     return path;
 }
@@ -15,7 +16,8 @@ static char* get_old_pwd_path(sh_t* sh) {
 
     path = get_env_var_value(sh->env, "OLDPWD");
     if (!path) {
-        return (err_cd_oldpwd_not_set(sh), NULL);
+        err_cd_oldpwd_not_set(sh);
+        return NULL;
     }
     return path;
 }
@@ -28,7 +30,8 @@ static char* get_cd_path(sh_t* sh, cmd_t* cmd) {
         return get_home_path(sh);
     }
     if (!*argv[1]) {
-        return (err_cd_null_directory(sh), NULL);
+        err_cd_null_directory(sh);
+        return NULL;
     }
     if (argv[1][0] == '-' && !argv[1][1]) {
         return get_old_pwd_path(sh);

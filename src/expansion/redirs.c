@@ -17,7 +17,9 @@ static int expand_wildcards_in_file(redir_t* redir, sh_t* sh) {
     matches = get_wildcard_matches(redir->file);
     len = ft_arrlen(matches);
     if (len > 1) {
-        return (ft_arrfree(matches), err_redir_ambiguous(redir, sh), 0);
+        ft_arrfree(matches);
+        err_redir_ambiguous(redir, sh);
+        return 0;
     }
     if (len == 1) {
         free(redir->file);

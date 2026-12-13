@@ -30,10 +30,13 @@ static int apply_file_redir(redir_t* redir, sh_t* sh) {
 
     fd = open_redir_file(redir);
     if (fd == -1) {
-        return (err_redir_perror(redir, sh), 0);
+        err_redir_perror(redir, sh);
+        return 0;
     }
     if (dup2(fd, redir->fd_org) == -1) {
-        return (close(fd), err_redir_dup2(sh), 0);
+        close(fd);
+        err_redir_dup2(sh);
+        return 0;
     }
     close(fd);
     return 1;
@@ -44,7 +47,8 @@ static int apply_heredoc_redir(redir_t* redir, sh_t* sh) {
     if (dup2(redir->hdc_fd, redir->fd_org) == -1) {
         close(redir->hdc_fd);
         redir->hdc_fd = -1;
-        return (err_redir_dup2(sh), 0);
+        err_redir_dup2(sh);
+        return 0;
     }
     close(redir->hdc_fd);
     redir->hdc_fd = -1;
