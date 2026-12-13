@@ -1,7 +1,8 @@
-compile_commands.json
-.cache
-.DS_Store
+# Build
 minishell
 obj/
-ptest
-ptest.dSYM/
+
+# Config
+.DS_Store
+.cache
+compile_commands.json
