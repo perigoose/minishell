@@ -4,11 +4,7 @@ char* read_line_interactive(sh_t* sh) {
     char* line;
 
     sh->prompt = build_prompt(sh);
-    if (sh->prompt) {
-        line = readline(sh->prompt);
-    } else {
-        line = readline("mish $ ");
-    }
+    line = readline(sh->prompt);
     free(sh->prompt);
     sh->prompt = NULL;
     return line;
