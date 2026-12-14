@@ -1,10 +1,6 @@
 #ifndef MINISHELL_H
 #define MINISHELL_H
 
-/*****************/
-/*   LIBRARIES   */
-/*****************/
-
 #include <signal.h>
 
 #include "libft.h"
@@ -15,9 +11,13 @@
 
 extern volatile sig_atomic_t g_signal;
 
-/**************************/
-/*   STRUCTURES (LEXER)   */
-/**************************/
+/******************/
+/*   STRUCTURES   */
+/******************/
+
+/*************/
+/*   Lexer   */
+/*************/
 
 typedef enum token_type {
     WORD,
@@ -54,9 +54,9 @@ typedef struct token {
     struct token* next;
 } token_t;
 
-/************************/
-/*   STRUCTURES (AST)   */
-/************************/
+/***********/
+/*   AST   */
+/***********/
 
 typedef enum node_type {
     NODE_CMD,
@@ -91,9 +91,9 @@ typedef struct node {
     cmd_t* cmd;
 } node_t;
 
-/*************************/
-/*   STRUCTURES (PIPE)   */
-/*************************/
+/************/
+/*   Pipe   */
+/************/
 
 typedef struct pipe_ctx {
     list_t* head;
@@ -102,9 +102,9 @@ typedef struct pipe_ctx {
     int fd[2];
 } pipe_ctx_t;
 
-/****************************/
-/*   STRUCTURES (HEREDOC)   */
-/****************************/
+/***************/
+/*   Heredoc   */
+/***************/
 
 typedef struct hdc_ctx {
     redir_t* redir;
@@ -113,9 +113,9 @@ typedef struct hdc_ctx {
     int cnt_fd[2];
 } hdc_ctx_t;
 
-/**************************/
-/*   STRUCTURES (SHELL)   */
-/**************************/
+/*************/
+/*   Shell   */
+/*************/
 
 typedef struct env {
     char* key;
