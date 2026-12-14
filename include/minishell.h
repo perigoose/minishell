@@ -5,10 +5,6 @@
 
 #include "libft.h"
 
-/***************/
-/*   SIGNALS   */
-/***************/
-
 extern volatile sig_atomic_t g_signal;
 
 /******************/
@@ -82,8 +78,8 @@ typedef struct cmd {
 } cmd_t;
 
 // Nodes are one of:
-// 	- operators -> branches (&&, ||, |)
-// 	- commands -> leaves
+//  - operators -> branches (&&, ||, |)
+//  - commands -> leaves
 typedef struct node {
     node_type_t type;
     struct node* left;
