@@ -1,3 +1,8 @@
+#include <fcntl.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 static char* build_tempfile_path(void) {

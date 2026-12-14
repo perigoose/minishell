@@ -1,3 +1,7 @@
+#include <limits.h>
+#include <unistd.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 static char* get_home_path(sh_t* sh) {

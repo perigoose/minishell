@@ -1,3 +1,6 @@
+#include <dirent.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 static DIR* open_pattern_dir(char* dir) {

@@ -1,3 +1,6 @@
+#include <stdlib.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 void remove_env_var(env_t** env, char* key) {

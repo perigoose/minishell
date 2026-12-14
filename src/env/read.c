@@ -1,3 +1,4 @@
+#include "libft.h"
 #include "minishell.h"
 
 env_t* get_env_var(env_t* env, char* key) {

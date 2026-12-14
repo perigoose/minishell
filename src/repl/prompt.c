@@ -1,4 +1,13 @@
+#include <limits.h>
+#include <unistd.h>
+
+#include "libft.h"
 #include "minishell.h"
+
+// Not defined on macOS: fall back to the POSIX minimum
+#ifndef HOST_NAME_MAX
+#define HOST_NAME_MAX _POSIX_HOST_NAME_MAX
+#endif
 
 // Like \h in bash (hostname up to the 1st '.')
 static char* get_short_hostname(void) {

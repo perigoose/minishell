@@ -1,3 +1,7 @@
+#include <stdlib.h>
+#include <unistd.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 static void close_other_heredocs(list_t* cmds, list_t* current) {

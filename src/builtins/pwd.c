@@ -1,3 +1,7 @@
+#include <limits.h>
+#include <unistd.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 int my_pwd(sh_t* sh) {

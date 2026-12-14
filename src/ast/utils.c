@@ -1,3 +1,4 @@
+#include "libft.h"
 #include "minishell.h"
 
 node_t* new_node(node_type_t type) {

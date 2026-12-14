@@ -1,3 +1,6 @@
+#include <stdio.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 int err_cd_chdir(char* path, sh_t* sh) {

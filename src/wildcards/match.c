@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "minishell.h"
 
 // Bubble sort matches array in-place

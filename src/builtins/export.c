@@ -1,3 +1,4 @@
+#include "libft.h"
 #include "minishell.h"
 
 int is_valid_identifier(char* str) {

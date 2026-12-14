@@ -1,3 +1,10 @@
+#include <signal.h>
+#include <stdio.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include <readline/readline.h>
+
 #include "minishell.h"
 
 static char* read_hdc_line_interactive(void) { return readline("> "); }

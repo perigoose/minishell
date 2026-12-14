@@ -1,3 +1,6 @@
+#include <stdlib.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 // Creates array from t_env to sort keys more easily (including NULL values)

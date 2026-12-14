@@ -1,3 +1,4 @@
+#include "libft.h"
 #include "minishell.h"
 
 segment_t* new_segment(char* str, quote_type_t quote_type) {

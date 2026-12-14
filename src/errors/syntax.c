@@ -1,3 +1,4 @@
+#include "libft.h"
 #include "minishell.h"
 
 int err_syntax(token_t* token, char* line, sh_t* sh) {

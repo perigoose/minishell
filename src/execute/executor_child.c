@@ -1,3 +1,7 @@
+#include <stdlib.h>
+#include <unistd.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 void child_exit(char* path, char** envp, sh_t* sh, int status) {

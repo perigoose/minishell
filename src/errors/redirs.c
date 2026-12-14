@@ -1,3 +1,6 @@
+#include <stdio.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 void err_redir_ambiguous(redir_t* redir, sh_t* sh) {

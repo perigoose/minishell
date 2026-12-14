@@ -1,3 +1,6 @@
+#include <stdlib.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 // Replace redir->file with variable-expanded value

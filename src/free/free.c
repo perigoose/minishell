@@ -1,3 +1,5 @@
+#include <stdlib.h>
+
 #include "minishell.h"
 
 void free_env(env_t* env) {

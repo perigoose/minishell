@@ -1,3 +1,6 @@
+#include <limits.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 static int parse_exit_status(char* str, long long* status) {

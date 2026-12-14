@@ -1,3 +1,4 @@
+#include "libft.h"
 #include "minishell.h"
 
 int err_heredoc_eof(redir_t* redir, int start_line_nb, sh_t* sh) {

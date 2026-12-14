@@ -1,3 +1,6 @@
+#include <sys/wait.h>
+#include <unistd.h>
+
 #include "minishell.h"
 
 int exec_cmd(cmd_t* cmd, sh_t* sh) {

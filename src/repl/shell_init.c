@@ -1,3 +1,11 @@
+#include <locale.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+#include <readline/readline.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 static void set_shlvl(sh_t* sh) {

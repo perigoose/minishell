@@ -1,3 +1,8 @@
+#include <signal.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 static void sigint_handler(int signal) {

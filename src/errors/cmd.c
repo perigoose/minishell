@@ -1,3 +1,4 @@
+#include "libft.h"
 #include "minishell.h"
 
 int err_cmd_is_dir(char* cmd_name, sh_t* sh) {

@@ -1,3 +1,6 @@
+#include <stdlib.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 // single-quoted => xstrdup; else => expand variables

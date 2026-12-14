@@ -5,32 +5,9 @@
 /*   LIBRARIES   */
 /*****************/
 
-#include <dirent.h>
-#include <fcntl.h>
-#include <limits.h>
-#include <locale.h>
 #include <signal.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/stat.h>
-#include <sys/wait.h>
-#include <unistd.h>
-
-// readline.h uses FILE without including <stdio.h>
-#include <readline/history.h>
-#include <readline/readline.h>
 
 #include "libft.h"
-
-/**************/
-/*   MACROS   */
-/**************/
-
-// Not defined on macOS: fall back to the POSIX minimum
-#ifndef HOST_NAME_MAX
-#define HOST_NAME_MAX 255
-#endif
 
 /***************/
 /*   SIGNALS   */
@@ -67,7 +44,6 @@ typedef struct segment {
     char* str;
     quote_type_t quote_type;
     struct segment* next;
-
 } segment_t;
 
 typedef struct token {

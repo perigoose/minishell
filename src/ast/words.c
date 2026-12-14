@@ -1,3 +1,6 @@
+#include <stdlib.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 static int cnt_argv(char** argv) {

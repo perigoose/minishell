@@ -1,3 +1,6 @@
+#include <unistd.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 int is_builtin(char* cmd_name) {

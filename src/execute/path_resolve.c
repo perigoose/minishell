@@ -1,3 +1,8 @@
+#include <stdlib.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 static char* get_first_valid_path(char* cmd, char** paths) {

@@ -1,3 +1,6 @@
+#include <signal.h>
+#include <unistd.h>
+
 #include "minishell.h"
 
 static void sigint_hdc_handler(int signal) {

@@ -1,3 +1,4 @@
+#include "libft.h"
 #include "minishell.h"
 
 // 1. Collect matches for argv[i], 2. decode stars, 3. append to new_argv

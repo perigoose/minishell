@@ -1,3 +1,6 @@
+#include <stdlib.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 static void lex_quoted_segment(char** line, token_t* token) {

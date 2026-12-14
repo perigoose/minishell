@@ -1,3 +1,10 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+#include <readline/readline.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 char* read_line_interactive(sh_t* sh) {

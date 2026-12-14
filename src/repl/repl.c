@@ -1,3 +1,9 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+#include <readline/history.h>
+
 #include "minishell.h"
 
 static void update_exit_status_with_signal(sh_t* sh) {

@@ -1,3 +1,6 @@
+#include <stdlib.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 // Split pattern at last '/' into dir + base (dir "" -> cwd)

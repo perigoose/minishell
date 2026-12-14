@@ -1,3 +1,4 @@
+#include "libft.h"
 #include "minishell.h"
 
 static int is_valid_before_lparen(token_t* prev) {

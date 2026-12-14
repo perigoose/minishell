@@ -1,3 +1,8 @@
+#include <signal.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 // Cleanup of parent fds (if pipe or fork fails)

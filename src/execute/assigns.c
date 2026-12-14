@@ -1,3 +1,4 @@
+#include "libft.h"
 #include "minishell.h"
 
 static int cnt_assign_prefix(char** argv) {

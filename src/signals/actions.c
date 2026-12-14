@@ -1,3 +1,5 @@
+#include <signal.h>
+
 #include "minishell.h"
 
 void sig_sigint_ignore(void) {

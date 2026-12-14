@@ -1,3 +1,4 @@
+#include "libft.h"
 #include "minishell.h"
 
 static void build_envp_entry(char** envp, int i, env_t* env) {

@@ -1,3 +1,9 @@
+#include <signal.h>
+#include <stdio.h>
+
+#include <readline/readline.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 volatile sig_atomic_t g_signal = 0;

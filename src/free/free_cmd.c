@@ -1,3 +1,7 @@
+#include <stdlib.h>
+#include <unistd.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 void free_segments(segment_t* segments) {

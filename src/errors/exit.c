@@ -1,3 +1,4 @@
+#include "libft.h"
 #include "minishell.h"
 
 int err_exit_numeric_argument(char* arg, sh_t* sh) {

@@ -1,3 +1,4 @@
+#include "libft.h"
 #include "minishell.h"
 
 int my_env(sh_t* sh) {

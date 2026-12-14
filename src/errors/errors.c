@@ -1,3 +1,6 @@
+#include <stdio.h>
+
+#include "libft.h"
 #include "minishell.h"
 
 void print_mish_error_prefix(sh_t* sh) {

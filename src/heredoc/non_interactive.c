@@ -1,3 +1,5 @@
+#include <unistd.h>
+
 #include "minishell.h"
 
 // No fork: SIGINT terminates the script, line_nb advances live.
