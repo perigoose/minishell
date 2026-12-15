@@ -159,5 +159,5 @@ the builtin. Prefix assignments work correctly in pipes and for externals.
 
 ### Testing
 
-- [Minishell tester](https://github.com/LucasKuhn/minishell_tester?tab=readme-ov-file) (inspired us for our own tester)
+- [Minishell tester](https://github.com/LucasKuhn/minishell_tester) (inspired us for our own tester)
 - [Edge cases](https://swift-healer-09e.notion.site/Minishell-Edge-Cases-WIP-19070ced3da3808ca44ec22ec5e41436)

@@ -56,15 +56,16 @@ else
 fi
 
 usage() {
-    cat >&2 <<EOF
+    cat <<EOF
 ${BOLD}Mish tester:${RESET} Runs 100s of commands in bash and mish and compares the results
 
 ${UNDERLINE}Usage:${RESET}
-  $0 [-asv] [TEST_SUITE]
+  $0 [-ahsv] [TEST_SUITE]
   Run one TEST_SUITE or all suites.
 
 ${UNDERLINE}Options:${RESET}
   -a  show all tests (default: failures only)
+  -h  show this help
   -s  stop on first failure
   -v  run with valgrind (memory and fd leaks, Linux only)
 
@@ -72,17 +73,23 @@ ${UNDERLINE}Test suites:${RESET}
 EOF
     for f in "$TESTER_DIR"/automated_tests/*.txt; do
         f=${f##*/}
-        printf '  %s\n' "${f%.txt}" >&2
+        printf '  %s\n' "${f%.txt}"
     done
-    exit 2
 }
 
-while getopts ":asv" opt; do
+while getopts ":ahsv" opt; do
     case "$opt" in
     a) SHOW_ALL=1 ;;
+    h)
+        usage
+        exit 0
+        ;;
     s) STOP_ON_FAIL=1 ;;
     v) VALGRIND=1 ;;
-    *) usage ;;
+    *)
+        usage >&2
+        exit 2
+        ;;
     esac
 done
 shift $((OPTIND - 1))
@@ -99,7 +106,10 @@ fi
 
 if [[ -n "$1" ]]; then
     test_lists=("$TESTER_DIR/automated_tests/$1.txt")
-    [[ -f "${test_lists[0]}" ]] || usage
+    [[ -f "${test_lists[0]}" ]] || {
+        usage >&2
+        exit 2
+    }
 else
     test_lists=("$TESTER_DIR"/automated_tests/*.txt)
 fi
