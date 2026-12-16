@@ -2,6 +2,6 @@ default_install_hook_types: [commit-msg]
 
 repos:
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: v4.20.1
+    rev: 12a0e5b23a0f849f1977df7128985e163de11274 # frozen: v4.20.1
     hooks:
       - id: commitizen
