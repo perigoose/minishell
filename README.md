@@ -12,9 +12,9 @@ Tested against `bash` 5.3 with 400+ automated tests.
 
 ## Description
 
-Reimplement a subset of `bash`. The goal is to get hands-on with the full pipeline of an interpreted language (lex, parse, expand, execute) and the Unix primitives a shell relies on (`fork`, `execve`, `pipe`, `dup2`, signals).
+`mish` reimplements a subset of `bash`. The goal of this project was to get hands-on with the full pipeline of an interpreted language (lex, parse, expand, execute) and the Unix primitives a shell relies on (`fork`, `execve`, `pipe`, `dup2`, signals).
 
-**Supported:**
+### Supported
 
 - Pipes
 - Redirections (`<`, `>`, `>>`, `<<`, can be prepended by 0, 1 or 2)
@@ -46,17 +46,14 @@ make
 
 Requires `bash` >= 5.3, the reference the outputs are compared to.
 
-Run all tests, or list the tester options and suites:
-
 ```sh
-
-# Run all tests
+# Run all automated tests
 make check
 
-# Run with a specific test suite or with option
+# Run with a specific test suite or option
 ./tests/tester.sh [-shav] [TEST_SUITE]
 
-# Display usage help
+# Show tester usage info
 ./tests/tester.sh -h
 ```
 
@@ -106,10 +103,10 @@ from bash.
 leaves `FOO` unset (bash sets it). A proper fix requires save/restore around
 the builtin. Prefix assignments work correctly in pipes and for externals.
 
----
+## Known limitations
 
 <details>
-<summary>Known limitations</summary>
+<summary>Show</summary>
 
 ### Not implemented
 
@@ -138,10 +135,10 @@ the builtin. Prefix assignments work correctly in pipes and for externals.
 
 </details>
 
----
+## Resources
 
 <details>
-<summary>Resources</summary>
+<summary>Show</summary>
 
 ### Readings
 
