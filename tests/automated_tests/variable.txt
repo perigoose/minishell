@@ -170,7 +170,7 @@ env | grep "^a="
 env | grep "^b="
 env | grep "^c="
 #------------------------------------------------------------------------------------------------------------------------------------------
-# Invalid identifier stops processing at 9b
+# Invalid identifiers: error message and exit status 1
 export a-
 #------------------------------------------------------------------------------------------------------------------------------------------
 export =
@@ -183,13 +183,8 @@ env | grep foo
 # Valid + invalid + valid: check if WORLD gets exported despite A- error
 export HELLO=123 A- WORLD=456
 #------------------------------------------------------------------------------------------------------------------------------------------
-export a=1 9b=2
-echo $?
-echo $a $b $c
-env | grep "^a="
-env | grep "^b="
-#------------------------------------------------------------------------------------------------------------------------------------------
-export a=1 9b=2 c=3
+# Invalid identifier: reported, but valid names around it are still exported
+export a=1 1b=2 c=3
 echo $?
 echo $a $b $c
 env | grep "^a="
