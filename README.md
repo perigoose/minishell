@@ -5,7 +5,7 @@
 [![OS](https://img.shields.io/badge/Compatible_OS-Linux%2C%20macOS-orange)](#requirements)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/perigoose/minishell?logo=github&logoColor=white)](https://github.com/perigoose/minishell/commits)
-[![CI](https://img.shields.io/github/actions/workflow/status/perigoose/minishell/ci.yml?branch=main&label=CI&logo=github&logoColor=white)](https://github.com/perigoose/minishell/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/perigoose/minishell/ci.yaml?branch=main&label=CI&logo=github&logoColor=white)](https://github.com/perigoose/minishell/actions/workflows/ci.yaml)
 
 A small POSIX-ish shell in C, nicknamed `mish`.
 Tested against `bash` 5.3 with 400+ automated tests.
