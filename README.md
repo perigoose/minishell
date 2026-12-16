@@ -1,17 +1,14 @@
 # Minishell
 
-[![42](https://img.shields.io/badge/project-black?logo=42&logoColor=white)](https://42.fr/en)
-[![C99](https://img.shields.io/badge/Language-C_99-00599c)](https://en.wikipedia.org/wiki/C99)
-![OS](https://img.shields.io/badge/Compatible_OS-Linux%2C%20macOS-FF8C00)
-[![CI](https://github.com/perigoose/minishell/actions/workflows/ci.yml/badge.svg)](https://github.com/perigoose/minishell/actions/workflows/ci.yml)
-[![CI](https://img.shields.io/github/actions/workflow/status/perigoose/minishell/ci.yml?branch=main&label=CI)](https://github.com/perigoose/minishell/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/github/actions/workflow/status/perigoose/minishell/ci.yml?branch=main&label=tests&logo=github&logoColor=white)](https://github.com/perigoose/minishell/actions/workflows/ci.yml)
-[![GitHub last commit](https://img.shields.io/github/last-commit/perigoose/minishell)](https://github.com/perigoose/minishell/commits)
-[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
-[![License](https://img.shields.io/github/license/perigoose/minishell)](LICENSE)
+[![42](https://img.shields.io/badge/project-white?logo=42&logoColor=black)](https://42.fr/en)
+[![C99](https://img.shields.io/badge/Language-C_99-blue)](https://en.wikipedia.org/wiki/C99)
+[![OS](https://img.shields.io/badge/Compatible_OS-Linux%2C%20macOS-orange)](#requirements)
+[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/perigoose/minishell?logo=github&logoColor=white)](https://github.com/perigoose/minishell/commits)
+[![CI](https://img.shields.io/github/actions/workflow/status/perigoose/minishell/ci.yml?branch=main&label=CI&logo=github&logoColor=white)](https://github.com/perigoose/minishell/actions/workflows/ci.yml)
 
-A small POSIX-ish shell in C.
-Tested against `bash 5.3`.
+A small POSIX-ish shell in C, nicknamed `mish`.
+Tested against `bash` 5.3 with 400+ automated tests.
 
 ## Description
 
@@ -25,53 +22,45 @@ Reimplement a subset of `bash`. The goal is to get hands-on with the full pipeli
 - Signals
 - `&&` / `||` (with parentheses for precedence)
 - Wildcards
-- 7 builtins (`cd`, `echo`, `env`, `exit`, `export`, `pwd`, `unset`).
+- 7 builtins (`cd`, `echo`, `env`, `exit`, `export`, `pwd`, `unset`)
 
 ## Requirements
 
 - [GNU readline](https://en.wikipedia.org/wiki/GNU_Readline)
   - Debian/Ubuntu: `sudo apt install libreadline-dev`
   - macOS: `brew install readline` (the system library is libedit, which lacks some functions)
-- [Libft](https://github.com/perigoose/libft): our homemade reimplementation of libc, added as a git submodule (fetched automatically by `make`)
+- [libft](https://github.com/perigoose/libft): a libc reimplementation, added as a git submodule (fetched automatically by `make`)
 
 ## Usage
 
-```sh
-# Build
-make
+Clone the repo (a ZIP download lacks the libft submodule), then build and run:
 
-# Run
+```sh
+git clone https://github.com/perigoose/minishell
+cd minishell
+make
 ./minishell
 ```
 
 ### Tests
 
-**Automated:** `./tests/tester.sh`
-**Manual:** `tests/manual_tests/signals.sh`
+Requires `bash` >= 5.3, the reference the outputs are compared to.
+
+Run all tests, or list the tester options and suites:
 
 ```sh
-# Launch automated tests
 
-./tests/tester.sh [-sav] [test_name]
+# Run all tests
+make check
 
-# Tester flags:
-#   [-s] stop on fail
-#   [-a] show all (default: only failures)
-#   [-v] run with valgrind (for memory and fd leaks)
-#   [test_name] run a specific test suite
+# Run with a specific test suite or with option
+./tests/tester.sh [-shav] [TEST_SUITE]
 
-# Test suites:
-#   - and_or
-#   - builtin_cd_pwd
-#   - builtin_echo
-#   - builtin_exit
-#   - heredoc
-#   - pipe
-#   - redir
-#   - syntax
-#   - variable
-#   - wildcard
+# Display usage help
+./tests/tester.sh -h
 ```
+
+Manual tests (signals, interactive behavior): `tests/manual_tests/`.
 
 ## Architecture
 
@@ -84,8 +73,10 @@ make
 | Expander | `src/expansion/` | `$VAR` resolution, splitting, wildcards.                       |
 | Executor | `src/execute/`   | Walk AST, fork for externals/pipelines, wire pipes and redirs. |
 
+<details>
+<summary>Source tree</summary>
+
 ```sh
-# tree -L1 src/
 src
 ├── ast         # AST parser, build tree of PIPE/AND/OR/CMD nodes
 ├── builtins    # cd, echo, env, exit, export, pwd, unset
@@ -103,6 +94,8 @@ src
 └── wildcards   # glob matching with quote tracking
 ```
 
+</details>
+
 ## Design notes
 
 **Parentheses don't spawn subshells.** They group precedence for `&&` / `||`,
@@ -113,7 +106,10 @@ from bash.
 leaves `FOO` unset (bash sets it). A proper fix requires save/restore around
 the builtin. Prefix assignments work correctly in pipes and for externals.
 
-## Known limitations
+---
+
+<details>
+<summary>Known limitations</summary>
 
 ### Not implemented
 
@@ -131,7 +127,6 @@ the builtin. Prefix assignments work correctly in pipes and for externals.
 
 ### Behavior differences vs. bash
 
-- Unclosed quotes / parentheses are not detected pre-execution
 - `&`, `;`, `\` are rejected at the lexer level
 - Parentheses can only group `||` / `&&`, anything else is rejected
 - `SIGQUIT` does not display the process group
@@ -141,13 +136,17 @@ the builtin. Prefix assignments work correctly in pipes and for externals.
 - Low fd budget (`ulimit -n 15`)
 - Allocation failures (e.g. `LD_PRELOAD`'d failing `malloc`)
 
-## Resources
+</details>
+
+---
+
+<details>
+<summary>Resources</summary>
 
 ### Readings
 
-- [Bash Manual](https://www.gnu.org/software/bash/manual/html_node/index.html)
+- [Bash features](https://www.gnu.org/software/bash/manual/html_node/index.html)
 - [POSIX: shell command language](https://pubs.opengroup.org/onlinepubs/9799919799/)
-- [Bash features](https://www.gnu.org/software/bash/manual/html_node/index.html#SEC_Contents)
 - [Abstract Syntax Tree](https://keleshev.com/abstract-syntax-tree-an-example-in-c/)
 - [Simple but Powerful Pratt Parsing](https://matklad.github.io/2020/04/13/simple-but-powerful-pratt-parsing#From-Precedence-to-Binding-Power)
 - [A minishell guide](https://harm-smits.github.io/42docs/projects/minishell)
@@ -161,3 +160,5 @@ the builtin. Prefix assignments work correctly in pipes and for externals.
 
 - [Minishell tester](https://github.com/LucasKuhn/minishell_tester) (inspired us for our own tester)
 - [Edge cases](https://swift-healer-09e.notion.site/Minishell-Edge-Cases-WIP-19070ced3da3808ca44ec22ec5e41436)
+
+</details>
