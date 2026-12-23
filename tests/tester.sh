@@ -153,9 +153,9 @@ print_details() {
     if [[ -n "$OUTFILES_DIFF" ]]; then
         printf '%s\n' "$OUTFILES_DIFF"
         printf '%smish outfiles:%s\n' "$RED" "$RESET"
-        cat "$TESTER_DIR"/outfiles_mish/*
+        cat "$TESTER_DIR"/outfiles_mish/* 2>/dev/null
         printf '%sbash outfiles:%s\n' "$GREEN" "$RESET"
-        cat "$TESTER_DIR"/outfiles_bash/*
+        cat "$TESTER_DIR"/outfiles_bash/* 2>/dev/null
     fi
 
     if [[ -n "$MISH_ERROR_MSG$BASH_ERROR_MSG" ]]; then
