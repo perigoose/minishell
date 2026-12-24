@@ -84,6 +84,9 @@ static int wait_pipeline(pid_t last_pid) {
         ft_putstr_fd("\n", 2);
     }
     sig_setup_parent_signals();
+    if (last_pid == -1) {
+        return 1;
+    }
     return handle_child_status(status);
 }
 
