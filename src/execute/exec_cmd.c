@@ -21,6 +21,7 @@ int exec_cmd(cmd_t* cmd, sh_t* sh) {
     sig_sigint_ignore();
     pid = fork();
     if (pid == -1) {
+        sig_setup_parent_signals();
         return err_perror("fork", sh);
     }
     if (pid == 0) {
