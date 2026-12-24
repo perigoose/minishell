@@ -25,3 +25,8 @@ echo | echo | echo | echo | echo | echo | echo | echo | echo | echo
 # Exit status
 exit 1 | exit 255 | exit 2
 echo $?
+#------------------------------------------------------------------------------------------------------------------------------------------
+# Redirection without command in a pipe
+echo hi | >$TESTER_DIR/outfiles/out
+#------------------------------------------------------------------------------------------------------------------------------------------
+>$TESTER_DIR/outfiles/out | >$TESTER_DIR/outfiles/out2

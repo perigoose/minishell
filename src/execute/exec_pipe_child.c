@@ -48,11 +48,10 @@ static void dispatch_pipe_cmd(cmd_t* cmd, sh_t* sh) {
     int status;
 
     expand_argv(cmd, sh);
-    split_assigns(cmd);
-    if (!cmd->argv || !cmd->argv[0]) {
-        child_exit(NULL, NULL, sh, 0);
+    if (cmd->argv) {
+        split_assigns(cmd);
     }
-    if (is_builtin(cmd->argv[0])) {
+    if (cmd->argv && cmd->argv[0] && is_builtin(cmd->argv[0])) {
         apply_assigns_to_env(&sh->env, cmd->assigns, 0);
         sig_sigpipe_ignore();
         status = exec_builtin_parent(cmd, sh);
