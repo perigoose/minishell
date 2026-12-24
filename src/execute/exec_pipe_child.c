@@ -57,7 +57,6 @@ static void dispatch_pipe_cmd(cmd_t* cmd, sh_t* sh) {
         status = exec_builtin_parent(cmd, sh);
         child_exit(NULL, NULL, sh, status);
     }
-    apply_assigns_to_env(&sh->env, cmd->assigns, 1);
     executor_child(cmd, sh);
 }
 

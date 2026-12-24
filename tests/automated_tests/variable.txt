@@ -314,3 +314,7 @@ export | grep -E 'declare -x (A|B|C)(=|$)'
 #------------------------------------------------------------------------------------------------------------------------------------------
 # Empty environment: the shell must still start
 echo 'echo started' | /usr/bin/env -i $0
+#------------------------------------------------------------------------------------------------------------------------------------------
+# Prefix on external command: exported to the child only
+a=1 b=2 printenv a b
+echo $a $b

@@ -25,7 +25,7 @@ static void setup_child_exec(cmd_t* cmd, sh_t* sh) {
     if (!handle_redirections(cmd->redirs, sh)) {
         child_exit(NULL, NULL, sh, 1);
     }
-    apply_assigns_to_env(&sh->env, cmd->assigns, 0);
+    apply_assigns_to_env(&sh->env, cmd->assigns, 1);
     if (!cmd->argv || !cmd->argv[0]) {
         child_exit(NULL, NULL, sh, 0);
     }
