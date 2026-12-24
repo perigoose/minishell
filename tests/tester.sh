@@ -122,6 +122,7 @@ FAIL_LOG=$(mktemp)
 cleanup() {
     chmod 666 "$TESTER_DIR/test_files/invalid_permission"
     rm -f "$MISH_ERR" "$BASH_ERR" "$VG_LOG" "$FAIL_LOG"
+    rm -rf "$TESTER_DIR"/{outfiles,outfiles_mish,outfiles_bash}
 }
 trap cleanup EXIT
 
