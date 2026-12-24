@@ -60,7 +60,7 @@ static int wait_hdc(pid_t pid) {
         g_signal = SIGINT;
         return 0;
     }
-    return 1;
+    return WEXITSTATUS(status) == 0;
 }
 
 int prepare_hdc_interactive(redir_t* redir, sh_t* sh) {
